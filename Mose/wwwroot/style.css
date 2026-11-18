@@ -1243,6 +1243,13 @@ svg[data-anim] { transform-origin: 50% 50%; overflow: visible; }
 @keyframes ico-palette { 0% { transform: rotate(0); } 35% { transform: rotate(-14deg); } 70% { transform: rotate(6deg); } 100% { transform: rotate(0); } }
 @keyframes ico-paint { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
 
+/* Mose — IAs: os dois anéis dão uma volta em sentidos opostos (o de dentro sai um pouco depois), passam
+   um tiquinho do ponto e assentam de volta na posição de sempre */
+:is(.nav-item:hover, .nav-item[aria-current="page"]) svg[data-anim="ai"] .a-outer { animation: ico-ai-out .9s var(--ico-spring); transform-origin: 12px 12px; }
+:is(.nav-item:hover, .nav-item[aria-current="page"]) svg[data-anim="ai"] .a-inner { animation: ico-ai-in .9s var(--ico-spring) .08s backwards; transform-origin: 12px 12px; }
+@keyframes ico-ai-out { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes ico-ai-in { from { transform: rotate(0); } to { transform: rotate(-360deg); } }
+
 @media (prefers-reduced-motion: reduce) {
   svg[data-anim], svg[data-anim] * { animation: none !important; }
 }
