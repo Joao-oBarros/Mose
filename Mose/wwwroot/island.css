@@ -1009,13 +1009,21 @@ html.side .noticebar { animation-name: notice-in-side; transform: translateY(-50
 .full:has(.status.showing-vol) .grip { opacity: 0; pointer-events: none; }
 
 /* ---------- Mose: ilha recolhida (Configurações → Ilha → Recolher quando não estiver em uso) ----------
-   Em vez de sumir, a forma encolhe com a mesma mola até virar uma barrinha clara no lugar da ilha (igual à alça de
-   arrastar). Quanto ela aparece vem das configurações (--stow-op, 10 a 100%). Tamanho igual ao StowW/StowH do Island.cs. */
+   Em vez de sumir, a forma encolhe com a mesma mola até virar uma barrinha na cor do tema, no lugar da ilha. Quanto ela aparece vem das configurações (--stow-op, 10 a 100%). Tamanho igual ao StowW/StowH do Island.cs. */
 .island.stowed { --w: 120px; --h: 6px; --r: 3px; --ear-size: 0px; }
 html.side .island.stowed { --w: 6px; --h: 120px; --r: 3px; }
+/* Cor da barrinha: a cor de destaque de cada tema (tons sólidos tirados das barras e anéis de cada um) */
+:root { --stow-color: #e9e9ee; }
+:root[data-skin="glass"] { --stow-color: #3b8cff; }
+:root[data-skin="miami"] { --stow-color: #ff6fa8; }
+:root[data-skin="sunset"] { --stow-color: #ffa94d; }
+:root[data-skin="christmas"] { --stow-color: #d7263d; }
+:root[data-skin="candy"] { --stow-color: #e0283f; }
+:root[data-skin="snowy"] { --stow-color: #a9bde6; }
+:root[data-skin="sleigh"] { --stow-color: #c9dbf5; }
 .island.stowed .mini, .island.stowed .pomo-bubble { opacity: 0 !important; pointer-events: none; }
 .island.stowed .deco { display: none !important; }
 .shape { transition: opacity .45s ease; }
 .island.stowed .shape { opacity: var(--stow-op, .5); }
 .shape-svg path { transition: fill .35s ease, stroke .35s ease; }
-.island.stowed .shape-svg path { fill: #e9e9ee !important; stroke: rgba(0, 0, 0, .35) !important; stroke-width: 1 !important; animation: none !important; }
+.island.stowed .shape-svg path { fill: var(--stow-color) !important; stroke: rgba(0, 0, 0, .35) !important; stroke-width: 1 !important; animation: none !important; }
