@@ -126,6 +126,27 @@
       <h1 data-i18n="pageThemes">Temas</h1>
       <p class="page-note" data-i18n="themesHint">Mudam o visual da ilha e do mixer. Mais temas em breve.</p>
       <div class="skins" id="skinList" role="radiogroup" aria-label="Temas" data-i18n-aria="pageThemes"></div>
+
+      <!-- Mose: "Meus temas" — kit para qualquer IA, importar com conferência das regras, prévia e compartilhar -->
+      <div class="group theme-lab" id="themeLab">
+        <div class="label" data-i18n="themeLabTitle">Criar um tema com IA</div>
+        <small class="cal-status" data-i18n="themeLabHint"></small>
+        <div class="btn-row"><button class="btn primary" id="themeKit" data-i18n="themeCopyKit">Copiar kit para IA</button></div>
+        <textarea id="themeInput" class="text-input theme-input" spellcheck="false" data-i18n-placeholder="themePastePh"></textarea>
+        <div class="btn-row"><button class="btn" id="themeCheck" data-i18n="themePreview">Conferir e ver prévia</button></div>
+        <div class="theme-result" id="themeResult" hidden>
+          <span class="skin-prev theme-prev" id="themePrev"><span class="sp-mascot"></span><span class="sp-bar"><i></i></span><span class="sp-bar short"><i></i></span></span>
+          <div class="theme-info">
+            <b id="themeName"></b>
+            <ul class="theme-notes" id="themeNotes"></ul>
+            <button class="btn primary" id="themeSave" data-i18n="themeSave" hidden>Salvar e usar</button>
+          </div>
+        </div>
+        <div class="btn-row" id="themeMineActions" hidden>
+          <button class="btn" id="themeShare" data-i18n="themeShare">Copiar código para amigos</button>
+          <button class="btn danger" id="themeDelete" data-i18n="themeDelete">Apagar tema</button>
+        </div>
+      </div>
     </section>
 
     <!-- Ilha (estilo Dynamic Island): pílula no topo da tela com o player, a água e os avisos do Mose -->
@@ -508,6 +529,7 @@
   </main>
 
   <script src="shared.js"></script>
+  <script src="theme-kit.js"></script>
   <script src="settings.js"></script>
 </body>
 </html>

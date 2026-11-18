@@ -528,7 +528,7 @@ sealed class MixerForm : Form
         var f = s_live;
         if (f == null || f.IsDisposed || !f._ready) return;
         f.ApplyBackdrop();
-        f.Post(new { type = "skin", skin = f._settings.Skin, acrylic = f.UseGlass });
+        f.Post(new { type = "skin", skin = f._settings.Skin, customTheme = CustomThemes.ForSkin(f._settings.Skin), acrylic = f.UseGlass });
     }
 
     void Post(object message)
@@ -552,6 +552,7 @@ sealed class MixerForm : Form
             acrylic = UseGlass,   // tema Vidro com o acrílico do Windows atrás (sem ele, o CSS usa um vidro mais opaco)
             lite = _settings.LightMode,
             skin = _settings.Skin,
+            customTheme = CustomThemes.ForSkin(_settings.Skin),   // Mose: receita do tema próprio (se for um)
             language = Strings.Normalize(_settings.Language),
             systemDark = WindowsIsDark(),
             hotkey = new { mods = _settings.HotkeyMods, key = _settings.HotkeyKey },

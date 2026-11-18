@@ -21,7 +21,7 @@ window.Mose = (() => {
       hotkey: 'Atalho para abrir', hotkeyHint: 'Abre o mixer até no meio de um jogo', hotkeyPress: 'Pressione…',
       hotkeyRecordHint: 'Esc cancela · Backspace desliga', hotkeyNeedMod: 'Use Ctrl ou Alt junto',
       hotkeyBusy: 'Em uso por outro app', hotkeyOff: 'Desligado',
-      kbLock: 'Travar teclado para limpar', skinNext: 'Trocar tema',
+      kbLock: 'Travar teclado para limpar', skinGroupMine: 'Meus temas', themeLabTitle: 'Criar um tema com IA', themeLabHint: 'Copie o kit, cole na IA que preferir (ChatGPT, Claude, Gemini...) junto com suas referências: wallpaper, time, marca, manual, design system, uma ideia. Depois cole a resposta aqui. O Mose confere as regras e descarta o que não puder mudar', themeCopyKit: 'Copiar kit para IA', themePastePh: 'Cole aqui a resposta da IA ou o código de um tema que mandaram para você', themePreview: 'Conferir e ver prévia', themeSave: 'Salvar e usar', themeShare: 'Copiar código para amigos', themeDelete: 'Apagar tema', themeDeleteConfirm: 'Clique de novo para apagar', themeCopied: 'Copiado!', themeOk: 'Tudo certo: segue as regras', themeErrFormat: 'Não encontrei uma receita de tema nesse texto', themeErrName: 'Falta o "nome" do tema', themeErrMissing: 'Falta a cor obrigatória {0}', themeWarnUnknown: 'Ignorado, não faz parte das regras: {0}', themeWarnBlocked: 'Bloqueado, formato não permitido: {0}', themeWarnContrast: 'Texto com pouco contraste com o fundo ({0}:1): pode ficar difícil de ler', themeWarnAccent: 'O ícone em cima do destaque pode ficar difícil de ver', themeSaveFailed: 'Não consegui salvar o tema', themeBy: 'por {0}', skinNext: 'Trocar tema',
       waterReminder: 'Lembrete de água', waterHint: 'Avisa de tempos em tempos e conta o que você bebeu',
       waterGoal: 'Meta por dia', waterEvery: 'Lembrar a cada', waterCup: 'Tamanho do copo', water: 'Água hoje',
       waterOf: '{0} de {1}', waterDone: 'Meta batida! {0}', waterMinus: 'Tirar um copo',
@@ -91,7 +91,7 @@ window.Mose = (() => {
       hotkey: 'Shortcut to open', hotkeyHint: 'Opens the mixer even mid-game', hotkeyPress: 'Press keys…',
       hotkeyRecordHint: 'Esc cancels · Backspace turns off', hotkeyNeedMod: 'Add Ctrl or Alt',
       hotkeyBusy: 'Used by another app', hotkeyOff: 'Off',
-      kbLock: 'Lock keyboard to clean', skinNext: 'Change theme',
+      kbLock: 'Lock keyboard to clean', skinGroupMine: 'My themes', themeLabTitle: 'Create a theme with AI', themeLabHint: 'Copy the kit, paste it into any AI (ChatGPT, Claude, Gemini...) along with your references: wallpaper, team, brand, guidelines, design system, an idea. Then paste the answer here. Mose checks the rules and drops anything that cannot change', themeCopyKit: 'Copy kit for AI', themePastePh: 'Paste the AI answer or a theme code someone sent you', themePreview: 'Check and preview', themeSave: 'Save and use', themeShare: 'Copy code for friends', themeDelete: 'Delete theme', themeDeleteConfirm: 'Click again to delete', themeCopied: 'Copied!', themeOk: 'All good: it follows the rules', themeErrFormat: 'No theme recipe found in this text', themeErrName: 'The theme "nome" (name) is missing', themeErrMissing: 'Missing required color {0}', themeWarnUnknown: 'Ignored, not part of the rules: {0}', themeWarnBlocked: 'Blocked, format not allowed: {0}', themeWarnContrast: 'Low text contrast with the background ({0}:1): may be hard to read', themeWarnAccent: 'The icon on the accent may be hard to see', themeSaveFailed: 'Could not save the theme', themeBy: 'by {0}', skinNext: 'Change theme',
       waterReminder: 'Water reminder', waterHint: 'Reminds you now and then and counts what you drink',
       waterGoal: 'Daily goal', waterEvery: 'Remind every', waterCup: 'Glass size', water: 'Water today',
       waterOf: '{0} of {1}', waterDone: 'Goal reached! {0}', waterMinus: 'Remove a glass',
@@ -298,14 +298,213 @@ window.Mose = (() => {
 
   // Tema: o mixer e a ilha carregam só a parte comum (skins/base.css, link #skinBase) e o arquivo do tema escolhido.
   // Páginas com o skins.css inteiro (configurações, site) não têm o #skinBase: aí não faz nada.
-  function useSkin(id) {
+  // Mose: tema próprio ("custom:<id>") não tem arquivo: o visual é gerado da receita (theme), sempre conferida antes.
+  function useSkin(id, theme) {
+    const custom = typeof id === 'string' && id.startsWith('custom:');
+    applyCustomSkin(custom ? theme : null);
+    if (custom) document.documentElement.dataset.skin = 'custom';
     const base = document.getElementById('skinBase');
     if (!base) return;
     let link = document.getElementById('skinCss');
-    if (!id || id === 'default' || !/^[a-z-]+$/.test(id)) { if (link) link.remove(); return; }
+    if (!id || id === 'default' || custom || !/^[a-z-]+$/.test(id)) { if (link) link.remove(); return; }
     const href = base.getAttribute('href').replace(/base\.css$/, id + '.css');
     if (!link) { link = document.createElement('link'); link.rel = 'stylesheet'; link.id = 'skinCss'; base.after(link); }
     if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+  }
+
+  /* ---------------- Mose: "Meus temas" (receita feita por qualquer IA) ----------------
+     A receita só tem cores, degradês e duas escolhas (brilho e movimento). Tudo passa por cleanTheme, que só deixa
+     passar o que está nas regras: cores e degradês simples (sem url, var, calc ou qualquer outra coisa), números
+     dentro do limite e textos curtos. O CSS é montado aqui, a partir do que sobrou, sempre nas mesmas partes:
+     tamanhos, posições, textos e botões nunca mudam. Um arquivo mexido à mão passa pela mesma conferência. */
+  const THEME_PREFIX = 'MOSE-TEMA:';
+  // nome na receita → nome interno (a receita usa os nomes em português do kit)
+  const THEME_COLORS = {
+    fundo: 'bg', fundo_mixer: 'bgMixer', borda: 'border', texto: 'text', texto_suave: 'subtext',
+    destaque: 'accent', texto_no_destaque: 'onAccent', aneis: 'rings', trilho: 'track', barrinha: 'stow', brilho_cor: 'glow',
+  };
+  const THEME_KEYS = ['mose_tema', 'nome', 'autor', 'descricao', 'cores', 'brilho', 'movimento'];
+  const GRADIENT_OK = ['bg', 'bgMixer', 'accent'];   // só estes aceitam degradê
+  const REQUIRED = ['bg', 'text', 'accent'];
+  const COLOR_TOKEN = /#[0-9a-f]{3,8}\b|(?:rgba?|hsla?)\(\s*[-0-9.%\s,/deg]+\)/gi;
+  const GRAD_WORDS = new Set(['to', 'top', 'bottom', 'left', 'right', 'center', 'at', 'circle', 'ellipse', 'deg', 'turn',
+    'closest-side', 'closest-corner', 'farthest-side', 'farthest-corner', 'transparent', 'px']);
+
+  function isColor(v) {
+    if (typeof v !== 'string') return false;
+    v = v.trim();
+    if (v.length > 60) return false;
+    if (!/^(#[0-9a-f]{3,8}|(rgba?|hsla?)\(\s*[-0-9.%\s,/deg]+\)|transparent)$/i.test(v)) return false;
+    return !window.CSS || CSS.supports('color', v);
+  }
+  function isGradient(v) {
+    if (typeof v !== 'string') return false;
+    v = v.trim();
+    if (v.length > 400) return false;
+    const m = /^(linear|radial)-gradient\((.*)\)$/i.exec(v);
+    if (!m) return false;
+    const rest = m[2].replace(COLOR_TOKEN, ' ');
+    if (!/^[\s,.0-9%a-z-]*$/i.test(rest)) return false;   // nada de parênteses, aspas, url, var...
+    if ((rest.match(/[a-z-]+/gi) || []).some((w) => !GRAD_WORDS.has(w.toLowerCase()))) return false;
+    return !window.CSS || CSS.supports('background-image', v);
+  }
+  const colorsOf = (v) => v.match(COLOR_TOKEN) || [];
+  const firstColor = (v) => (isGradient(v) ? colorsOf(v)[0] || '#000' : v);
+  const lastColor = (v) => { if (!isGradient(v)) return v; const c = colorsOf(v); return c[c.length - 1] || '#000'; };
+
+  // Cor → [r, g, b] (0-255), pelo próprio navegador
+  let cx2d;
+  function rgbOf(color) {
+    try {
+      cx2d = cx2d || document.createElement('canvas').getContext('2d');
+      cx2d.fillStyle = '#000'; cx2d.fillStyle = color;
+      const s = cx2d.fillStyle;
+      if (s[0] === '#') return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+      return s.match(/[\d.]+/g).slice(0, 3).map(Number);
+    } catch { return [0, 0, 0]; }
+  }
+  function luminance(c) {
+    const [r, g, b] = rgbOf(c).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function contrast(a, b) { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+
+  // Texto que veio da IA (com ou sem ```json, com conversa em volta) ou código de compartilhar → objeto
+  function parseThemeText(text) {
+    text = String(text || '').trim();
+    const code = text.indexOf(THEME_PREFIX);
+    if (code >= 0) {
+      const b64 = text.slice(code + THEME_PREFIX.length).trim().split(/\s/)[0];
+      const bin = atob(b64);
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0))));
+    }
+    const a = text.indexOf('{'), z = text.lastIndexOf('}');
+    if (a < 0 || z <= a) throw new Error('json');
+    return JSON.parse(text.slice(a, z + 1));
+  }
+
+  // Confere a receita. Devolve { theme, errors, warnings } (theme = null quando não dá para usar).
+  // Cada aviso/erro é [chave do texto, detalhe].
+  function cleanTheme(raw) {
+    const errors = [], warnings = [];
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { theme: null, errors: [['themeErrFormat', '']], warnings };
+    const str = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max) : '');
+    const name = str(raw.nome, 40);
+    if (!name) errors.push(['themeErrName', '']);
+    for (const k of Object.keys(raw)) if (!THEME_KEYS.includes(k)) warnings.push(['themeWarnUnknown', k]);
+    const colors = {};
+    const src = raw.cores && typeof raw.cores === 'object' ? raw.cores : {};
+    for (const [k, v] of Object.entries(src)) {
+      const key = THEME_COLORS[k];
+      if (!key) { warnings.push(['themeWarnUnknown', 'cores.' + k]); continue; }
+      const val = typeof v === 'string' ? v.trim() : v;
+      if (isColor(val) || (GRADIENT_OK.includes(key) && isGradient(val))) colors[key] = val;
+      else warnings.push(['themeWarnBlocked', 'cores.' + k]);
+    }
+    for (const k of REQUIRED) if (!colors[k]) errors.push(['themeErrMissing', 'cores.' + Object.keys(THEME_COLORS).find((p) => THEME_COLORS[p] === k)]);
+    if (errors.length) return { theme: null, errors, warnings };
+    // O que faltar sai das cores que vieram
+    const c = {
+      bg: colors.bg, bgMixer: colors.bgMixer || colors.bg, text: colors.text, accent: colors.accent,
+      border: colors.border || 'rgba(255, 255, 255, .14)',
+      subtext: colors.subtext || `color-mix(in srgb, ${colors.text} 62%, transparent)`,
+      onAccent: colors.onAccent || (luminance(firstColor(colors.accent)) > 0.4 ? '#111111' : '#ffffff'),
+      rings: colors.rings || lastColor(colors.accent),
+      track: colors.track || `color-mix(in srgb, ${colors.text} 14%, transparent)`,
+      stow: colors.stow || lastColor(colors.accent),
+      glow: colors.glow || lastColor(colors.accent),
+    };
+    let glow = Number(raw.brilho ?? 0.4);
+    glow = Number.isFinite(glow) ? Math.min(1, Math.max(0, glow)) : 0.4;
+    const motion = ['calmo', 'mola', 'elastico'].includes(raw.movimento) ? raw.movimento : 'mola';
+    // Leitura: texto sobre o fundo (pior ponta do degradê) e o ícone em cima do destaque
+    const bgs = [firstColor(c.bg), lastColor(c.bg), firstColor(c.bgMixer), lastColor(c.bgMixer)];
+    const ratio = Math.min(...bgs.map((b) => contrast(c.text, b)));
+    if (ratio < 4.5) warnings.push(['themeWarnContrast', ratio.toFixed(1)]);
+    if (contrast(c.onAccent, firstColor(c.accent)) < 3) warnings.push(['themeWarnAccent', '']);
+    return { theme: { v: 1, name, author: str(raw.autor, 40), colors: c, glow, motion }, errors, warnings };
+  }
+
+  // Tema conferido → receita (só as cores que vieram de fato, sem as calculadas)
+  function themeToRaw(theme) {
+    if (!theme || typeof theme !== 'object') return null;
+    if (theme.cores || theme.nome) return theme;
+    const cores = {};
+    for (const [pt, k] of Object.entries(THEME_COLORS)) {
+      const v = theme.colors && theme.colors[k];
+      if (typeof v === 'string' && !v.startsWith('color-mix')) cores[pt] = v;
+    }
+    return { mose_tema: 1, nome: theme.name, autor: theme.author || undefined, brilho: theme.glow, movimento: theme.motion, cores };
+  }
+
+  // Receita → código para mandar aos amigos (base64 da receita)
+  function themeShareCode(theme) {
+    const bytes = new TextEncoder().encode(JSON.stringify(themeToRaw(theme)));
+    let bin = '';
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return THEME_PREFIX + btoa(bin);
+  }
+
+  // CSS do tema próprio: as mesmas partes que os temas oficiais pintam (ilha, avisos, mixer, barrinha)
+  function themeCss(theme) {
+    const c = theme.colors, g = theme.glow;
+    const S = 'html:root[data-skin="custom"][data-skin]';
+    const t1 = firstColor(c.text);
+    const glowS = g > 0 ? `0 0 ${Math.round(6 + 14 * g)}px color-mix(in srgb, ${c.glow} ${Math.round(25 + 50 * g)}%, transparent)` : 'none';
+    const motion = theme.motion === 'calmo' ? '--bounce: var(--spring); --soft-spring: var(--spring);'
+      : theme.motion === 'elastico' ? '--bounce: cubic-bezier(.34, 1.9, .64, 1); --soft-spring: cubic-bezier(.34, 1.5, .64, 1);' : '';
+    return `
+${S} { --text: ${c.text}; --subtext: ${c.subtext}; --ink: ${c.text}; --ink-soft: ${c.subtext}; --ink-dim: ${c.subtext};
+  --ink-faint: ${c.track}; --track: ${c.track}; --meter-bg: ${c.track}; --thumb: ${c.text}; --stow-color: ${c.stow};
+  --meter-a: ${firstColor(c.accent)}; --meter-b: ${lastColor(c.accent)};
+  --surface: color-mix(in srgb, ${t1} 5%, transparent); --surface-hover: color-mix(in srgb, ${t1} 9%, transparent);
+  --border: color-mix(in srgb, ${t1} 10%, transparent); --seg-bg: color-mix(in srgb, ${t1} 4%, transparent);
+  --seg-active: color-mix(in srgb, ${t1} 12%, transparent); ${motion} }
+${S} .shape-svg path, ${S}.floating .shape-svg path { fill: url(#customSky); stroke: ${c.border}; stroke-width: 1.2; }
+${S} :is(.mini, .full, .noticebar), ${S} .clock, ${S} #time { color: ${c.text}; }
+${S} .progress .bar span, ${S} .noticebar[data-kind="osd"] .osd-bar i, ${S} .wave i { background: ${c.accent}; }
+${S} .controls .play, ${S} .focus-buttons .main, ${S} .noticebar:not([data-kind="drop"]) .notice-action {
+  background: ${c.accent}; color: ${c.onAccent}; text-shadow: none; box-shadow: ${glowS}; }
+${S} .controls .play { border-radius: 50%; }
+${S} .ring-fg { stroke: ${c.rings}; }
+${S} .pomo-bubble { background: ${firstColor(c.bg)}; box-shadow: inset 0 0 0 1px ${c.border}; }
+${S} .card, ${S}[data-scheme="dark"] .card, ${S}[data-scheme="light"] .card { background: ${c.bgMixer}; }
+${S} .card::before { background: ${c.border}; }
+${S} .brand { color: ${c.text}; }
+${S} .section-label { color: ${firstColor(c.accent)}; }
+${S} .header .icon-btn { color: ${c.subtext}; }
+${S} .header .icon-btn:hover { color: ${c.text}; background: ${c.track}; }
+${S} .slider-track, ${S} .slider:hover .slider-track { background: ${c.track}; }
+${S} .slider-fill, ${S}.glass .slider-fill { background: ${c.accent}; box-shadow: ${glowS}; }
+${S} .slider-thumb, ${S} .row.dragging .slider-thumb { background: ${c.text}; }
+`;
+  }
+
+  // Liga (ou desliga, com null) o tema próprio na página: CSS gerado + degradê do fundo da ilha (o SVG não aceita degradê do CSS)
+  function applyCustomSkin(theme) {
+    let style = document.getElementById('customSkinCss');
+    const ok = theme ? cleanTheme(themeToRaw(theme)).theme : null;   // o que chega do arquivo também passa pelas regras
+    if (!ok) { if (style) style.remove(); return; }
+    if (!style) { style = document.createElement('style'); style.id = 'customSkinCss'; document.head.appendChild(style); }
+    style.textContent = themeCss(ok);
+    const defs = document.querySelector('svg defs');
+    if (!defs) return;
+    let grad = document.getElementById('customSky');
+    if (!grad) { grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient'); grad.id = 'customSky'; defs.appendChild(grad); }
+    grad.setAttribute('x1', '0'); grad.setAttribute('y1', '0'); grad.setAttribute('x2', '0'); grad.setAttribute('y2', '1');
+    const cols = isGradient(ok.colors.bg) ? colorsOf(ok.colors.bg) : [ok.colors.bg];
+    grad.replaceChildren(...(cols.length ? cols : ['#000']).map((col, i, a) => {
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+      s.setAttribute('offset', a.length > 1 ? String(i / (a.length - 1)) : '0');
+      s.setAttribute('stop-color', col);
+      return s;
+    }));
+  }
+
+  // Prévia de cartão (página Temas): as cores do tema, sem depender do CSS dele
+  function themePreviewStyle(theme) {
+    const c = theme.colors;
+    return { prev: `background: ${c.bgMixer}; box-shadow: inset 0 0 0 1px ${c.border};`, bar: `background: ${c.track};`, fill: `background: ${c.accent};` };
   }
 
   /* Ícones das IAs (do @lobehub/icons, MIT, os mesmos do Codenotch): Claude na cor da marca, OpenAI na cor do texto */
@@ -324,5 +523,6 @@ window.Mose = (() => {
   }
 
   return { I18N, t, langTag, applyI18n, fmtMl, fmtMin, pixels, MASCOT_PX, useSkin, aiIcon, aiWindowLabel,
+    parseThemeText, cleanTheme, themeShareCode, themeToRaw, themePreviewStyle, applyCustomSkin,
     MASCOT_PARTS: { pal: M_PAL, face: M_FACE, eyes: M_EYES } };   // o site monta o mascote interativo com estas peças
 })();

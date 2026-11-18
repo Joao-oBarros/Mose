@@ -53,7 +53,9 @@ sealed class SettingsForm : Form
     /// <summary>Troca o tema e aplica em tudo na hora: ilha, mixer e a própria janela de configurações (se aberta).</summary>
     public static void SetSkin(string skin)
     {
-        if (Array.IndexOf(SkinOrder, skin) < 0) return;
+        bool ok = Array.IndexOf(SkinOrder, skin) >= 0
+            || (CustomThemes.IsCustom(skin) && CustomThemes.Exists(skin[CustomThemes.Prefix.Length..]));   // Mose: "Meus temas"
+        if (!ok) return;
         var s = AppSettings.Current;
         s.Skin = skin;
         s.Save();
@@ -65,8 +67,10 @@ sealed class SettingsForm : Form
     /// <summary>Botão de tema da ilha e do mixer: cada clique vai para o próximo tema (o último volta ao primeiro).</summary>
     public static void CycleSkin()
     {
-        int i = Array.IndexOf(SkinOrder, AppSettings.Current.Skin);
-        SetSkin(SkinOrder[(i + 1) % SkinOrder.Length]);
+        // Oficiais primeiro, depois os "Meus temas" (do mais antigo ao mais novo)
+        var all = SkinOrder.Concat(CustomThemes.List().Select(t => CustomThemes.Prefix + t.Id)).ToList();
+        int i = all.IndexOf(AppSettings.Current.Skin);
+        SetSkin(all[(i + 1) % all.Count]);
     }
 
     /// <summary>A ilha foi arrastada para outro lugar: a página Ilha (se aberta) mostra a posição nova.</summary>
@@ -192,6 +196,7 @@ sealed class SettingsForm : Form
             autostart = AutoStart.IsEnabled,
             lite = _settings.LightMode,
             skin = _settings.Skin,
+            customThemes = CustomThemes.List().Select(t => new { id = t.Id, theme = t.Theme }).ToList(),   // Mose: "Meus temas"
             systemDark = MixerForm.WindowsIsDark(),
             hotkey = new { mods = _settings.HotkeyMods, key = _settings.HotkeyKey },
             water = new { enabled = w.Enabled, goalMl = w.GoalMl, intervalMin = w.IntervalMin, cupMl = w.CupMl, todayMl = w.TodayMl, sound = w.Sound },
@@ -286,6 +291,26 @@ sealed class SettingsForm : Form
                     _settings.Save();
                     Text = $"Mose — {Strings.Get(_settings.Language, "settings")}";
                     IslandForm.ApplyStyle();
+                    break;
+
+                case "saveTheme":   // Mose: importou um tema (receita já conferida pela página): guarda e já usa
+                    if (root.TryGetProperty("theme", out var th) && CustomThemes.Save(th) is string newId)
+                        SetSkin(CustomThemes.Prefix + newId);
+                    else Post(new { type = "themeSaveFailed" });
+                    break;
+
+                case "deleteTheme":   // Mose: apagar um dos "Meus temas" (se estava em uso, volta ao Padrão)
+                    if (root.TryGetProperty("id", out var did) && did.GetString() is string delId)
+                    {
+                        bool inUse = _settings.Skin == CustomThemes.Prefix + delId;
+                        CustomThemes.Delete(delId);
+                        if (inUse) SetSkin("default"); else PostSettings();
+                    }
+                    break;
+
+                case "copyText":   // Mose: copiar o kit da IA ou o código de um tema
+                    if (root.TryGetProperty("text", out var ct) && ct.GetString() is { Length: > 0 and < 100_000 } txt)
+                        try { Clipboard.SetText(txt); Post(new { type = "copied" }); } catch { }
                     break;
 
                 case "setSkin":   // Temas: a ilha e o mixer mudam na hora

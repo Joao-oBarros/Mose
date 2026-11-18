@@ -1098,7 +1098,7 @@
         document.documentElement.classList.toggle('at-left', m.side === 'left');
         document.documentElement.classList.toggle('at-right', m.side === 'right');
         document.documentElement.dataset.skin = m.skin || 'default';
-        if (V.useSkin) V.useSkin(m.skin);   // carrega só o arquivo desse tema
+        if (V.useSkin) V.useSkin(m.skin, m.customTheme);   // carrega só o arquivo desse tema (ou monta o tema próprio)
         document.documentElement.style.setProperty('--stow-op', String(m.stowOpacity ?? .5));   // Mose: barrinha da ilha recolhida
         tabPos = null; tabKey = ''; setTimeout(showPages, 0);                   // tema (Configurações → Temas)           // embaixo (acima da barra de tarefas): cresce para cima
         pomoOn = m.pomodoro !== false;

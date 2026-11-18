@@ -238,3 +238,19 @@ body.settings-page { font-size: 12.5px; background: var(--bg); }
 
 /* Mose: o que estiver escondido some de verdade (linhas e notas têm display próprio, que vencia o atributo hidden) */
 [hidden] { display: none !important; }
+
+/* ---------- Mose: "Meus temas" (criar com IA, importar, prévia) ---------- */
+.theme-lab { margin-top: 18px; }
+.theme-input { display: block; width: 100%; height: 96px; padding: 10px; margin-top: 4px; resize: vertical;
+  font: 12px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.theme-result { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: start; margin-top: 10px; }
+.theme-prev { height: 96px; }
+.theme-info { display: grid; gap: 8px; justify-items: start; }
+.theme-info b { font-size: 14px; }
+.theme-notes { margin: 0; padding: 0 0 0 16px; font-size: 12px; line-height: 1.5; color: var(--ink-dim, rgba(255, 255, 255, .6)); }
+.theme-notes li.ok { list-style: none; margin-left: -16px; color: #4ade80; }
+.theme-notes li.err { color: #ff6b6b; }
+.theme-notes li.warn { color: #f5c451; }
+.btn.danger:hover { border-color: #ff6b6b; color: #ff6b6b; }
+.btn.copied { border-color: #4ade80; color: #4ade80; }
+.skin-card .skin-tag.mine { opacity: .7; }

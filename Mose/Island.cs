@@ -1411,7 +1411,7 @@ sealed class IslandForm : Form
     void PostSettings()
     {
         var s = AppSettings.Current;
-        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, side = AtLeft ? "left" : AtRight ? "right" : "", skin = s.Skin, stowOpacity = s.IslandStowOpacity / 100.0 });
+        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, side = AtLeft ? "left" : AtRight ? "right" : "", skin = s.Skin, customTheme = CustomThemes.ForSkin(s.Skin), stowOpacity = s.IslandStowOpacity / 100.0 });
     }
 
     // Estado do Pomodoro: a ilha conta o tempo sozinha a partir de "leftMs" (nada vem do C# a cada segundo)

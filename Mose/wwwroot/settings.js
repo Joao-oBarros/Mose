@@ -301,12 +301,102 @@
         return [h, ...cards.filter((b) => SKINS.find((k) => k.id === b.dataset.skin).group === g)];
       }));
     }
+    showMyThemes(list);
     list.querySelectorAll('.skin-group').forEach((h) => { h.textContent = t(h.dataset.title); });
     list.querySelectorAll('.skin-card').forEach((b) => {
       b.setAttribute('aria-checked', String(b.dataset.skin === skin));
-      b.querySelector('.skin-name').textContent = t(SKINS.find((k) => k.id === b.dataset.skin).name);
+      const k = SKINS.find((x) => x.id === b.dataset.skin);
+      if (k) b.querySelector('.skin-name').textContent = t(k.name);
     });
+    $('themeMineActions').hidden = !skin.startsWith('custom:');
+    resetDelete();
   }
+
+  /* ---------------- Mose: "Meus temas" ----------------
+     Receitas feitas por qualquer IA a partir do kit (KIT abaixo). Tudo passa pelo V.cleanTheme antes de aparecer:
+     prévia, salvar e usar. O C# guarda em %APPDATA%\Mose\temas e manda a lista de volta (customThemes). */
+  let customThemes = [];   // [{ id, theme (receita) }]
+  let pending = null;      // receita conferida, esperando "Salvar e usar"
+
+  function previewInto(el, theme) {
+    const st = V.themePreviewStyle(theme);
+    el.setAttribute('style', st.prev);
+    el.querySelectorAll('.sp-bar').forEach((bar) => { bar.setAttribute('style', st.bar); bar.querySelector('i').setAttribute('style', st.fill); });
+    const m = el.querySelector('.sp-mascot');
+    if (m && !m.children.length) m.innerHTML = V.MASCOT_PX;
+  }
+
+  function showMyThemes(list) {
+    list.querySelectorAll('.mine').forEach((n) => n.remove());
+    const ok = customThemes.map((c) => ({ id: c.id, theme: V.cleanTheme(V.themeToRaw(c.theme)).theme })).filter((c) => c.theme);
+    if (!ok.length) return;
+    const h = document.createElement('div');
+    h.className = 'skin-group mine';
+    h.dataset.title = 'skinGroupMine';
+    const cards = ok.map(({ id, theme }) => {
+      const b = document.createElement('button');
+      b.className = 'skin-card mine';
+      b.dataset.skin = 'custom:' + id;
+      b.setAttribute('role', 'radio');
+      b.innerHTML = '<span class="skin-prev"><span class="sp-mascot"></span><span class="sp-bar"><i></i></span><span class="sp-bar short"><i></i></span></span><span class="skin-name"></span>' + (theme.author ? '<span class="skin-tag mine"></span>' : '');
+      previewInto(b.querySelector('.skin-prev'), theme);
+      b.querySelector('.skin-name').textContent = theme.name;
+      if (theme.author) b.querySelector('.skin-tag').textContent = t('themeBy').replace('{0}', theme.author);
+      b.addEventListener('click', () => { skin = b.dataset.skin; showSkins(); post({ type: 'setSkin', skin: b.dataset.skin }); });
+      return b;
+    });
+    list.append(h, ...cards);
+  }
+
+  const note = (cls, key, detail) => { const li = document.createElement('li'); li.className = cls; li.textContent = t(key).replace('{0}', detail || ''); return li; };
+  function checkTheme() {
+    let raw = null;
+    try { raw = V.parseThemeText($('themeInput').value); } catch { /* sem receita no texto */ }
+    const res = raw ? V.cleanTheme(raw) : { theme: null, errors: [['themeErrFormat', '']], warnings: [] };
+    pending = res.theme;
+    $('themeResult').hidden = false;
+    $('themeName').textContent = res.theme ? res.theme.name : '';
+    $('themePrev').hidden = !res.theme;
+    if (res.theme) previewInto($('themePrev'), res.theme);
+    const notes = [...res.errors.map(([k, d]) => note('err', k, d)), ...res.warnings.map(([k, d]) => note('warn', k, d))];
+    if (res.theme && !res.warnings.length) notes.unshift(note('ok', 'themeOk'));
+    $('themeNotes').replaceChildren(...notes);
+    $('themeSave').hidden = !res.theme;
+  }
+
+  let copyBtn = null;
+  function copy(text, btn) { copyBtn = btn; post({ type: 'copyText', text }); }
+  function flashCopied() {
+    if (!copyBtn) return;
+    const b = copyBtn, label = b.textContent;
+    b.textContent = t('themeCopied'); b.classList.add('copied');
+    setTimeout(() => { b.textContent = label; b.classList.remove('copied'); }, 1600);
+    copyBtn = null;
+  }
+
+  let deleteArmed = false;
+  function resetDelete() { deleteArmed = false; const b = $('themeDelete'); if (b) b.textContent = t('themeDelete'); }
+
+  $('themeKit').addEventListener('click', (e) => copy((window.MOSE_THEME_KIT || {})[lang] || (window.MOSE_THEME_KIT || {}).pt || '', e.currentTarget));
+  $('themeCheck').addEventListener('click', checkTheme);
+  $('themeInput').addEventListener('input', () => { $('themeResult').hidden = true; pending = null; });
+  $('themeSave').addEventListener('click', () => {
+    if (!pending) return;
+    post({ type: 'saveTheme', theme: V.themeToRaw(pending) });
+    $('themeInput').value = ''; $('themeResult').hidden = true; pending = null;
+  });
+  $('themeShare').addEventListener('click', (e) => {
+    const c = customThemes.find((x) => 'custom:' + x.id === skin);
+    const th = c && V.cleanTheme(V.themeToRaw(c.theme)).theme;
+    if (th) copy(V.themeShareCode(th), e.currentTarget);
+  });
+  $('themeDelete').addEventListener('click', (e) => {
+    if (!skin.startsWith('custom:')) return;
+    if (!deleteArmed) { deleteArmed = true; e.currentTarget.textContent = t('themeDeleteConfirm'); return; }
+    post({ type: 'deleteTheme', id: skin.slice(7) });
+    resetDelete();
+  });
+
 
   /* Clima: o que aparece na ilha fechada e a unidade */
   const wxOpts = { show: 'both', unit: 'auto' };
@@ -481,6 +571,7 @@
     version = s.version || '';
     fromStore = !!s.store;
     skin = s.skin || 'default';
+    customThemes = Array.isArray(s.customThemes) ? s.customThemes : [];
     showSkins();
     if (s.ai) ai = s.ai;
     if (s.aiStatus) aiStatus = s.aiStatus;
@@ -509,6 +600,8 @@
     const m = e.data;
     switch (m.type) {
       case 'settings':    applySettings(m); break;
+      case 'copied':      flashCopied(); break;   // Mose: kit ou código de tema copiado
+      case 'themeSaveFailed': $('themeResult').hidden = false; $('themeNotes').replaceChildren(note('err', 'themeSaveFailed')); break;
       case 'page':        if (navItems.some((b) => b.dataset.page === m.page)) showPage(m.page); break;   // ex.: o coração do mixer abre "Apoiar"
       case 'systemTheme': systemDark = m.dark; applyScheme(); break;   // trocou o tema do Windows
       case 'hotkey':      hotkey = m; showHotkey(m.ok ? '' : t('hotkeyBusy')); break;   // resposta do setHotkey

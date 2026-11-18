@@ -325,7 +325,7 @@
     setLite(!!s.lite);
     document.documentElement.classList.toggle('acrylic', !!s.acrylic);   // tema Vidro com o acrílico do Windows atrás
     document.documentElement.dataset.skin = s.skin || 'default';   // tema (Configurações → Temas)
-    if (V.useSkin) V.useSkin(s.skin);                              // carrega só o arquivo desse tema
+    if (V.useSkin) V.useSkin(s.skin, s.customTheme);               // carrega só o arquivo desse tema (ou monta o tema próprio)
     if (s.water) water = s.water;                   // lembrete de água: o contador de hoje
     showWater();
     setMicListOpen(false);                          // sempre abre com a lista de microfones fechada
@@ -345,7 +345,7 @@
       case 'skin':   // Mose: tema trocado nas configurações com o mixer carregado (sem mexer no tamanho da janela)
         document.documentElement.classList.toggle('acrylic', !!m.acrylic);
         document.documentElement.dataset.skin = m.skin || 'default';
-        if (V.useSkin) V.useSkin(m.skin);
+        if (V.useSkin) V.useSkin(m.skin, m.customTheme);
         break;
       case 'systemTheme': systemDark = m.dark; applyScheme(); break;   // trocou o tema do Windows
       case 'state':    applyState(m);    break;
