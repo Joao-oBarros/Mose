@@ -13,8 +13,19 @@ namespace Volum;
 /// <summary>Uma janela de limite (ex.: sessão de 5 h, semana). Used vai de 0 a 1; ResetsAt em ms desde 1970 (0 = sem data).</summary>
 sealed record AiWindow(string Id, double Used, long ResetsAt, long DurationMin);
 
-/// <summary>Leitura de uma IA. Status: "ok", "login" (precisa entrar de novo), "off" (sem login no PC), "wait" (limitado pelo servidor), "error".</summary>
-sealed record AiProvider(string Id, string Name, string Status, string? Plan, List<AiWindow> Windows, long FetchedAt);
+/// <summary>Leitura de uma IA. Status: "ok", "login" (precisa entrar de novo), "off" (sem login no PC), "wait" (limitado pelo servidor), "error".
+/// NextAt: com "wait", quando o servidor deixa ler de novo (ms desde 1970); os números são da última leitura boa.</summary>
+sealed record AiProvider(string Id, string Name, string Status, string? Plan, List<AiWindow> Windows, long FetchedAt, long NextAt = 0);
+
+/// <summary>O que fica salvo entre uma abertura e outra (sem token nenhum): última leitura e esperas pedidas pelo servidor.</summary>
+sealed class AiUsageState
+{
+    public AiProvider? Claude { get; set; }
+    public AiProvider? Codex { get; set; }
+    public long ClaudeWaitUntil { get; set; }
+    public long CodexWaitUntil { get; set; }
+    public long LastFetch { get; set; }
+}
 
 /// <summary>
 /// Uso dos limites do Claude Code e do Codex, mostrado na ilha.
@@ -39,24 +50,67 @@ static class AiUsage
     static bool _on, _busy;
     static long _claudeWaitUntil, _codexWaitUntil;
 
-    static AiUsage() => FetchTimer.Tick += async (_, _) => await FetchAsync();
+    const long MinGapMs = 5 * 60 * 1000;
+
+    static AiUsage()
+    {
+        FetchTimer.Tick += async (_, _) => await FetchAsync();
+        LoadState();
+    }
 
     static long Now => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    static string StatePath => Path.Combine(AppSettings.DataFolder, "ai-usage.json");
 
     static long _lastFetch;
     public static bool IsOn => _on;
 
-    /// <summary>Liga/desliga conforme a ilha e a opção nas configurações.</summary>
+    /// <summary>Liga/desliga conforme a ilha e a opção nas configurações.
+    /// Abrir o app de novo não lê na hora se a última leitura tem menos de 5 min: mostra a salva
+    /// (abrir e fechar várias vezes fazia a Anthropic bloquear por um tempo, HTTP 429).</summary>
     public static void Apply(bool islandOn)
     {
         bool on = islandOn && AppSettings.Current.AiUsageEnabled;
         if (on == _on) return;
         _on = on;
         FetchTimer.Stop();
-        if (!on) { Claude = null; Codex = null; Changed?.Invoke(); return; }
+        if (!on) { Changed?.Invoke(); return; }
         FetchTimer.Start();
-        _ = FetchAsync();
+        if (Now - _lastFetch >= MinGapMs) _ = FetchAsync();
+        else Changed?.Invoke();
+    }
+
+    /// <summary>Leituras para mostrar: só as IAs ligadas nas configurações e só com o medidor ligado.</summary>
+    public static AiProvider? ShownClaude => _on && AppSettings.Current.AiClaude ? Claude : null;
+    public static AiProvider? ShownCodex => _on && AppSettings.Current.AiCodex ? Codex : null;
+
+    static void LoadState()
+    {
+        try
+        {
+            if (!File.Exists(StatePath)) return;
+            var s = JsonSerializer.Deserialize<AiUsageState>(File.ReadAllText(StatePath));
+            if (s == null) return;
+            Claude = s.Claude; Codex = s.Codex;
+            _claudeWaitUntil = s.ClaudeWaitUntil; _codexWaitUntil = s.CodexWaitUntil;
+            _lastFetch = s.LastFetch;
+        }
+        catch { }
+    }
+
+    static void SaveState()
+    {
+        try
+        {
+            Directory.CreateDirectory(AppSettings.DataFolder);
+            File.WriteAllText(StatePath, JsonSerializer.Serialize(new AiUsageState
+            {
+                Claude = Claude, Codex = Codex,
+                ClaudeWaitUntil = _claudeWaitUntil, CodexWaitUntil = _codexWaitUntil,
+                LastFetch = _lastFetch,
+            }));
+        }
+        catch { }
     }
 
     /// <summary>Mudou a chave geral ou a de uma IA (Configurações → IAs): liga/desliga e lê de novo na hora.</summary>
@@ -79,11 +133,12 @@ static class AiUsage
             var now = Now;
             var s = AppSettings.Current;
             _lastFetch = now;
-            // IA desligada nas configurações: não lê nada dela (nem o arquivo de login)
-            var claude = !s.AiClaude ? Task.FromResult<AiProvider?>(null) : now >= _claudeWaitUntil ? FetchClaudeAsync() : Task.FromResult(Claude);
-            var codex = !s.AiCodex ? Task.FromResult<AiProvider?>(null) : now >= _codexWaitUntil ? FetchCodexAsync() : Task.FromResult(Codex);
+            // IA desligada nas configurações: não lê nada dela (nem o arquivo de login); a última leitura fica guardada
+            var claude = !s.AiClaude ? Task.FromResult(Claude) : now >= _claudeWaitUntil ? FetchClaudeAsync() : Task.FromResult(Claude);
+            var codex = !s.AiCodex ? Task.FromResult(Codex) : now >= _codexWaitUntil ? FetchCodexAsync() : Task.FromResult(Codex);
             Claude = await claude;
             Codex = await codex;
+            SaveState();
             if (_on) Changed?.Invoke();
         }
         catch { }
@@ -124,7 +179,7 @@ static class AiUsage
             if (resp.StatusCode == HttpStatusCode.TooManyRequests)
             {
                 _claudeWaitUntil = Now + RetryAfterMs(resp);
-                return Keep(Claude, id, name, "wait", plan);
+                return Keep(Claude, id, name, "wait", plan, _claudeWaitUntil);
             }
             if (!resp.IsSuccessStatusCode) return Keep(Claude, id, name, "error", plan);
 
@@ -184,7 +239,7 @@ static class AiUsage
             if (resp.StatusCode == HttpStatusCode.TooManyRequests)
             {
                 _codexWaitUntil = Now + RetryAfterMs(resp);
-                return Keep(Codex, id, name, "wait", plan);
+                return Keep(Codex, id, name, "wait", plan, _codexWaitUntil);
             }
             if (!resp.IsSuccessStatusCode) return Keep(Codex, id, name, "error", plan);
 
@@ -212,8 +267,8 @@ static class AiUsage
     // ---------------- ajudantes ----------------
 
     /// <summary>Falhou: guarda a última leitura boa (os números continuam na tela, marcados com o status novo).</summary>
-    static AiProvider Keep(AiProvider? last, string id, string name, string status, string? plan) =>
-        new(id, name, status, plan ?? last?.Plan, last?.Windows ?? new(), last?.FetchedAt ?? 0);
+    static AiProvider Keep(AiProvider? last, string id, string name, string status, string? plan, long nextAt = 0) =>
+        new(id, name, status, plan ?? last?.Plan, last?.Windows ?? new(), last?.FetchedAt ?? 0, nextAt);
 
     /// <summary>Quanto esperar depois de um 429: o Retry-After do servidor, no mínimo 5 min.</summary>
     static long RetryAfterMs(HttpResponseMessage resp)

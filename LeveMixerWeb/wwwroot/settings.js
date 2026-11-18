@@ -435,10 +435,14 @@
     if (!p) return t('aiStateWaiting');
     if (p.status === 'off') return t('aiStateNoLogin');
     if (p.status === 'login') return t('aiLogin');
-    if (p.status === 'wait') return t('aiWait');
-    if (p.status === 'error' && !(p.windows || []).length) return t('aiError');
+    const has = (p.windows || []).length > 0;
+    if (p.status === 'wait' && !has) return t('aiWait');
+    if (p.status === 'error' && !has) return t('aiError');
     const parts = (p.windows || []).map((w) => V.aiWindowLabel(lang, w) + ' ' + Math.round(w.used * 100) + '%');
-    return [p.plan ? p.plan.charAt(0).toUpperCase() + p.plan.slice(1) : '', ...parts].filter(Boolean).join(' · ');
+    // Pausa pedida pelo servidor: mantém os últimos números e diz quando lê de novo
+    const next = p.status === 'wait' && p.nextAt
+      ? t('aiNext').replace('{0}', new Date(p.nextAt).toLocaleTimeString(V.langTag(lang), { hour: '2-digit', minute: '2-digit' })) : '';
+    return [p.plan ? p.plan.charAt(0).toUpperCase() + p.plan.slice(1) : '', ...parts, next].filter(Boolean).join(' · ');
   }
 
   function showAi() {

@@ -30,7 +30,21 @@ static class Updater
     public static bool IsStore { get; } = DetectPackage();
 
     /// <summary>Versão "de verdade" (GitHub ou Store), e não a cópia de desenvolvimento da pasta bin.</summary>
-    public static bool IsRelease => IsInstalled || IsStore;
+    public static bool IsRelease => IsInstalled || IsStore || IsLocalInstall;
+
+    /// <summary>Mose instalado pelo install-mose.ps1, em %LOCALAPPDATA%\Programs\Mose (sem Velopack nem Store).</summary>
+    public static bool IsLocalInstall { get; } = DetectLocalInstall();
+
+    static bool DetectLocalInstall()
+    {
+        try
+        {
+            var dir = System.IO.Path.GetDirectoryName(Environment.ProcessPath) ?? "";
+            var target = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Mose");
+            return string.Equals(System.IO.Path.GetFullPath(dir).TrimEnd('\\'), System.IO.Path.GetFullPath(target).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return false; }
+    }
 
     /// <summary>Versão atual (instalada) ou a do projeto, na cópia de desenvolvimento.</summary>
     public static string Version =>

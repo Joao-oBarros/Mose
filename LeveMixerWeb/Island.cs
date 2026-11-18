@@ -583,7 +583,7 @@ sealed class IslandForm : Form
     void PostAiUsage()
     {
         if (!_ready) return;
-        var list = new[] { AiUsage.Claude, AiUsage.Codex }.Where(p => p != null && p.Status != "off").ToList();
+        var list = new[] { AiUsage.ShownClaude, AiUsage.ShownCodex }.Where(p => p != null && p.Status != "off").ToList();
         Post(new { type = "ai", on = list.Count > 0, providers = list });
     }
 

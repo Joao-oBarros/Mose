@@ -387,26 +387,34 @@ static class IconFactory
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(System.Drawing.Color.Transparent);
 
-            // Círculo preto com uma borda clarinha (não some na barra de tarefas escura) e o logo branco.
-            // Mesmo desenho do Volum.ico, dos ícones da Store e do site (Store\make-assets.ps1).
+            // Logo do Mose: círculo preto com borda clarinha (não some na barra de tarefas escura), a ilha
+            // (pílula branca) com o relógio (tracinho) e o medidor de IA (3/4 de anel).
+            // Mesmo desenho do Mose.ico (make-mose-icon.ps1) e do SVG das configurações.
             using var bg = new System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(255, 9, 9, 9));
             g.FillEllipse(bg, 0, 0, 31, 31);
-            using var ring = new System.Drawing.Pen(System.Drawing.Color.FromArgb(70, 255, 255, 255), 1f);
-            g.DrawEllipse(ring, 0.5f, 0.5f, 30, 30);
-            using var line = new System.Drawing.Pen(System.Drawing.Color.White, 2.5f)
+            using var edge = new System.Drawing.Pen(System.Drawing.Color.FromArgb(70, 255, 255, 255), 1f);
+            g.DrawEllipse(edge, 0.5f, 0.5f, 30, 30);
+
+            using var white = new System.Drawing.SolidBrush(System.Drawing.Color.White);
+            using var pill = new System.Drawing.Drawing2D.GraphicsPath();
+            pill.AddArc(5, 11, 10, 10, 90, 180);
+            pill.AddArc(17, 11, 10, 10, 270, 180);
+            pill.CloseFigure();
+            g.FillPath(white, pill);
+
+            var ink = System.Drawing.Color.FromArgb(255, 9, 9, 9);
+            using var bar = new System.Drawing.Pen(ink, 2.2f)
             {
                 StartCap = System.Drawing.Drawing2D.LineCap.Round,
                 EndCap = System.Drawing.Drawing2D.LineCap.Round
             };
-            using var knob = new System.Drawing.SolidBrush(System.Drawing.Color.White);
-
-            int[] xs = { 9, 16, 23 };
-            int[] ys = { 20, 11, 17 };
-            for (int i = 0; i < 3; i++)
+            g.DrawLine(bar, 9.5f, 16, 14.5f, 16);
+            using var meter = new System.Drawing.Pen(ink, 1.5f)
             {
-                g.DrawLine(line, xs[i], 7, xs[i], 25);
-                g.FillEllipse(knob, xs[i] - 3.5f, ys[i] - 3.5f, 7, 7);
-            }
+                StartCap = System.Drawing.Drawing2D.LineCap.Round,
+                EndCap = System.Drawing.Drawing2D.LineCap.Round
+            };
+            g.DrawArc(meter, 18.8f, 13.3f, 5.4f, 5.4f, -90, 270);
         }
 
         IntPtr h = bmp.GetHicon();

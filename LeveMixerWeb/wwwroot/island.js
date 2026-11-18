@@ -415,7 +415,12 @@
     return d.toLocaleDateString(V.langTag ? V.langTag(lang) : undefined, { weekday: 'short' }) + ' ' + hm;
   }
   const aiLabel = (w) => V.aiWindowLabel(lang, w);   // "Sessão 5h", "Semana", "Mês" (shared.js)
-  const aiStatusText = (p) => (p.status === 'login' ? t('aiLogin') : p.status === 'wait' ? t('aiWait') : p.status === 'error' ? t('aiError') : '');
+  // Servidor pediu uma pausa (429): com números guardados, mostra normal e só avisa a hora da próxima leitura
+  const aiStatusText = (p) => (p.status === 'login' ? t('aiLogin')
+    : p.status === 'wait' ? ((p.windows || []).length && p.nextAt ? t('aiNext').replace('{0}', aiWhen(p.nextAt)) : t('aiWait'))
+    : p.status === 'error' ? t('aiError') : '');
+  // Apagado só quando não dá para confiar no número: login vencido, erro ou nenhuma leitura ainda
+  const aiStale = (p) => p.status === 'login' || !(p.windows || []).length || (p.status === 'error');
 
   function showMiniAi() {
     const el = $('miniAi');
@@ -426,7 +431,7 @@
       const used = s ? s.used : 0;
       const C = 2 * Math.PI * 7.5;
       const span = document.createElement('span');
-      span.className = 'ai-ring ' + aiLevel(used) + (p.status !== 'ok' ? ' stale' : '');
+      span.className = 'ai-ring ' + aiLevel(used) + (aiStale(p) ? ' stale' : '');
       span.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" class="ai-bg"/>' +
         '<circle cx="10" cy="10" r="7.5" class="ai-fg" stroke-dasharray="' + (C * used).toFixed(2) + ' ' + C.toFixed(2) + '"/></svg>' +
         '<span class="ai-ring-ico">' + V.aiIcon(p.id) + '</span>';
@@ -439,7 +444,7 @@
   function showAi() {
     $('aiList').replaceChildren(...ai.map((p) => {
       const card = document.createElement('div');
-      card.className = 'ai-card' + (p.status !== 'ok' ? ' stale' : '');
+      card.className = 'ai-card' + (aiStale(p) ? ' stale' : '');
       const head = document.createElement('div');
       head.className = 'ai-head';
       const ic = document.createElement('span');
