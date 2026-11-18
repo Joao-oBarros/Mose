@@ -996,7 +996,7 @@
   // Altura da ilha aberta (muda com a página e com a água): o C# usa para o tamanho da janela
   let lastH = 0;
   function reportHeight() {
-    // Altura que aparece na tela: o painel é reduzido por --open-scale (island.css, Mose: 10% menor)
+    // Altura que aparece na tela: o painel é reduzido por --open-scale (island.css, Mose: 15% menor)
     const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--open-scale')) || 1;
     const h = Math.ceil($('full').offsetHeight * scale);
     island.style.setProperty('--open-h', h + 'px');

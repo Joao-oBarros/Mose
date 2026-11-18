@@ -30,7 +30,7 @@ sealed class IslandForm : Form
     // Precisam bater com o island.css (--closed-w, --tuck-w, --open-w, --ear...).
     const int Ear = 10;
     // Visual do Figma (10/11/2026): maior que antes, para os elementos respirarem. Precisa bater com o island.css.
-    const int ClosedW = 270, ClosedH = 50, IdleH = 58, TuckW = 130, TuckH = 6, OpenW = 360, NoticeW = 400, NoticeH = 50;
+    const int ClosedW = 270, ClosedH = 50, IdleH = 58, TuckW = 130, TuckH = 6, OpenW = 340, NoticeW = 400, NoticeH = 50;
     const int ActW = 330;              // largura da faixa de uma atividade (carregador, fone, microfone/câmera em uso)
     const int BubbleW = 50, BubbleGap = 8;   // bolha do Pomodoro ao lado da ilha fechada (o JS avisa quando ela aparece)
     const int FloatGap = 8;            // ilha flutuante: distância da borda de cima da tela
