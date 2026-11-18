@@ -21,7 +21,7 @@ window.Mose = (() => {
       hotkey: 'Atalho para abrir', hotkeyHint: 'Abre o mixer até no meio de um jogo', hotkeyPress: 'Pressione…',
       hotkeyRecordHint: 'Esc cancela · Backspace desliga', hotkeyNeedMod: 'Use Ctrl ou Alt junto',
       hotkeyBusy: 'Em uso por outro app', hotkeyOff: 'Desligado',
-      kbLock: 'Travar teclado para limpar', skinGroupMine: 'Meus temas', themeLabTitle: 'Criar um tema com IA', themeLabHint: 'Copie o kit, cole na IA que preferir (ChatGPT, Claude, Gemini...) junto com suas referências: wallpaper, time, marca, manual, design system, uma ideia. Depois cole a resposta aqui. O Mose confere as regras e descarta o que não puder mudar', themeCopyKit: 'Copiar kit para IA', themePastePh: 'Cole aqui a resposta da IA ou o código de um tema que mandaram para você', themePreview: 'Conferir e ver prévia', themeSave: 'Salvar e usar', themeShare: 'Copiar código para amigos', themeDelete: 'Apagar tema', themeDeleteConfirm: 'Clique de novo para apagar', themeCopied: 'Copiado!', themeOk: 'Tudo certo: segue as regras', themeErrFormat: 'Não encontrei uma receita de tema nesse texto', themeErrName: 'Falta o "nome" do tema', themeErrMissing: 'Falta a cor obrigatória {0}', themeWarnUnknown: 'Ignorado, não faz parte das regras: {0}', themeWarnBlocked: 'Bloqueado, formato não permitido: {0}', themeWarnContrast: 'Texto com pouco contraste com o fundo ({0}:1): pode ficar difícil de ler', themeWarnAccent: 'O ícone em cima do destaque pode ficar difícil de ver', themeSaveFailed: 'Não consegui salvar o tema', themeBy: 'por {0}', themeAnimOk: 'Animação no fundo: {0}', anim_bolhas: 'bolhas subindo', anim_neve: 'neve', anim_estrelas: 'estrelas piscando', anim_chuva: 'chuva', anim_confete: 'confete', anim_brilho: 'faixa de brilho', anim_aurora: 'aurora', skinNext: 'Trocar tema',
+      kbLock: 'Travar teclado para limpar', skinGroupMine: 'Meus temas', themeLabTitle: 'Criar um tema com IA', themeLabHint: 'Copie o kit, cole na IA que preferir (ChatGPT, Claude, Gemini...) junto com suas referências: wallpaper, time, marca, manual, design system, uma ideia. Depois cole a resposta aqui. O Mose confere as regras e descarta o que não puder mudar', themeCopyKit: 'Copiar kit para IA', themePastePh: 'Cole aqui a resposta da IA ou o código de um tema que mandaram para você', themePreview: 'Conferir e ver prévia', themeSave: 'Salvar e usar', themeShare: 'Copiar código para amigos', themeDelete: 'Apagar tema', themeDeleteConfirm: 'Clique de novo para apagar', themeCopied: 'Copiado!', themeOk: 'Tudo certo: segue as regras', themeErrFormat: 'Não encontrei uma receita de tema nesse texto', themeErrName: 'Falta o "nome" do tema', themeErrMissing: 'Falta a cor obrigatória {0}', themeWarnUnknown: 'Ignorado, não faz parte das regras: {0}', themeWarnBlocked: 'Bloqueado, formato não permitido: {0}', themeWarnContrast: 'Texto com pouco contraste com o fundo ({0}:1): pode ficar difícil de ler', themeWarnAccent: 'O ícone em cima do destaque pode ficar difícil de ver', themeSaveFailed: 'Não consegui salvar o tema', themeBy: 'por {0}', themeAnimOk: 'Animação no fundo: {0}', themeWarnCode: 'Este tema tem animação com código (JavaScript). Ela roda isolada, sem internet e sem acesso ao Mose, mas só importe de quem você confia', themeWarnCodeBig: 'Animação com código grande demais (máximo 16 mil letras de JS e 8 mil de CSS): ignorada', themeCodeOff: 'Para usar a animação com código, ligue "Permitir temas com código". Até lá, vale a animação pronta (se tiver)', codeToggle: 'Permitir temas com código', codeToggleHint: 'Animações em JavaScript/GSAP rodam numa caixa fechada: sem internet, sem acesso ao Mose, até 30 quadros por segundo e só com a ilha aberta ou o mixer à vista. Ficam pausadas na bateria e no modo leve', codeKilled: 'A animação com código foi desligada nesta sessão porque {0}. Abra o Mose de novo para tentar outra vez', codeWhy_travou: 'parou de responder', codeWhy_pesada: 'estava pesada demais', codeWhy_pagina: 'travou a ilha ou o mixer', anim_bolhas: 'bolhas subindo', anim_neve: 'neve', anim_estrelas: 'estrelas piscando', anim_chuva: 'chuva', anim_confete: 'confete', anim_brilho: 'faixa de brilho', anim_aurora: 'aurora', skinNext: 'Trocar tema',
       waterReminder: 'Lembrete de água', waterHint: 'Avisa de tempos em tempos e conta o que você bebeu',
       waterGoal: 'Meta por dia', waterEvery: 'Lembrar a cada', waterCup: 'Tamanho do copo', water: 'Água hoje',
       waterOf: '{0} de {1}', waterDone: 'Meta batida! {0}', waterMinus: 'Tirar um copo',
@@ -91,7 +91,7 @@ window.Mose = (() => {
       hotkey: 'Shortcut to open', hotkeyHint: 'Opens the mixer even mid-game', hotkeyPress: 'Press keys…',
       hotkeyRecordHint: 'Esc cancels · Backspace turns off', hotkeyNeedMod: 'Add Ctrl or Alt',
       hotkeyBusy: 'Used by another app', hotkeyOff: 'Off',
-      kbLock: 'Lock keyboard to clean', skinGroupMine: 'My themes', themeLabTitle: 'Create a theme with AI', themeLabHint: 'Copy the kit, paste it into any AI (ChatGPT, Claude, Gemini...) along with your references: wallpaper, team, brand, guidelines, design system, an idea. Then paste the answer here. Mose checks the rules and drops anything that cannot change', themeCopyKit: 'Copy kit for AI', themePastePh: 'Paste the AI answer or a theme code someone sent you', themePreview: 'Check and preview', themeSave: 'Save and use', themeShare: 'Copy code for friends', themeDelete: 'Delete theme', themeDeleteConfirm: 'Click again to delete', themeCopied: 'Copied!', themeOk: 'All good: it follows the rules', themeErrFormat: 'No theme recipe found in this text', themeErrName: 'The theme "nome" (name) is missing', themeErrMissing: 'Missing required color {0}', themeWarnUnknown: 'Ignored, not part of the rules: {0}', themeWarnBlocked: 'Blocked, format not allowed: {0}', themeWarnContrast: 'Low text contrast with the background ({0}:1): may be hard to read', themeWarnAccent: 'The icon on the accent may be hard to see', themeSaveFailed: 'Could not save the theme', themeBy: 'by {0}', themeAnimOk: 'Background animation: {0}', anim_bolhas: 'rising bubbles', anim_neve: 'snow', anim_estrelas: 'twinkling stars', anim_chuva: 'rain', anim_confete: 'confetti', anim_brilho: 'light sweep', anim_aurora: 'aurora', skinNext: 'Change theme',
+      kbLock: 'Lock keyboard to clean', skinGroupMine: 'My themes', themeLabTitle: 'Create a theme with AI', themeLabHint: 'Copy the kit, paste it into any AI (ChatGPT, Claude, Gemini...) along with your references: wallpaper, team, brand, guidelines, design system, an idea. Then paste the answer here. Mose checks the rules and drops anything that cannot change', themeCopyKit: 'Copy kit for AI', themePastePh: 'Paste the AI answer or a theme code someone sent you', themePreview: 'Check and preview', themeSave: 'Save and use', themeShare: 'Copy code for friends', themeDelete: 'Delete theme', themeDeleteConfirm: 'Click again to delete', themeCopied: 'Copied!', themeOk: 'All good: it follows the rules', themeErrFormat: 'No theme recipe found in this text', themeErrName: 'The theme "nome" (name) is missing', themeErrMissing: 'Missing required color {0}', themeWarnUnknown: 'Ignored, not part of the rules: {0}', themeWarnBlocked: 'Blocked, format not allowed: {0}', themeWarnContrast: 'Low text contrast with the background ({0}:1): may be hard to read', themeWarnAccent: 'The icon on the accent may be hard to see', themeSaveFailed: 'Could not save the theme', themeBy: 'by {0}', themeAnimOk: 'Background animation: {0}', themeWarnCode: 'This theme has a code animation (JavaScript). It runs isolated, offline and with no access to Mose, but only import it from people you trust', themeWarnCodeBig: 'Code animation too large (max 16k characters of JS and 8k of CSS): ignored', themeCodeOff: 'To use the code animation, turn on "Allow themes with code". Until then the ready-made animation (if any) is used', codeToggle: 'Allow themes with code', codeToggleHint: 'JavaScript/GSAP animations run in a closed box: offline, no access to Mose, up to 30 frames per second and only while the island is open or the mixer is showing. Paused on battery and in light mode', codeKilled: 'The code animation was turned off for this session because it {0}. Reopen Mose to try again', codeWhy_travou: 'stopped responding', codeWhy_pesada: 'was too heavy', codeWhy_pagina: 'froze the island or the mixer', anim_bolhas: 'rising bubbles', anim_neve: 'snow', anim_estrelas: 'twinkling stars', anim_chuva: 'rain', anim_confete: 'confetti', anim_brilho: 'light sweep', anim_aurora: 'aurora', skinNext: 'Change theme',
       waterReminder: 'Water reminder', waterHint: 'Reminds you now and then and counts what you drink',
       waterGoal: 'Daily goal', waterEvery: 'Remind every', waterCup: 'Glass size', water: 'Water today',
       waterOf: '{0} of {1}', waterDone: 'Goal reached! {0}', waterMinus: 'Remove a glass',
@@ -299,9 +299,9 @@ window.Mose = (() => {
   // Tema: o mixer e a ilha carregam só a parte comum (skins/base.css, link #skinBase) e o arquivo do tema escolhido.
   // Páginas com o skins.css inteiro (configurações, site) não têm o #skinBase: aí não faz nada.
   // Mose: tema próprio ("custom:<id>") não tem arquivo: o visual é gerado da receita (theme), sempre conferida antes.
-  function useSkin(id, theme) {
+  function useSkin(id, theme, codeAllowed) {
     const custom = typeof id === 'string' && id.startsWith('custom:');
-    applyCustomSkin(custom ? theme : null);
+    applyCustomSkin(custom ? theme : null, !!codeAllowed);
     if (custom) document.documentElement.dataset.skin = 'custom';
     const base = document.getElementById('skinBase');
     if (!base) return;
@@ -323,7 +323,8 @@ window.Mose = (() => {
     fundo: 'bg', fundo_mixer: 'bgMixer', borda: 'border', texto: 'text', texto_suave: 'subtext',
     destaque: 'accent', texto_no_destaque: 'onAccent', aneis: 'rings', trilho: 'track', barrinha: 'stow', brilho_cor: 'glow',
   };
-  const THEME_KEYS = ['mose_tema', 'nome', 'autor', 'descricao', 'cores', 'brilho', 'movimento', 'animacao'];
+  const THEME_KEYS = ['mose_tema', 'nome', 'autor', 'descricao', 'cores', 'brilho', 'movimento', 'animacao', 'animacao_codigo'];
+  const CODE_MAX = { css: 8000, js: 16000 };
   // Animações prontas do fundo (a receita só escolhe uma e ajusta): o desenho é feito aqui, nunca pela IA
   const ANIM_TYPES = ['nenhuma', 'bolhas', 'neve', 'estrelas', 'chuva', 'confete', 'brilho', 'aurora'];
   const ANIM_SPEEDS = { lenta: 1.6, media: 1, rapida: 0.6 };
@@ -445,7 +446,20 @@ window.Mose = (() => {
     const ratio = Math.min(...bgs.map((b) => contrast(c.text, b)));
     if (ratio < 4.5) warnings.push(['themeWarnContrast', ratio.toFixed(1)]);
     if (contrast(c.onAccent, firstColor(c.accent)) < 3) warnings.push(['themeWarnAccent', '']);
-    return { theme: { v: 1, name, author: str(raw.autor, 40), colors: c, glow, motion, anim }, errors, warnings };
+    // Animação com código (JS/GSAP + CSS): só roda dentro da caixa fechada (codeScene), se a pessoa permitir
+    let code = null;
+    if (raw.animacao_codigo != null) {
+      const k = raw.animacao_codigo;
+      if (typeof k !== 'object' || Array.isArray(k)) warnings.push(['themeWarnBlocked', 'animacao_codigo']);
+      else {
+        for (const x of Object.keys(k)) if (!['css', 'js', 'onde'].includes(x)) warnings.push(['themeWarnUnknown', 'animacao_codigo.' + x]);
+        const css = typeof k.css === 'string' ? k.css : '', js = typeof k.js === 'string' ? k.js : '';
+        if (css.length > CODE_MAX.css || js.length > CODE_MAX.js) warnings.push(['themeWarnCodeBig', '']);
+        else if (css.trim() || js.trim()) code = { css, js, where: ANIM_WHERE.includes(k.onde) ? k.onde : 'ambos' };
+      }
+    }
+    if (code) warnings.push(['themeWarnCode', '']);
+    return { theme: { v: 1, name, author: str(raw.autor, 40), colors: c, glow, motion, anim, code }, errors, warnings };
   }
 
   // Tema conferido → receita (só as cores que vieram de fato, sem as calculadas)
@@ -459,7 +473,9 @@ window.Mose = (() => {
     }
     const a = theme.anim;
     const animacao = a ? { tipo: a.type, cor: a.color, cor2: a.color2, intensidade: a.intensity, velocidade: a.speed, onde: a.where } : undefined;
-    return { mose_tema: 1, nome: theme.name, autor: theme.author || undefined, brilho: theme.glow, movimento: theme.motion, animacao, cores };
+    const k = theme.code;
+    const animacao_codigo = k ? { css: k.css, js: k.js, onde: k.where } : undefined;
+    return { mose_tema: 1, nome: theme.name, autor: theme.author || undefined, brilho: theme.glow, movimento: theme.motion, animacao, animacao_codigo, cores };
   }
 
   // Receita → código para mandar aos amigos (base64 da receita)
@@ -471,7 +487,7 @@ window.Mose = (() => {
   }
 
   // CSS do tema próprio: as mesmas partes que os temas oficiais pintam (ilha, avisos, mixer, barrinha)
-  function themeCss(theme) {
+  function themeCss(theme, codeOn) {
     const c = theme.colors, g = theme.glow;
     const S = 'html:root[data-skin="custom"][data-skin]';
     const t1 = firstColor(c.text);
@@ -502,7 +518,7 @@ ${S} .header .icon-btn:hover { color: ${c.text}; background: ${c.track}; }
 ${S} .slider-track, ${S} .slider:hover .slider-track { background: ${c.track}; }
 ${S} .slider-fill, ${S}.glass .slider-fill { background: ${c.accent}; box-shadow: ${glowS}; }
 ${S} .slider-thumb, ${S} .row.dragging .slider-thumb { background: ${c.text}; }
-${animCss(theme.anim, S)}`;
+${codeOn ? codeDecoCss(theme.code, S) : animCss(theme.anim, S)}`;
   }
 
   /* Animações do fundo: desenhadas aqui (SVG gerado com as cores já conferidas) nas camadas .deco que a ilha e o
@@ -528,6 +544,14 @@ ${animCss(theme.anim, S)}`;
       }
     }
     return svgUrl(size, size, body);
+  }
+  // Com a cena de código ligada: só deixa a camada de enfeite visível (a janelinha mora nela)
+  function codeDecoCss(k, S) {
+    const where = k.where === 'ilha' ? ' .shape' : k.where === 'mixer' ? ' .card' : '';
+    return `${S}${where ? where + ' > .deco' : ' .deco'} { display: block; position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+${S} .card > .deco { z-index: 0; }
+${S} .deco > iframe.mose-scene { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; background: transparent; color-scheme: normal; }
+`;
   }
   function animCss(a, S) {
     if (!a) return '';
@@ -573,12 +597,13 @@ ${S} .card > .deco { z-index: 0; }
   }
 
   // Liga (ou desliga, com null) o tema próprio na página: CSS gerado + degradê do fundo da ilha (o SVG não aceita degradê do CSS)
-  function applyCustomSkin(theme) {
+  function applyCustomSkin(theme, codeAllowed) {
     let style = document.getElementById('customSkinCss');
     const ok = theme ? cleanTheme(themeToRaw(theme)).theme : null;   // o que chega do arquivo também passa pelas regras
+    codeScene.config(ok && ok.code ? ok : null, !!codeAllowed);
     if (!ok) { if (style) style.remove(); return; }
     if (!style) { style = document.createElement('style'); style.id = 'customSkinCss'; document.head.appendChild(style); }
-    style.textContent = themeCss(ok);
+    style.textContent = themeCss(ok, !!(ok.code && codeAllowed));
     const defs = document.querySelector('svg defs');
     if (!defs) return;
     let grad = document.getElementById('customSky');
@@ -592,6 +617,100 @@ ${S} .card > .deco { z-index: 0; }
       return s;
     }));
   }
+
+  /* ---------------- Mose: caixa fechada para animação com código (JS/GSAP) ----------------
+     A animação roda numa janelinha (iframe) isolada, atrás do conteúdo:
+     - sandbox só com "allow-scripts": origem própria, não enxerga a ilha, o mixer nem o canal com o Mose;
+     - política de segurança dentro dela: sem internet (nada de fetch, imagem, fonte ou página de fora);
+     - o GSAP vem do próprio Mose (vendor/gsap.min.js), copiado para dentro da janelinha;
+     - no máximo 30 quadros por segundo e só existe enquanto a ilha está aberta / o mixer à vista;
+     - vigia: a janelinha manda "estou viva" a cada segundo; se parar ou ficar lenta demais, é desligada.
+     O C# também vigia a página (codeAlive): se ela congelar inteira, ele recarrega sem a animação com código. */
+  const codeScene = (() => {
+    let theme = null, allowed = false, area = null, shown = false, frame = null, gsapSrc = null;
+    let lastBeat = 0, slow = 0, watch = 0, alive = 0, killed = false;
+    const post = (m) => { try { window.chrome.webview.postMessage(m); } catch { /* fora do Mose */ } };
+    const wanted = () => !!(theme && allowed && shown && !document.hidden && !killed && (theme.code.where === 'ambos' || theme.code.where === area));
+    document.addEventListener('visibilitychange', () => refresh());   // janela escondida ou coberta: a cena some
+
+    function config(t, ok) {
+      const key = t ? JSON.stringify(t.code) + JSON.stringify(t.colors) : '';
+      if (key !== (theme ? JSON.stringify(theme.code) + JSON.stringify(theme.colors) : '')) { stop(); killed = false; }
+      theme = t; allowed = ok;
+      refresh();
+    }
+    function visible(a, on) { area = a; shown = on; refresh(); }
+    function refresh() { if (wanted()) { if (!frame) start(); } else stop(); }
+
+    function colorsForCode(c) {
+      const o = {};
+      for (const [pt, k] of Object.entries(THEME_COLORS)) o[pt] = firstColor(String(c[k] || ''));
+      return o;
+    }
+    async function start() {
+      if (!gsapSrc) {
+        try { gsapSrc = await (await fetch('vendor/gsap.min.js')).text(); } catch { gsapSrc = ''; }
+        if (!wanted() || frame) return;
+      }
+      const host = document.querySelector(area === 'ilha' ? '.shape > .deco' : '.card > .deco');
+      if (!host) return;
+      const k = theme.code;
+      const safe = (txt, tag) => txt.replace(new RegExp('</' + tag, 'gi'), '<\\/' + tag);
+      const tema = JSON.stringify(colorsForCode(theme.colors)).replace(/</g, '\\u003c');
+      const csp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'";
+      const boot = `(function(){
+  var raf = window.requestAnimationFrame.bind(window), last = 0, cur = -1, open = true, frames = 0;
+  function gate(t) { if (t !== cur) { cur = t; open = t - last >= 31; if (open) { last = t; frames++; } } return open; }
+  window.requestAnimationFrame = function (cb) { return raf(function tick(t) { if (gate(t)) cb(t); else raf(tick); }); };
+  if (window.gsap) { gsap.ticker.fps(30); }
+  window.tema = ${tema};
+  setInterval(function () { parent.postMessage({ mose: 'beat', fps: frames }, '*'); frames = 0; }, 1000);
+  (function loop() { raf(function (t) { gate(t); loop(); }); })();
+})();`;
+      const doc = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}">
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}#cena{position:absolute;inset:0;overflow:hidden}
+${safe(k.css, 'style')}</style></head><body><div id="cena"></div>
+<script>${safe(gsapSrc, 'script')}<\/script><script>${boot}<\/script>
+<script>try{${safe(k.js, 'script')}
+}catch(e){}<\/script></body></html>`;
+      frame = document.createElement('iframe');
+      frame.className = 'mose-scene';
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.setAttribute('aria-hidden', 'true');
+      frame.setAttribute('tabindex', '-1');
+      frame.srcdoc = doc;
+      host.appendChild(frame);
+      lastBeat = Date.now(); slow = 0;
+      let lastTick = Date.now();
+      post({ type: 'codeScene', on: true });
+      watch = setInterval(() => {
+        const now = Date.now();
+        if (now - lastTick > 2500) lastBeat = now;   // o próprio vigia atrasou: o navegador pausou a página, não é a animação
+        lastTick = now;
+        if (!document.hidden && now - lastBeat > 4000) kill('travou');
+      }, 1000);
+      alive = setInterval(() => post({ type: 'codeAlive' }), 2000);
+    }
+    function stop() {
+      clearInterval(watch); clearInterval(alive);
+      if (frame) { frame.remove(); frame = null; post({ type: 'codeScene', on: false }); }
+    }
+    function kill(reason) {
+      if (killed) return;
+      killed = true;
+      stop();
+      post({ type: 'codeKilled', reason });
+    }
+    window.addEventListener('message', (e) => {
+      if (!frame || e.source !== frame.contentWindow || !e.data || e.data.mose !== 'beat') return;
+      lastBeat = Date.now();
+      // Menos de 12 quadros por segundo durante 6 s seguidos: a animação está pesada demais
+      const fps = Number(e.data.fps) || 0;
+      slow = fps > 0 && fps < 12 && !document.hidden ? slow + 1 : 0;
+      if (slow >= 6) kill('pesada');
+    });
+    return { config, visible };
+  })();
 
   // Prévia de cartão (página Temas): as cores do tema, sem depender do CSS dele
   function themePreviewStyle(theme) {
@@ -615,6 +734,6 @@ ${S} .card > .deco { z-index: 0; }
   }
 
   return { I18N, t, langTag, applyI18n, fmtMl, fmtMin, pixels, MASCOT_PX, useSkin, aiIcon, aiWindowLabel,
-    parseThemeText, cleanTheme, themeShareCode, themeToRaw, themePreviewStyle, applyCustomSkin,
+    parseThemeText, cleanTheme, themeShareCode, themeToRaw, themePreviewStyle, applyCustomSkin, codeScene,
     MASCOT_PARTS: { pal: M_PAL, face: M_FACE, eyes: M_EYES } };   // o site monta o mascote interativo com estas peças
 })();

@@ -254,3 +254,4 @@ body.settings-page { font-size: 12.5px; background: var(--bg); }
 .btn.danger:hover { border-color: #ff6b6b; color: #ff6b6b; }
 .btn.copied { border-color: #4ade80; color: #4ade80; }
 .skin-card .skin-tag.mine { opacity: .7; }
+.code-status { display: block; margin-top: 4px; color: #f5c451; }

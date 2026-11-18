@@ -325,6 +325,11 @@ sealed class MixerForm : Form
             {
                 if (!e.Uri.StartsWith("https://app.volum/", StringComparison.OrdinalIgnoreCase)) e.Cancel = true;
             };
+            // Mose: janelinhas (iframe) só podem mostrar o conteúdo que a própria página montou (animação de tema)
+            core.FrameNavigationStarting += (_, e) =>
+            {
+                if (e.Uri is not ("about:srcdoc" or "about:blank")) e.Cancel = true;
+            };
             core.WebMessageReceived += OnWebMessage;
 
             // https://app.volum/  ->  pasta "wwwroot" ao lado do .exe
@@ -528,7 +533,7 @@ sealed class MixerForm : Form
         var f = s_live;
         if (f == null || f.IsDisposed || !f._ready) return;
         f.ApplyBackdrop();
-        f.Post(new { type = "skin", skin = f._settings.Skin, customTheme = CustomThemes.ForSkin(f._settings.Skin), acrylic = f.UseGlass });
+        f.Post(new { type = "skin", skin = f._settings.Skin, customTheme = CustomThemes.ForSkin(f._settings.Skin), codeAllowed = CodeGuard.Allowed, acrylic = f.UseGlass });
     }
 
     void Post(object message)
@@ -553,6 +558,7 @@ sealed class MixerForm : Form
             lite = _settings.LightMode,
             skin = _settings.Skin,
             customTheme = CustomThemes.ForSkin(_settings.Skin),   // Mose: receita do tema próprio (se for um)
+            codeAllowed = CodeGuard.Allowed,
             language = Strings.Normalize(_settings.Language),
             systemDark = WindowsIsDark(),
             hotkey = new { mods = _settings.HotkeyMods, key = _settings.HotkeyKey },
@@ -598,14 +604,20 @@ sealed class MixerForm : Form
         catch { /* sessão pode sumir entre um tick e outro */ }
     }
 
+    CodeGuard? _codeGuard;
+
     void OnWebMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
         try
         {
+            if (!e.Source.StartsWith("https://app.volum/", StringComparison.OrdinalIgnoreCase)) return;   // só a página do mixer
             using var doc = JsonDocument.Parse(e.WebMessageAsJson);
             var root = doc.RootElement;
+            var type = root.GetProperty("type").GetString();
+            _codeGuard ??= new CodeGuard(() => { _codeGuard?.Stop(); _web.CoreWebView2?.Reload(); });
+            if (_codeGuard.Handle(type, root)) return;
 
-            switch (root.GetProperty("type").GetString())
+            switch (type)
             {
                 case "dpr":   // escala real do WebView (monitor × tamanho do texto do Windows): a janela acompanha
                 {

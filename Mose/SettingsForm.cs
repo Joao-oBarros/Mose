@@ -197,6 +197,8 @@ sealed class SettingsForm : Form
             lite = _settings.LightMode,
             skin = _settings.Skin,
             customThemes = CustomThemes.List().Select(t => new { id = t.Id, theme = t.Theme }).ToList(),   // Mose: "Meus temas"
+            allowCode = _settings.AllowCodeThemes,
+            codeBlocked = CodeGuard.BlockedReason,
             systemDark = MixerForm.WindowsIsDark(),
             hotkey = new { mods = _settings.HotkeyMods, key = _settings.HotkeyKey },
             water = new { enabled = w.Enabled, goalMl = w.GoalMl, intervalMin = w.IntervalMin, cupMl = w.CupMl, todayMl = w.TodayMl, sound = w.Sound },
@@ -291,6 +293,15 @@ sealed class SettingsForm : Form
                     _settings.Save();
                     Text = $"Mose — {Strings.Get(_settings.Language, "settings")}";
                     IslandForm.ApplyStyle();
+                    break;
+
+                case "setAllowCode":   // Mose: permitir temas com animação em código
+                    _settings.AllowCodeThemes = root.GetProperty("on").GetBoolean();
+                    _settings.Save();
+                    if (_settings.AllowCodeThemes) CodeGuard.Reset();
+                    IslandForm.ApplyStyle();
+                    MixerForm.SkinChanged();
+                    PostSettings();
                     break;
 
                 case "saveTheme":   // Mose: importou um tema (receita já conferida pela página): guarda e já usa

@@ -325,7 +325,7 @@
     setLite(!!s.lite);
     document.documentElement.classList.toggle('acrylic', !!s.acrylic);   // tema Vidro com o acrílico do Windows atrás
     document.documentElement.dataset.skin = s.skin || 'default';   // tema (Configurações → Temas)
-    if (V.useSkin) V.useSkin(s.skin, s.customTheme);               // carrega só o arquivo desse tema (ou monta o tema próprio)
+    if (V.useSkin) V.useSkin(s.skin, s.customTheme, s.codeAllowed);               // carrega só o arquivo desse tema (ou monta o tema próprio)
     if (s.water) water = s.water;                   // lembrete de água: o contador de hoje
     showWater();
     setMicListOpen(false);                          // sempre abre com a lista de microfones fechada
@@ -338,6 +338,7 @@
     card.classList.add(cls);
   }
 
+  let sceneOff = 0;
   window.chrome.webview.addEventListener('message', (e) => {
     const m = e.data;
     switch (m.type) {
@@ -345,13 +346,13 @@
       case 'skin':   // Mose: tema trocado nas configurações com o mixer carregado (sem mexer no tamanho da janela)
         document.documentElement.classList.toggle('acrylic', !!m.acrylic);
         document.documentElement.dataset.skin = m.skin || 'default';
-        if (V.useSkin) V.useSkin(m.skin, m.customTheme);
+        if (V.useSkin) V.useSkin(m.skin, m.customTheme, m.codeAllowed);
         break;
       case 'systemTheme': systemDark = m.dark; applyScheme(); break;   // trocou o tema do Windows
       case 'state':    applyState(m);    break;
       case 'peaks':    applyPeaks(m);    break;
-      case 'open':     replay('enter');  break;
-      case 'close':    replay('leave');  break;
+      case 'open':     replay('enter'); clearTimeout(sceneOff); if (V.codeScene) V.codeScene.visible('mixer', true); break;
+      case 'close':    replay('leave'); sceneOff = setTimeout(() => { if (V.codeScene) V.codeScene.visible('mixer', false); }, 400); break;   // Mose: para a animação com código quando o mixer some
       case 'water':    water = m.water; showWater(); break;   // contador mudou por fora ("Bebi um copo" no aviso)
     }
   });

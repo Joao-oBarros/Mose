@@ -130,6 +130,17 @@
       <!-- Mose: "Meus temas" — kit para qualquer IA, importar com conferência das regras, prévia e compartilhar -->
       <div class="group theme-lab" id="themeLab">
         <div class="label" data-i18n="themeLabTitle">Criar um tema com IA</div>
+        <div class="setting-row">
+          <span class="setting-text">
+            <span data-i18n="codeToggle">Permitir temas com código</span>
+            <small data-i18n="codeToggleHint"></small>
+            <small class="code-status" id="codeStatus" hidden></small>
+          </span>
+          <label class="switch">
+            <input id="codeOn" type="checkbox">
+            <span></span>
+          </label>
+        </div>
         <small class="cal-status" data-i18n="themeLabHint"></small>
         <div class="btn-row"><button class="btn primary" id="themeKit" data-i18n="themeCopyKit">Copiar kit para IA</button></div>
         <textarea id="themeInput" class="text-input theme-input" spellcheck="false" data-i18n-placeholder="themePastePh"></textarea>

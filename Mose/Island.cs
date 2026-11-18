@@ -623,7 +623,7 @@ sealed class IslandForm : Form
 
     void OnPowerChanged(object? sender, Microsoft.Win32.PowerModeChangedEventArgs e)
     {
-        if (!IsDisposed) BeginInvoke(new Action(() => { PostBattery(); CheckCharger(); }));
+        if (!IsDisposed) BeginInvoke(new Action(() => { PostBattery(); CheckCharger(); PostSettings(); MixerForm.SkinChanged(); }));   // Mose: na bateria a animação com código pausa
     }
 
     // ---------- atividades: o que está acontecendo no PC aparece sozinho na ilha ----------
@@ -901,6 +901,11 @@ sealed class IslandForm : Form
             core.NavigationStarting += (_, e) =>
             {
                 if (!e.Uri.StartsWith("https://app.volum/", StringComparison.OrdinalIgnoreCase)) e.Cancel = true;
+            };
+            // Mose: janelinhas (iframe) só podem mostrar o conteúdo que a própria página montou (animação de tema)
+            core.FrameNavigationStarting += (_, e) =>
+            {
+                if (e.Uri is not ("about:srcdoc" or "about:blank")) e.Cancel = true;
             };
             core.WebMessageReceived += OnWebMessage;
             var sourceRoot = Program.DevMode ? MixerForm.FindSourceWwwroot() : null;
@@ -1411,7 +1416,7 @@ sealed class IslandForm : Form
     void PostSettings()
     {
         var s = AppSettings.Current;
-        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, side = AtLeft ? "left" : AtRight ? "right" : "", skin = s.Skin, customTheme = CustomThemes.ForSkin(s.Skin), stowOpacity = s.IslandStowOpacity / 100.0 });
+        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, side = AtLeft ? "left" : AtRight ? "right" : "", skin = s.Skin, customTheme = CustomThemes.ForSkin(s.Skin), codeAllowed = CodeGuard.Allowed, stowOpacity = s.IslandStowOpacity / 100.0 });
     }
 
     // Estado do Pomodoro: a ilha conta o tempo sozinha a partir de "leftMs" (nada vem do C# a cada segundo)
@@ -1438,13 +1443,19 @@ sealed class IslandForm : Form
         Post(new { type = "water", water = new { enabled = w.Enabled, goalMl = w.GoalMl, cupMl = w.CupMl, todayMl = w.TodayMl } });
     }
 
+    CodeGuard? _codeGuard;
+
     void OnWebMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
         try
         {
+            if (!e.Source.StartsWith("https://app.volum/", StringComparison.OrdinalIgnoreCase)) return;   // só a página da ilha
             using var doc = JsonDocument.Parse(e.WebMessageAsJson);
             var root = doc.RootElement;
-            switch (root.GetProperty("type").GetString())
+            var type = root.GetProperty("type").GetString();
+            _codeGuard ??= new CodeGuard(() => { _codeGuard?.Stop(); _web.CoreWebView2?.Reload(); });
+            if (_codeGuard.Handle(type, root)) return;
+            switch (type)
             {
                 case "dpr":   // escala real do WebView (monitor × tamanho do texto do Windows): a janela acompanha
                 {

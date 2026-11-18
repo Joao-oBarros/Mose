@@ -317,6 +317,7 @@
      prévia, salvar e usar. O C# guarda em %APPDATA%\Mose\temas e manda a lista de volta (customThemes). */
   let customThemes = [];   // [{ id, theme (receita) }]
   let pending = null;      // receita conferida, esperando "Salvar e usar"
+  let allowCode = false;   // opção "Permitir temas com código"
 
   function previewInto(el, theme) {
     const st = V.themePreviewStyle(theme);
@@ -360,6 +361,7 @@
     if (res.theme) previewInto($('themePrev'), res.theme);
     const notes = [...res.errors.map(([k, d]) => note('err', k, d)), ...res.warnings.map(([k, d]) => note('warn', k, d))];
     if (res.theme && res.theme.anim) notes.unshift(note('ok', 'themeAnimOk', t('anim_' + res.theme.anim.type)));
+    if (res.theme && res.theme.code && !allowCode) notes.push(note('warn', 'themeCodeOff'));
     if (res.theme && !res.warnings.length) notes.unshift(note('ok', 'themeOk'));
     $('themeNotes').replaceChildren(...notes);
     $('themeSave').hidden = !res.theme;
@@ -380,6 +382,7 @@
 
   $('themeKit').addEventListener('click', (e) => copy((window.MOSE_THEME_KIT || {})[lang] || (window.MOSE_THEME_KIT || {}).pt || '', e.currentTarget));
   $('themeCheck').addEventListener('click', checkTheme);
+  $('codeOn').addEventListener('change', (e) => { allowCode = e.target.checked; post({ type: 'setAllowCode', on: allowCode }); });
   $('themeInput').addEventListener('input', () => { $('themeResult').hidden = true; pending = null; });
   $('themeSave').addEventListener('click', () => {
     if (!pending) return;
@@ -573,6 +576,10 @@
     fromStore = !!s.store;
     skin = s.skin || 'default';
     customThemes = Array.isArray(s.customThemes) ? s.customThemes : [];
+    allowCode = !!s.allowCode;
+    $('codeOn').checked = allowCode;
+    $('codeStatus').hidden = !s.codeBlocked;
+    if (s.codeBlocked) $('codeStatus').textContent = t('codeKilled').replace('{0}', t('codeWhy_' + s.codeBlocked));
     showSkins();
     if (s.ai) ai = s.ai;
     if (s.aiStatus) aiStatus = s.aiStatus;

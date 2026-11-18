@@ -57,12 +57,26 @@ Escolha UMA destas animações prontas, a que mais combinar com o pedido (se ped
 Ajustes: "cor" e "cor2" (cores das partículas; confete e aurora usam as duas), "intensidade" de 0.1 a 1 (quantidade e força), "velocidade" "lenta", "media" ou "rapida", "onde" "ambos", "ilha" ou "mixer".
 A animação fica atrás do conteúdo: use cores e intensidade que não atrapalhem a leitura.
 
+ANIMAÇÃO COM CÓDIGO (opcional, campo "animacao_codigo", para efeitos mais trabalhados)
+Se o pedido pedir algo que as animações prontas não fazem, escreva a animação em JavaScript (pode usar GSAP 3) e CSS:
+"animacao_codigo": { "css": "...", "js": "...", "onde": "ambos" }
+Como é o lugar onde ela roda:
+- Uma caixa fechada, atrás do conteúdo da ilha e do mixer. Desenhe tudo dentro do elemento #cena (ocupa a caixa inteira; use % e não pixels fixos: a ilha aberta tem uns 340×150 px e o mixer uns 360×500 px).
+- "gsap" já está carregado (só o núcleo do GSAP 3, sem plugins). "tema" tem as cores da receita (ex.: tema.destaque, tema.texto, tema.fundo).
+- Sem internet: nada de fetch, imagens, fontes ou links de fora. Formas só com elementos HTML, SVG escrito no próprio código ou degradês em CSS.
+- Não recebe cliques nem mouse e não enxerga nada fora da caixa.
+- Roda a no máximo 30 quadros por segundo e só enquanto a ilha está aberta ou o mixer à vista.
+- Seja leve: até uns 40 elementos animados, anime só transform (x, y, scale, rotation) e opacity, sem desfoque ou sombra animados, e repita em loop (repeat: -1). Se ficar pesada ou travar, o Mose desliga.
+- O código vai dentro de um texto JSON: use aspas simples dentro do código e escreva tudo numa linha ou com \n.
+- Se a pessoa mandar uma referência em outra linguagem ou ferramenta (CSS, canvas, GSAP com plugins, Lottie, After Effects, um site), traduza para este formato.
+- Mande também uma "animacao" pronta parecida: ela é usada quando a pessoa não liga "Permitir temas com código".
+
 REGRAS (o Mose confere e descarta o que não seguir)
 1. Cores só nestes formatos: #rrggbb, #rgb, #rrggbbaa, rgb(), rgba(), hsl(), hsla().
 2. Degradê só em fundo, fundo_mixer e destaque, e só linear-gradient(...) ou radial-gradient(...) com cores, ângulos (deg) e porcentagens. Nada de url(), var(), calc(), imagens, emojis ou textos.
 3. "brilho" é um número de 0 (sem brilho) a 1 (brilho forte).
 4. "movimento" é "calmo", "mola" ou "elastico" (o jeito como a ilha abre e fecha).
-5. Não invente outros campos nem outras animações: tamanho, posição, fonte, textos e botões NÃO mudam, e não dá para escrever código de animação.
+5. Não invente outros campos: tamanho, posição, fonte, textos e botões NÃO mudam. Código só no campo "animacao_codigo", dentro das regras dele.
 6. Legibilidade: o texto precisa contrastar bem com o fundo (pelo menos 4.5:1, nas duas pontas do degradê) e o texto_no_destaque com o destaque.
 7. A ilha fica no topo da tela, por cima de tudo: fundos escuros ou bem saturados funcionam melhor que branco puro.
 
@@ -125,12 +139,26 @@ Pick ONE of these ready-made animations, the one that best fits the request (if 
 Settings: "cor" and "cor2" (particle colors; confetti and aurora use both), "intensidade" 0.1 to 1 (amount and strength), "velocidade" "lenta" (slow), "media" (medium) or "rapida" (fast), "onde" "ambos" (both), "ilha" (island) or "mixer".
 The animation sits behind the content: pick colors and intensity that keep text readable.
 
+CODE ANIMATION (optional, "animacao_codigo" field, for richer effects)
+If the request asks for something the ready-made animations cannot do, write the animation in JavaScript (GSAP 3 allowed) and CSS:
+"animacao_codigo": { "css": "...", "js": "...", "onde": "ambos" }
+Where it runs:
+- A closed box behind the island and mixer content. Draw everything inside the #cena element (fills the whole box; use % instead of fixed pixels: the open island is about 340×150 px and the mixer about 360×500 px).
+- "gsap" is already loaded (GSAP 3 core only, no plugins). "tema" holds the recipe colors (e.g. tema.destaque, tema.texto, tema.fundo).
+- Offline: no fetch, images, fonts or outside links. Shapes only with HTML elements, SVG written in the code itself or CSS gradients.
+- No clicks or mouse, and it cannot see anything outside the box.
+- Runs at most at 30 frames per second, only while the island is open or the mixer is showing.
+- Keep it light: up to about 40 animated elements, animate only transform (x, y, scale, rotation) and opacity, no animated blur or shadow, loop it (repeat: -1). If it gets heavy or freezes, Mose turns it off.
+- The code goes inside a JSON string: use single quotes inside the code and write it on one line or with \n.
+- If the person sends a reference in another language or tool (CSS, canvas, GSAP with plugins, Lottie, After Effects, a website), translate it into this format.
+- Also include a similar ready-made "animacao": it is used when the person has not turned on "Allow themes with code".
+
 RULES (Mose checks them and drops anything that does not follow)
 1. Colors only as: #rrggbb, #rgb, #rrggbbaa, rgb(), rgba(), hsl(), hsla().
 2. Gradients only in fundo, fundo_mixer and destaque, and only linear-gradient(...) or radial-gradient(...) with colors, angles (deg) and percentages. No url(), var(), calc(), images, emojis or text.
 3. "brilho" is a number from 0 (no glow) to 1 (strong glow).
 4. "movimento" is "calmo" (calm), "mola" (springy) or "elastico" (bouncy): how the island opens and closes.
-5. Do not invent other fields or animations: size, position, font, texts and buttons do NOT change, and animation code cannot be written.
+5. Do not invent other fields: size, position, font, texts and buttons do NOT change. Code only in the "animacao_codigo" field, within its rules.
 6. Readability: text must contrast well with the background (at least 4.5:1, at both ends of a gradient), and texto_no_destaque with destaque.
 7. The island sits at the top of the screen over everything: dark or rich backgrounds work better than pure white.
 
