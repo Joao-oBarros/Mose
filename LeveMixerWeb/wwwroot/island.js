@@ -401,6 +401,86 @@
     $('wxHours').replaceChildren(...hours);
   }
 
+  /* ---------------- Uso das IAs (AiUsage.cs): Claude e Codex ----------------
+     Ilha fechada: um anel por IA com o % da sessão (a janela curta, de 5 h). Ilha aberta: página com as barras
+     da sessão e da semana e a hora em que cada limite volta. Cor: normal até 80%, âmbar até 100%, vermelho no limite. */
+  let aiOn = false, ai = [];
+  const AI_MARK = { claude: 'C', codex: 'X' };
+  const aiLevel = (u) => (u >= 1 ? 'full' : u >= 0.8 ? 'warn' : 'ok');
+  const pct = (u) => Math.round(u * 100) + '%';
+  function aiWhen(ms) {
+    if (!ms) return '';
+    const d = new Date(ms), now = new Date();
+    const hm = d.toLocaleTimeString(V.langTag ? V.langTag(lang) : undefined, { hour: '2-digit', minute: '2-digit' });
+    if (d.toDateString() === now.toDateString()) return hm;
+    return d.toLocaleDateString(V.langTag ? V.langTag(lang) : undefined, { weekday: 'short' }) + ' ' + hm;
+  }
+  // Nome da janela pela duração: o Codex grátis usa 30 dias na principal, não 5 h
+  function aiLabel(w) {
+    const m = w.durationMin || 0;
+    if (m >= 25 * 24 * 60) return t('aiMonth');
+    if (m >= 6 * 24 * 60) return t('aiWeek');
+    if (m > 0 && m < 24 * 60) return t('aiSession') + ' ' + Math.round(m / 60) + 'h';
+    return t(w.id === 'week' ? 'aiWeek' : 'aiSession');
+  }
+  const aiStatusText = (p) => (p.status === 'login' ? t('aiLogin') : p.status === 'wait' ? t('aiWait') : p.status === 'error' ? t('aiError') : '');
+
+  function showMiniAi() {
+    const el = $('miniAi');
+    el.hidden = !aiOn;
+    if (!aiOn) return;
+    el.replaceChildren(...ai.map((p) => {
+      const s = (p.windows || []).find((w) => w.id === 'session') || (p.windows || [])[0];
+      const used = s ? s.used : 0;
+      const C = 2 * Math.PI * 7.5;
+      const span = document.createElement('span');
+      span.className = 'ai-ring ' + aiLevel(used) + (p.status !== 'ok' ? ' stale' : '');
+      span.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" class="ai-bg"/>' +
+        '<circle cx="10" cy="10" r="7.5" class="ai-fg" stroke-dasharray="' + (C * used).toFixed(2) + ' ' + C.toFixed(2) + '"/></svg>' +
+        '<i>' + AI_MARK[p.id] + '</i>';
+      span.title = p.name + (s ? ' · ' + aiLabel(s) + ' ' + pct(used) + (s.resetsAt ? ' · ' + t('aiResets') + ' ' + aiWhen(s.resetsAt) : '') : '') +
+        (p.status !== 'ok' ? ' · ' + aiStatusText(p) : '');
+      return span;
+    }));
+  }
+
+  function showAi() {
+    $('aiList').replaceChildren(...ai.map((p) => {
+      const card = document.createElement('div');
+      card.className = 'ai-card' + (p.status !== 'ok' ? ' stale' : '');
+      const head = document.createElement('div');
+      head.className = 'ai-head';
+      const nm = document.createElement('b');
+      nm.textContent = p.name;
+      const sub = document.createElement('span');
+      sub.className = 'ai-sub';
+      sub.textContent = [p.plan, aiStatusText(p)].filter(Boolean).join(' · ');
+      head.append(nm, sub);
+      card.append(head);
+      (p.windows || []).forEach((w) => {
+        const row = document.createElement('div');
+        row.className = 'ai-row ' + aiLevel(w.used);
+        const lb = document.createElement('span');
+        lb.className = 'ai-label';
+        lb.textContent = aiLabel(w);
+        const bar = document.createElement('span');
+        bar.className = 'ai-bar';
+        const fill = document.createElement('i');
+        fill.style.width = (w.used * 100).toFixed(1) + '%';
+        bar.append(fill);
+        const val = document.createElement('span');
+        val.className = 'ai-val';
+        val.textContent = pct(w.used);
+        const rs = document.createElement('span');
+        rs.className = 'ai-reset';
+        rs.textContent = w.resetsAt ? t('aiResets') + ' ' + aiWhen(w.resetsAt) : '';
+        row.append(lb, bar, val, rs);
+        card.append(row);
+      });
+      return card;
+    }));
+  }
+
   /* ---------------- Microfone e câmera em uso ---------------- */
   function showPrivacy(m) {
     const mic = (m.mic || []).length > 0, cam = (m.cam || []).length > 0;
@@ -627,7 +707,7 @@
   /* ---------------- Páginas (setas ‹ › e bolinhas) ---------------- */
   let page = 0;
   const pages = () => [...document.querySelectorAll('.page')].filter((p) =>
-    (p.dataset.page !== 'water' || water.enabled) && (p.dataset.page !== 'focus' || pomoOn) && (p.dataset.page !== 'agenda' || agendaOn) && (p.dataset.page !== 'weather' || weatherOn));
+    (p.dataset.page !== 'water' || water.enabled) && (p.dataset.page !== 'focus' || pomoOn) && (p.dataset.page !== 'agenda' || agendaOn) && (p.dataset.page !== 'weather' || weatherOn) && (p.dataset.page !== 'ai' || aiOn));
   function goToPage(name) {
     const i = pages().findIndex((p) => p.dataset.page === name);
     if (i >= 0) { page = i; showPages(); }
@@ -667,7 +747,8 @@
     agenda: '<svg viewBox="0 0 24 24"><path d="M7 2.5a1 1 0 0 1 1 1V5h8V3.5a1 1 0 1 1 2 0V5h.5A2.5 2.5 0 0 1 21 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-11A2.5 2.5 0 0 1 5.5 5H6V3.5a1 1 0 0 1 1-1z" fill="currentColor"/><path d="M3 9.5h18" stroke="var(--tab-cut, #000)" stroke-width="1.6"/></svg>',
     weather: '<svg viewBox="0 0 24 24"><path d="M7 19h10.6a4.4 4.4 0 0 0 .6-8.76A6.4 6.4 0 0 0 5.8 11.5 3.8 3.8 0 0 0 7 19z" fill="currentColor"/></svg>',
   };
-  const TAB_LABELS = { media: 'tabMedia', focus: 'tabFocus', water: 'tabWater', agenda: 'tabAgenda', weather: 'tabWeather' };
+  TAB_ICONS.ai = '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 7.5a4.5 4.5 0 1 0 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const TAB_LABELS = { media: 'tabMedia', focus: 'tabFocus', water: 'tabWater', agenda: 'tabAgenda', weather: 'tabWeather', ai: 'tabAi' };
   let tabKey = '', tabPos = null, tabGoal = null, tabVel = { l: 0, r: 0 }, tabRaf = 0, tabT = 0, tabLead = 1;
   function showTabs(list) {
     const bar = $('tabbar');
@@ -998,6 +1079,8 @@
         showAgenda();          // textos montados pelo JS (Agora, Amanhã, Dia todo...) no idioma novo
         showWeather();
         showMiniWeather();
+        showAi();              // textos da página de IAs no idioma novo
+        showMiniAi();
         break;
       case 'pomodoro': onPomodoro(m); break;
       case 'pet': if (m.on) rest(m.ms || 0); else wake(); break;   // mascote: PC parado ou passadinha
@@ -1017,6 +1100,10 @@
         weatherOn = !!m.on; weather = m.weather; showQuick();
         wxUnit = m.unit === 'f' ? 'f' : 'c'; wxShow = m.show || 'both';
         showWeather(); showMiniWeather(); showPages();
+        break;
+      case 'ai':
+        aiOn = !!m.on; ai = m.providers || [];
+        showAi(); showMiniAi(); showPages();
         break;
       case 'water':   water = m.water; showWater(); break;
       case 'battery': battery = m; showBattery(); break;

@@ -86,6 +86,9 @@ sealed class AppSettings
     // Unidade: "auto" (pela região do Windows: °F nos EUA e em poucos outros países), "c" ou "f"
     public string WeatherUnit { get; set; } = "auto";
 
+    // Uso das IAs na ilha (AiUsage.cs): Claude Code e Codex, lidos do login que já está no PC
+    public bool AiUsageEnabled { get; set; } = true;
+
     // Pomodoro na ilha (só funciona com a ilha ligada): minutos de foco, pausa curta, pausa longa e
     // de quantos em quantos focos vem a pausa longa
     public bool PomodoroEnabled { get; set; } = true;

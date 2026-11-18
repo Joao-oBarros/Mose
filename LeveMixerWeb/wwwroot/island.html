@@ -58,6 +58,8 @@
       <span class="mini-right">
         <span class="privacy" id="miniPrivacy" hidden><i class="cam"></i><i class="mic"></i></span>
         <!-- Clima: ícone (sol, nuvem, chuva...) e a temperatura, com a cidade salva nas configurações -->
+        <!-- Uso das IAs: um anel por IA (Claude, Codex) com o % da sessão; a cor esquenta perto do limite -->
+        <span class="mini-ai" id="miniAi" hidden></span>
         <span class="mini-wx" id="miniWx" hidden><span class="mini-wx-icon" id="miniWxIcon"></span><b id="miniWxTemp"></b></span>
         <span class="wave" id="miniWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </span>
@@ -224,6 +226,11 @@
             </div>
             <ul class="wx-hours" id="wxHours"></ul>
           </div>
+        </section>
+
+        <!-- Página: uso das IAs (Claude, Codex): barras da sessão e da semana com a hora em que o limite volta; o JS preenche -->
+        <section class="page" data-page="ai" hidden>
+          <div class="ai" id="aiList"></div>
         </section>
 
         <button class="page-arrow right" id="pageNext" aria-label="›">

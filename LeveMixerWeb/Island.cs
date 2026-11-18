@@ -83,6 +83,7 @@ sealed class IslandForm : Form
         StandUp.Apply();
         Agenda.Apply(enabled);   // a agenda só avisa com a ilha ligada
         Weather.Apply(enabled);  // o clima só é baixado com a ilha ligada
+        AiUsage.Apply(enabled);  // uso das IAs: só lido com a ilha ligada
     }
 
     /// <summary>Mudou algo nas configurações que a ilha mostra (ex.: Pomodoro ligado, tempos).</summary>
@@ -572,6 +573,18 @@ sealed class IslandForm : Form
         Agenda.Changed += OnAgendaChanged;
         Agenda.Alert += OnAgendaAlert;
         Weather.Changed += OnWeatherChanged;
+        AiUsage.Changed += OnAiUsageChanged;
+    }
+
+    // ---------- uso das IAs (AiUsage.cs): anéis na ilha fechada e página na aberta ----------
+
+    void OnAiUsageChanged() { if (!IsDisposed) BeginInvoke(new Action(PostAiUsage)); }
+
+    void PostAiUsage()
+    {
+        if (!_ready) return;
+        var list = new[] { AiUsage.Claude, AiUsage.Codex }.Where(p => p != null && p.Status != "off").ToList();
+        Post(new { type = "ai", on = list.Count > 0, providers = list });
     }
 
     // ---------- clima (Weather.cs): página na ilha ----------
@@ -1348,6 +1361,7 @@ sealed class IslandForm : Form
                     CheckScreen();
                     PostAgenda();
                     PostWeather();
+                    PostAiUsage();
                     _ = StartAppNotesAsync();
                     Greet();
                     break;
@@ -1433,6 +1447,7 @@ sealed class IslandForm : Form
             Agenda.Changed -= OnAgendaChanged;
             Agenda.Alert -= OnAgendaAlert;
             Weather.Changed -= OnWeatherChanged;
+            AiUsage.Changed -= OnAiUsageChanged;
             _osdEnum?.Dispose();
             _out?.Dispose();
             _enum?.Dispose();
