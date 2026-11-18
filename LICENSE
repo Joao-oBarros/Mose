@@ -1,6 +1,7 @@
 MIT License
 
-Copyright (c) 2026 Esdras
+Copyright (c) 2026 João (Mose)
+Copyright (c) 2026 Esdras (Volum, a base do Mose: github.com/esdrasstm/Volum)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +20,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---------------------------------------------------------------------------
+Terceiros
+
+- Medidor de uso das IAs (Mose/AiUsage.cs): inspirado no Codenotch, de Vinz
+  (github.com/vinzdg/codenotch, licença MIT, Copyright (c) 2026 Vinz).
+- Ícones do Claude e da OpenAI (Mose/wwwroot/shared.js): @lobehub/icons-static-svg,
+  licença MIT, os mesmos usados pelo Codenotch. Claude e OpenAI são marcas
+  das respectivas empresas.
+- Fonte Sora (Mose/wwwroot/fonts): SIL Open Font License (OFL.txt).

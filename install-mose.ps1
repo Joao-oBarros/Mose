@@ -8,11 +8,14 @@
 $ErrorActionPreference = 'Stop'
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 
-$project = Join-Path $PSScriptRoot 'LeveMixerWeb\Volum.csproj'
+$project = Join-Path $PSScriptRoot 'Mose\Mose.csproj'
 $target = Join-Path $env:LOCALAPPDATA 'Programs\Mose'
 
 Get-Process Mose -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 500
+
+# Pasta limpa a cada instalação (as configurações ficam em %APPDATA%\Mose, não aqui)
+if (Test-Path $target) { Remove-Item $target -Recurse -Force }
 
 Write-Host 'Compilando o Mose...'
 dotnet publish $project -c Release -r win-x64 --self-contained false -o $target -nologo -v quiet

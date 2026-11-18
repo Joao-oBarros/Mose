@@ -1,0 +1,328 @@
+/* =========================================================
+   Mose — o que o mixer (app.js) e a janela de configurações (settings.js) usam juntos:
+   textos nos 3 idiomas, novidades da versão e formatação de água.
+   Carregar antes do app.js / settings.js.
+   ========================================================= */
+window.Mose = (() => {
+  'use strict';
+
+  /* ---------------- Idiomas ----------------
+     Português é o padrão. Para traduzir um texto novo: coloque data-i18n="chave" no HTML
+     (ou data-i18n-title para a dica do mouse) e a chave nos três idiomas abaixo. */
+  const I18N = {
+    pt: {
+      settings: 'Configurações', minimize: 'Minimizar', theme: 'Tema', language: 'Idioma',
+      system: 'Sistema', dark: 'Escuro', light: 'Claro',
+      autostart: 'Iniciar com o Windows', lite: 'Modo leve', liteHint: 'Sem vidro e animações; usa menos memória',
+      apps: 'Aplicativos', empty: 'Nenhum app usando áudio agora',
+      master: 'Volume Geral', mic: 'Microfone', systemSounds: 'Sons do sistema',
+      mute: 'Silenciar', unmute: 'Ativar som', micMute: 'Desligar microfone', micUnmute: 'Ligar microfone',
+      micPick: 'Escolher microfone', outPick: 'Escolher saída de áudio', 
+      hotkey: 'Atalho para abrir', hotkeyHint: 'Abre o mixer até no meio de um jogo', hotkeyPress: 'Pressione…',
+      hotkeyRecordHint: 'Esc cancela · Backspace desliga', hotkeyNeedMod: 'Use Ctrl ou Alt junto',
+      hotkeyBusy: 'Em uso por outro app', hotkeyOff: 'Desligado',
+      kbLock: 'Travar teclado para limpar',
+      waterReminder: 'Lembrete de água', waterHint: 'Avisa de tempos em tempos e conta o que você bebeu',
+      waterGoal: 'Meta por dia', waterEvery: 'Lembrar a cada', waterCup: 'Tamanho do copo', water: 'Água hoje',
+      waterOf: '{0} de {1}', waterDone: 'Meta batida! {0}', waterMinus: 'Tirar um copo',
+      pageGeneral: 'Geral', pageShortcut: 'Atalho', pageWater: 'Água', pageAbout: 'Sobre',
+      shortcutHint: 'Clique no botão e aperte as teclas que quiser usar. Funciona sobre jogos em janela ou em "janela em tela cheia".',
+      waterToday: 'Hoje: {0}', aboutVersion: 'Versão {0}',
+      aboutText: 'Projeto pessoal do João: uma ilha no topo da tela que junta o volume de cada app, a música tocando, o foco, a água e quanto ainda resta das minhas IAs.',
+      aboutWhat: 'O que ele faz',
+      aboutF1: 'Volume separado para cada app, com atalho que abre até no meio de um jogo',
+      aboutF2: 'Ilha no topo com a música, avisos, agenda e clima',
+      aboutF3: 'Pomodoro, lembrete de água e de levantar',
+      aboutF4: 'Anéis com o uso do Claude e do Codex, sempre à vista',
+      aboutCredits: 'Feito a partir de',
+      aboutCreditsText: 'O Mose parte do Volum, de Esdras Tomé, e o medidor de IAs se inspira no Codenotch, de Vinz. Os dois são código aberto, com licença MIT.',
+      pageAi: 'IAs', aiToggle: 'Uso das IAs na ilha',
+      aiToggleHint: 'Um anel por IA ao lado do relógio, enchendo conforme o limite é usado. Passe o mouse na ilha para ver a sessão, a semana e quando cada limite volta',
+      aiWhich: 'Quais IAs', aiRefresh: 'Atualizar agora',
+      aiPrivacy: 'Usa o login que o Claude Code e o Codex já guardam neste PC. O Mose só pergunta o uso à própria Anthropic e à OpenAI, a cada 5 minutos, e não salva nem envia sua chave para mais ninguém',
+      aiStateOff: 'Desligado', aiStateWaiting: 'Lendo...', aiStateNoLogin: 'Sem login neste PC: entre pelo app da IA',
+      
+      
+      pageIsland: 'Ilha', islandToggle: 'Mostrar a ilha na tela',
+      pageThemes: 'Temas', themesHint: 'Mudam o visual da ilha e do mixer. Mais temas em breve.', skinDefault: 'Padrão', skinChristmas: 'Natal', skinSnowy: 'Noite de neve', skinCandy: 'Bengala', skinSleigh: 'Trenó', skinGlass: 'Vidro', skinMiami: 'Miami', skinSunset: 'Pôr do sol', skinGroupClassic: 'Clássicos', skinGroupSummer: 'Verão Vice', skinGroupWinter: 'Inverno', skinFree: 'Grátis', 
+      pageFocus: 'Foco', needsIsland: 'Isto aparece na ilha: ligue a ilha em Configurações → Ilha.', calField: 'Endereço da agenda (iCal)', wxField: 'Sua cidade',
+      islandHint: 'Passe o mouse para ver a música tocando e a água; os avisos do Mose aparecem nela',
+      islandStyle: 'Formato', islandNotch: 'Grudada no topo', islandFloat: 'Flutuante',
+      privMic: 'Microfone', privCam: 'Câmera',
+      appNotesToggle: 'Notificações dos apps', appNotesHint: 'WhatsApp, Discord, e-mail... aparecem na ilha. Ligue o "Não incomodar" do Windows para elas aparecerem só aqui',
+      appNotesStoreOnly: 'Só na versão da Microsoft Store: o Windows exige para deixar um app ler as notificações', appNotesAsking: 'Confirme a permissão na janela do Windows...', appNotesDenied: 'O Windows não deu a permissão. Libere em Configurações do Windows → Privacidade → Notificações',
+      calTitle: 'Agenda', calHint: 'Cole o endereço iCal (.ics) da sua agenda. No Google Agenda: Configurações → sua agenda → "Endereço secreto no formato iCal". A ilha avisa 10 min antes de cada compromisso',
+      calSave: 'Salvar', calLoading: 'Lendo a agenda...', calOk: 'Pronto! {0} compromisso(s) hoje e amanhã', calError: 'Não consegui abrir esse endereço. Confira se ele está completo', calNotIcs: 'Esse endereço não é de uma agenda iCal (.ics)', calHttps: 'Use um endereço que comece com https:// (o da agenda é secreto e precisa ir protegido)',
+      islandAgenda: 'Agenda', agendaEmpty: 'Nada na agenda hoje', agendaAllDay: 'Dia todo', agendaTomorrow: 'Amanhã', agendaNow: 'Agora',
+      wxTitle: 'Clima', wxHint: 'Digite a sua cidade para ver o clima e as próximas horas na ilha. Se houver outra com o mesmo nome, coloque o estado (ex.: Ubá, MG). Deixe vazio para desligar', wxPlaceholder: 'Ex.: Ubá, MG',
+      wxLoading: 'Procurando a cidade...', wxOk: 'Pronto! {0}', wxNotFound: 'Não achei essa cidade. Confira o nome', wxError: 'Não consegui buscar o clima agora. Confira a internet',
+      islandWeather: 'Clima', wxMax: 'Máx.', wxMin: 'Mín.', wxNow: 'Agora', islandMute: 'Silenciar', islandUnmute: 'Ativar o som', tabMedia: 'Música', tabFocus: 'Foco', tabWater: 'Água', tabAgenda: 'Agenda', tabWeather: 'Clima',
+      tabAi: 'IAs', aiSession: 'Sessão', aiWeek: 'Semana', aiMonth: 'Mês', aiResets: 'volta', aiLogin: 'Login vencido: use o app uma vez para renovar', aiWait: 'Aguardando o servidor', aiNext: 'nova leitura às {0}', posDragHint: 'Ou arraste a própria ilha: abra, puxe para baixo e leve até qualquer ponto de qualquer borda, em qualquer monitor', islandEdge: 'Borda', edgeTop: 'Cima', edgeBottom: 'Baixo', edgeLeft: 'Esquerda', edgeRight: 'Direita', posSideNote: 'Na lateral, a ilha fica em pé e abre para dentro da tela', aiError: 'Sem leitura agora', aiUpdated: 'atualizado',
+      wxShowLabel: 'Na ilha fechada', wxShowBoth: 'Ícone e temperatura', wxShowIcon: 'Só o ícone', wxShowOff: 'Nada', wxUnitLabel: 'Unidade', wxUnitAuto: 'Automática',
+      wx_clear: 'Céu limpo', wx_mostly: 'Quase limpo', wx_partly: 'Parcialmente nublado', wx_cloudy: 'Nublado', wx_fog: 'Neblina', wx_drizzle: 'Garoa', wx_rain: 'Chuva', wx_snow: 'Neve', wx_storm: 'Tempestade',
+      islandNote: 'Com jogos e vídeos em tela cheia, a ilha some (ou vai para o outro monitor). Ligada, o Mose usa um pouco mais de memória.',
+      islandNothing: 'Nada tocando agora', islandPrev: 'Anterior', islandPlay: 'Tocar / pausar', islandNext: 'Próxima',
+      focus: 'Foco', focusShort: 'Pausa', focusLong: 'Pausa longa', focusPaused: 'pausado', focusReady: 'Pomodoro',
+      focusReadyText: '{0} min de foco', focusCycle: 'Foco {0} de {1}', focusStart: 'Começar', focusPause: 'Pausar',
+      focusResume: 'Continuar', focusSkip: 'Pular', focusStop: 'Parar',
+      pomoToggle: 'Pomodoro na ilha', pomoHint: 'Foco e pausas com a contagem na ilha', pomoFocus: 'Foco', pomoShort: 'Pausa curta',
+      pomoLong: 'Pausa longa', pomoEvery: 'Pausa longa a cada', pomoEveryUnit: 'focos',
+      standToggle: 'Lembrete para levantar', standHint: 'Avisa pela ilha depois de um tempo sentado; zera quando você bloqueia a tela',
+      standEvery: 'Avisar depois de', standTest: 'Testar aviso de levantar',
+      focusNeedsIsland: 'Pomodoro e o lembrete para levantar funcionam com a ilha ligada.',
+      pomoSound: 'Som do fim', snd_chime: 'Sininho', snd_drops: 'Gotinhas', snd_bell: 'Campainha', snd_none: 'Sem som',
+      osdToggle: 'Indicadores na ilha', osdHint: 'Volume, músicas, brilho, Caps Lock, Num Lock e microfone mudo aparecem na ilha, no lugar dos avisos do Windows',
+      autoHide: 'Esconder quando não estiver em uso', autoHideHint: 'Bom para telas OLED: a ilha some depois de um tempo e volta quando você passa o mouse no lugar dela. Avisos continuam aparecendo', autoHideAfter: 'Esconder depois de',
+      islandMonitor: 'Monitor', monitorPrimary: 'Principal', monitorOther: 'Outro monitor', monitorN: 'Monitor {0}',
+      islandPos: 'Posição', posLeft: 'Esquerda', posCenter: 'Centro', posRight: 'Direita', posTop: 'Em cima', posBottom: 'Embaixo',
+      posBottomNote: 'Embaixo, a ilha fica logo acima da barra de tarefas e usa o formato flutuante',
+      islandTuck: 'Sair da frente dos apps', islandTuckHint: 'Quando uma janela chega no topo da tela (navegador, Figma...), a ilha some para não cobrir abas e menus. Desligado, ela fica sempre à vista',
+      otherScreen: 'Outro monitor em tela cheia', otherScreenHint: 'Com um jogo ou vídeo em tela cheia no monitor principal, a ilha vai para o outro monitor',
+      waterTest: 'Testar aviso', waterSound: 'Tocar som no aviso',
+    },
+    en: {
+      settings: 'Settings', minimize: 'Minimize', theme: 'Theme', language: 'Language',
+      system: 'System', dark: 'Dark', light: 'Light',
+      autostart: 'Start with Windows', lite: 'Lite mode', liteHint: 'No glass or animations; uses less memory',
+      apps: 'Apps', empty: 'No apps playing audio right now',
+      master: 'Master volume', mic: 'Microphone', systemSounds: 'System sounds',
+      mute: 'Mute', unmute: 'Unmute', micMute: 'Mute microphone', micUnmute: 'Unmute microphone',
+      micPick: 'Choose microphone', outPick: 'Choose audio output', 
+      hotkey: 'Shortcut to open', hotkeyHint: 'Opens the mixer even mid-game', hotkeyPress: 'Press keys…',
+      hotkeyRecordHint: 'Esc cancels · Backspace turns off', hotkeyNeedMod: 'Add Ctrl or Alt',
+      hotkeyBusy: 'Used by another app', hotkeyOff: 'Off',
+      kbLock: 'Lock keyboard to clean',
+      waterReminder: 'Water reminder', waterHint: 'Reminds you now and then and counts what you drink',
+      waterGoal: 'Daily goal', waterEvery: 'Remind every', waterCup: 'Glass size', water: 'Water today',
+      waterOf: '{0} of {1}', waterDone: 'Goal reached! {0}', waterMinus: 'Remove a glass',
+      pageGeneral: 'General', pageShortcut: 'Shortcut', pageWater: 'Water', pageAbout: 'About',
+      shortcutHint: 'Click the button and press the keys you want. Works over games in windowed or borderless fullscreen mode.',
+      waterToday: 'Today: {0}', aboutVersion: 'Version {0}',
+      aboutText: 'João\'s personal project: an island at the top of the screen with per-app volume, what is playing, focus, water and how much is left of my AI limits.',
+      aboutWhat: 'What it does',
+      aboutF1: 'Separate volume for each app, with a shortcut that works even mid-game',
+      aboutF2: 'An island at the top with music, alerts, calendar and weather',
+      aboutF3: 'Pomodoro, water and stand-up reminders',
+      aboutF4: 'Rings showing Claude and Codex usage, always in sight',
+      aboutCredits: 'Built from',
+      aboutCreditsText: 'Mose starts from Volum, by Esdras Tomé, and the AI meter is inspired by Codenotch, by Vinz. Both are open source under the MIT license.',
+      pageAi: 'AI', aiToggle: 'AI usage on the island',
+      aiToggleHint: 'One ring per AI next to the clock, filling up as the limit is used. Hover the island to see the session, the week and when each limit resets',
+      aiWhich: 'Which AIs', aiRefresh: 'Refresh now',
+      aiPrivacy: 'Uses the sign-in Claude Code and Codex already keep on this PC. Mose only asks Anthropic and OpenAI for the usage, every 5 minutes, and never saves or sends your key anywhere else',
+      aiStateOff: 'Off', aiStateWaiting: 'Reading...', aiStateNoLogin: 'Not signed in on this PC: sign in through the AI app',
+      
+      
+      pageIsland: 'Island', islandToggle: 'Show the island on screen',
+      pageThemes: 'Themes', themesHint: 'They change how the island and the mixer look. More themes coming soon.', skinDefault: 'Default', skinChristmas: 'Christmas', skinSnowy: 'Snowy night', skinCandy: 'Candy cane', skinSleigh: 'Sleigh ride', skinGlass: 'Glass', skinMiami: 'Miami', skinSunset: 'Sunset', skinGroupClassic: 'Classics', skinGroupSummer: 'Vice summer', skinGroupWinter: 'Winter', skinFree: 'Free', 
+      pageFocus: 'Focus', needsIsland: 'This shows up on the island: turn the island on in Settings → Island.', calField: 'Calendar address (iCal)', wxField: 'Your city',
+      islandHint: 'Hover it to see what is playing and your water; Mose alerts show up there',
+      islandStyle: 'Shape', islandNotch: 'Attached to the top', islandFloat: 'Floating',
+      privMic: 'Microphone', privCam: 'Camera',
+      appNotesToggle: 'App notifications', appNotesHint: 'WhatsApp, Discord, email... show up on the island. Turn on Windows "Do not disturb" so they only show up here',
+      appNotesStoreOnly: 'Microsoft Store version only: Windows requires it to let an app read notifications', appNotesAsking: 'Confirm the permission in the Windows window...', appNotesDenied: 'Windows did not grant the permission. Allow it in Windows Settings → Privacy → Notifications',
+      calTitle: 'Calendar', calHint: 'Paste your calendar iCal (.ics) address. In Google Calendar: Settings → your calendar → "Secret address in iCal format". The island alerts you 10 min before each event',
+      calSave: 'Save', calLoading: 'Reading the calendar...', calOk: 'Done! {0} event(s) today and tomorrow', calError: "Couldn't open that address. Check that it's complete", calNotIcs: "That address isn't an iCal (.ics) calendar", calHttps: 'Use an address that starts with https:// (calendar addresses are secret and must be sent securely)',
+      islandAgenda: 'Calendar', agendaEmpty: 'Nothing on the calendar today', agendaAllDay: 'All day', agendaTomorrow: 'Tomorrow', agendaNow: 'Now',
+      wxTitle: 'Weather', wxHint: 'Type your city to see the weather and the next hours on the island. If there are others with the same name, add the state or country (e.g.: Springfield, Illinois). Leave it empty to turn it off', wxPlaceholder: 'E.g.: London',
+      wxLoading: 'Looking up the city...', wxOk: 'Done! {0}', wxNotFound: "Couldn't find that city. Check the name", wxError: "Couldn't get the weather right now. Check your internet",
+      islandWeather: 'Weather', wxMax: 'H', wxMin: 'L', wxNow: 'Now', islandMute: 'Mute', islandUnmute: 'Unmute', tabMedia: 'Music', tabFocus: 'Focus', tabWater: 'Water', tabAgenda: 'Agenda', tabWeather: 'Weather',
+      tabAi: 'AI', aiSession: 'Session', aiWeek: 'Week', aiMonth: 'Month', aiResets: 'resets', aiLogin: 'Sign-in expired: use the app once to renew it', aiWait: 'Waiting for the server', aiNext: 'next reading at {0}', posDragHint: 'Or drag the island itself: open it, pull it down and take it anywhere along any edge, on any monitor', islandEdge: 'Edge', edgeTop: 'Top', edgeBottom: 'Bottom', edgeLeft: 'Left', edgeRight: 'Right', posSideNote: 'On a side, the island stands upright and opens into the screen', aiError: 'No reading right now', aiUpdated: 'updated',
+      wxShowLabel: 'On the closed island', wxShowBoth: 'Icon and temperature', wxShowIcon: 'Icon only', wxShowOff: 'Nothing', wxUnitLabel: 'Unit', wxUnitAuto: 'Automatic',
+      wx_clear: 'Clear', wx_mostly: 'Mostly clear', wx_partly: 'Partly cloudy', wx_cloudy: 'Cloudy', wx_fog: 'Fog', wx_drizzle: 'Drizzle', wx_rain: 'Rain', wx_snow: 'Snow', wx_storm: 'Thunderstorm',
+      islandNote: 'During fullscreen games and videos, the island hides (or moves to the other monitor). When on, Mose uses a bit more memory.',
+      islandNothing: 'Nothing playing', islandPrev: 'Previous', islandPlay: 'Play / pause', islandNext: 'Next',
+      focus: 'Focus', focusShort: 'Break', focusLong: 'Long break', focusPaused: 'paused', focusReady: 'Pomodoro',
+      focusReadyText: '{0} min of focus', focusCycle: 'Focus {0} of {1}', focusStart: 'Start', focusPause: 'Pause',
+      focusResume: 'Resume', focusSkip: 'Skip', focusStop: 'Stop',
+      pomoToggle: 'Pomodoro on the island', pomoHint: 'Focus and breaks with a countdown on the island', pomoFocus: 'Focus', pomoShort: 'Short break',
+      pomoLong: 'Long break', pomoEvery: 'Long break every', pomoEveryUnit: 'focuses',
+      standToggle: 'Stand-up reminder', standHint: 'Reminds you on the island after sitting for a while; resets when you lock the screen',
+      standEvery: 'Remind after', standTest: 'Test stand-up reminder',
+      focusNeedsIsland: 'Pomodoro and the stand-up reminder work while the island is on.',
+      pomoSound: 'End sound', snd_chime: 'Chime', snd_drops: 'Drops', snd_bell: 'Bell', snd_none: 'No sound',
+      osdToggle: 'Island indicators', osdHint: 'Volume, music, brightness, Caps Lock, Num Lock and a muted microphone show up on the island instead of the Windows pop-ups',
+      autoHide: 'Hide when not in use', autoHideHint: 'Good for OLED screens: the island hides after a while and comes back when you move the mouse to its spot. Alerts still show up', autoHideAfter: 'Hide after',
+      islandMonitor: 'Monitor', monitorPrimary: 'Main', monitorOther: 'Other monitor', monitorN: 'Monitor {0}',
+      islandPos: 'Position', posLeft: 'Left', posCenter: 'Center', posRight: 'Right', posTop: 'Top', posBottom: 'Bottom',
+      posBottomNote: 'At the bottom, the island sits just above the taskbar and uses the floating shape',
+      islandTuck: 'Get out of the way of apps', islandTuckHint: 'When a window reaches the top of the screen (browser, Figma...), the island hides so it does not cover tabs and menus. Off, it always stays visible',
+      otherScreen: 'Other monitor in full screen', otherScreenHint: 'With a game or video in full screen on the main monitor, the island moves to the other monitor',
+      waterTest: 'Test reminder', waterSound: 'Play a sound',
+    },
+    es: {
+      settings: 'Configuración', minimize: 'Minimizar', theme: 'Tema', language: 'Idioma',
+      system: 'Sistema', dark: 'Oscuro', light: 'Claro',
+      autostart: 'Iniciar con Windows', lite: 'Modo ligero', liteHint: 'Sin vidrio ni animaciones; usa menos memoria',
+      apps: 'Aplicaciones', empty: 'Ninguna app está reproduciendo audio',
+      master: 'Volumen general', mic: 'Micrófono', systemSounds: 'Sonidos del sistema',
+      mute: 'Silenciar', unmute: 'Activar sonido', micMute: 'Silenciar micrófono', micUnmute: 'Activar micrófono',
+      micPick: 'Elegir micrófono', outPick: 'Elegir salida de audio', 
+      hotkey: 'Atajo para abrir', hotkeyHint: 'Abre el mezclador incluso en pleno juego', hotkeyPress: 'Pulsa las teclas…',
+      hotkeyRecordHint: 'Esc cancela · Retroceso desactiva', hotkeyNeedMod: 'Usa Ctrl o Alt',
+      hotkeyBusy: 'En uso por otra app', hotkeyOff: 'Desactivado',
+      kbLock: 'Bloquear teclado para limpiar',
+      waterReminder: 'Recordatorio de agua', waterHint: 'Te avisa cada tanto y cuenta lo que bebes',
+      waterGoal: 'Meta diaria', waterEvery: 'Recordar cada', waterCup: 'Tamaño del vaso', water: 'Agua hoy',
+      waterOf: '{0} de {1}', waterDone: '¡Meta cumplida! {0}', waterMinus: 'Quitar un vaso',
+      pageGeneral: 'General', pageShortcut: 'Atajo', pageWater: 'Agua', pageAbout: 'Acerca de',
+      shortcutHint: 'Haz clic en el botón y pulsa las teclas que quieras. Funciona sobre juegos en ventana o en pantalla completa sin bordes.',
+      waterToday: 'Hoy: {0}', aboutVersion: 'Versión {0}',
+      aboutText: 'Proyecto personal de João: una isla arriba de la pantalla con el volumen de cada app, la música, el enfoque, el agua y cuánto queda de mis IA.',
+      
+      
+      pageIsland: 'Isla', islandToggle: 'Mostrar la isla en la pantalla',
+      pageThemes: 'Temas', themesHint: 'Cambian el aspecto de la isla y del mezclador. Más temas pronto.', skinDefault: 'Predeterminado', skinChristmas: 'Navidad', skinSnowy: 'Noche de nieve', skinCandy: 'Bastón de caramelo', skinSleigh: 'Trineo', skinGlass: 'Cristal', skinMiami: 'Miami', skinSunset: 'Atardecer', skinGroupClassic: 'Clásicos', skinGroupSummer: 'Verano Vice', skinGroupWinter: 'Invierno', skinFree: 'Gratis', 
+      pageFocus: 'Enfoque', needsIsland: 'Esto aparece en la isla: activa la isla en Configuración → Isla.', calField: 'Dirección de la agenda (iCal)', wxField: 'Tu ciudad',
+      islandHint: 'Pasa el mouse para ver lo que suena y el agua; los avisos de Mose aparecen ahí',
+      islandStyle: 'Forma', islandNotch: 'Pegada arriba', islandFloat: 'Flotante',
+      privMic: 'Micrófono', privCam: 'Cámara',
+      appNotesToggle: 'Notificaciones de las apps', appNotesHint: 'WhatsApp, Discord, correo... aparecen en la isla. Activa "No molestar" de Windows para que aparezcan solo aquí',
+      appNotesStoreOnly: 'Solo en la versión de Microsoft Store: Windows lo exige para dejar que una app lea las notificaciones', appNotesAsking: 'Confirma el permiso en la ventana de Windows...', appNotesDenied: 'Windows no dio el permiso. Actívalo en Configuración de Windows → Privacidad → Notificaciones',
+      calTitle: 'Agenda', calHint: 'Pega la dirección iCal (.ics) de tu agenda. En Google Calendar: Configuración → tu calendario → "Dirección secreta en formato iCal". La isla avisa 10 min antes de cada evento',
+      calSave: 'Guardar', calLoading: 'Leyendo la agenda...', calOk: '¡Listo! {0} evento(s) hoy y mañana', calError: 'No pude abrir esa dirección. Revisa que esté completa', calNotIcs: 'Esa dirección no es de una agenda iCal (.ics)', calHttps: 'Usa una dirección que empiece con https:// (la de la agenda es secreta y debe ir protegida)',
+      islandAgenda: 'Agenda', agendaEmpty: 'Nada en la agenda hoy', agendaAllDay: 'Todo el día', agendaTomorrow: 'Mañana', agendaNow: 'Ahora',
+      wxTitle: 'Clima', wxHint: 'Escribe tu ciudad para ver el clima y las próximas horas en la isla. Si hay otra con el mismo nombre, agrega la provincia o el país (ej.: Córdoba, Argentina). Déjalo vacío para desactivarlo', wxPlaceholder: 'Ej.: Madrid',
+      wxLoading: 'Buscando la ciudad...', wxOk: '¡Listo! {0}', wxNotFound: 'No encontré esa ciudad. Revisa el nombre', wxError: 'No pude obtener el clima ahora. Revisa la conexión',
+      islandWeather: 'Clima', wxMax: 'Máx.', wxMin: 'Mín.', wxNow: 'Ahora', islandMute: 'Silenciar', islandUnmute: 'Activar sonido', tabMedia: 'Música', tabFocus: 'Foco', tabWater: 'Agua', tabAgenda: 'Agenda', tabWeather: 'Clima',
+      wxShowLabel: 'En la isla cerrada', wxShowBoth: 'Icono y temperatura', wxShowIcon: 'Solo el icono', wxShowOff: 'Nada', wxUnitLabel: 'Unidad', wxUnitAuto: 'Automática',
+      wx_clear: 'Despejado', wx_mostly: 'Casi despejado', wx_partly: 'Parcialmente nublado', wx_cloudy: 'Nublado', wx_fog: 'Niebla', wx_drizzle: 'Llovizna', wx_rain: 'Lluvia', wx_snow: 'Nieve', wx_storm: 'Tormenta',
+      islandNote: 'Con juegos y videos en pantalla completa, la isla se esconde (o pasa al otro monitor). Activada, Mose usa un poco más de memoria.',
+      islandNothing: 'No suena nada', islandPrev: 'Anterior', islandPlay: 'Reproducir / pausar', islandNext: 'Siguiente',
+      focus: 'Enfoque', focusShort: 'Descanso', focusLong: 'Descanso largo', focusPaused: 'en pausa', focusReady: 'Pomodoro',
+      focusReadyText: '{0} min de enfoque', focusCycle: 'Enfoque {0} de {1}', focusStart: 'Empezar', focusPause: 'Pausar',
+      focusResume: 'Seguir', focusSkip: 'Saltar', focusStop: 'Detener',
+      pomoToggle: 'Pomodoro en la isla', pomoHint: 'Enfoque y descansos con la cuenta en la isla', pomoFocus: 'Enfoque', pomoShort: 'Descanso corto',
+      pomoLong: 'Descanso largo', pomoEvery: 'Descanso largo cada', pomoEveryUnit: 'enfoques',
+      standToggle: 'Recordatorio para levantarse', standHint: 'Avisa en la isla después de un rato sentado; se reinicia al bloquear la pantalla',
+      standEvery: 'Avisar después de', standTest: 'Probar aviso de levantarse',
+      focusNeedsIsland: 'El Pomodoro y el recordatorio para levantarse funcionan con la isla activada.',
+      pomoSound: 'Sonido al terminar', snd_chime: 'Campanita', snd_drops: 'Gotitas', snd_bell: 'Campana', snd_none: 'Sin sonido',
+      osdToggle: 'Indicadores en la isla', osdHint: 'El volumen, la música, el brillo, Bloq Mayús, Bloq Num y el micrófono silenciado aparecen en la isla, en lugar de los avisos de Windows',
+      autoHide: 'Ocultar cuando no se use', autoHideHint: 'Ideal para pantallas OLED: la isla se oculta después de un rato y vuelve cuando pasas el mouse por su lugar. Los avisos siguen apareciendo', autoHideAfter: 'Ocultar después de',
+      islandMonitor: 'Monitor', monitorPrimary: 'Principal', monitorOther: 'Otro monitor', monitorN: 'Monitor {0}',
+      islandPos: 'Posición', posLeft: 'Izquierda', posCenter: 'Centro', posRight: 'Derecha', posTop: 'Arriba', posBottom: 'Abajo',
+      posBottomNote: 'Abajo, la isla queda justo encima de la barra de tareas y usa la forma flotante',
+      islandTuck: 'Apartarse de las apps', islandTuckHint: 'Cuando una ventana llega a la parte superior de la pantalla (navegador, Figma...), la isla se oculta para no tapar pestañas y menús. Desactivado, siempre queda visible',
+      otherScreen: 'Otro monitor en pantalla completa', otherScreenHint: 'Con un juego o video en pantalla completa en el monitor principal, la isla pasa al otro monitor',
+      waterTest: 'Probar aviso', waterSound: 'Reproducir sonido',
+    },
+  };
+
+  const t = (lang, key) => (I18N[lang] && I18N[lang][key]) || I18N.pt[key] || key;
+  const langTag = (lang) => ({ pt: 'pt-BR', en: 'en', es: 'es' }[lang] || 'pt-BR');
+
+  // Troca os textos marcados com data-i18n / data-i18n-title / data-i18n-aria
+  function applyI18n(lang) {
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(lang, el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(lang, el.dataset.i18nTitle); });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(lang, el.dataset.i18nPlaceholder); });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(lang, el.dataset.i18nAria)); });
+  }
+
+  /* ---------------- Água ---------------- */
+  // "250 ml", "2 L", "1,25 L" (vírgula ou ponto conforme o idioma) e "45 min", "1 h", "1 h 30"
+  const fmtMl = (ml, lang) => (ml < 1000 ? `${ml} ml`
+    : `${(ml / 1000).toLocaleString(langTag(lang), { maximumFractionDigits: 2 })} L`);
+  const fmtMin = (m) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`);
+
+  /* ---------------- Mascote em pixel art (16 bits) ----------------
+     Usado na ilha (ociosa) e no mixer (cabeçalho e popup de novidades). As animações ficam no mascot.css.
+     Os desenhos são mapas de caracteres: cada letra é um pixel de uma cor da paleta e "." é vazio. */
+  // Junta pixels vizinhos da mesma cor numa linha só (menos <rect> na página)
+  function pixels(rows, pal, ox = 0, oy = 0) {
+    let out = '';
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length;) {
+        const ch = row[x];
+        if (ch === '.' || !pal[ch]) { x++; continue; }
+        let w = 1;
+        while (row[x + w] === ch) w++;
+        out += `<rect x="${ox + x}" y="${oy + y}" width="${w}" height="1" fill="${pal[ch]}"/>`;
+        x += w;
+      }
+    });
+    return out;
+  }
+
+  // Mascote: rosto branco (sombra embaixo) e os olhos em "degradê" de 4 tons, do azul-escuro ao claro
+  const M_PAL = { W: '#f9f9f9', S: '#c9ced6', a: '#002e5f', b: '#0d4077', c: '#3d6a99', d: '#a9c0d9' };
+  const M_FACE = [
+    '..WWWWWWWWWWWW..',
+    '.WWWWWWWWWWWWWW.',
+    'WWWWWWWWWWWWWWWW',
+    'WWWWWWWWWWWWWWWW',
+    'WWWWWWWWWWWWWWWW',
+    'WWWWWWWWWWWWWWWW',
+    'WWWWWWWWWWWWWWWW',
+    'WWWWWWWWWWWWWWWW',
+    'SWWWWWWWWWWWWWWS',
+    '.SSSSSSSSSSSSSS.',
+  ];
+  // Só os olhos mudam de um quadro para outro (linhas 2 a 5 do rosto)
+  const M_EYES = {
+    open:  ['...aa......aa...', '...bb......bb...', '...cc......cc...', '...dd......dd...'],
+    half:  ['................', '...bb......bb...', '...cc......cc...', '...dd......dd...'],   // pálpebra descendo
+    blink: ['................', '................', '................', '...bb......bb...'],
+    happy: ['................', '...aa......aa...', '..a..a....a..a..', '................'],
+    left:  ['..aa......aa....', '..bb......bb....', '..cc......cc....', '..dd......dd....'],
+    right: ['....aa......aa..', '....bb......bb..', '....cc......cc..', '....dd......dd..'],
+  };
+  // Gorro de Papai Noel (tema de Natal): fica escondido e só aparece com o tema (skins.css); ponta caída para a direita com pompom
+  const HAT_PAL = { R: '#d7263d', r: '#a1162b', F: '#f2f2f2', f: '#cfd4da' };
+  const M_HAT = [
+    '...........FF...',
+    '.........rRFFf..',
+    '......RRRRRr....',
+    '....RRRRRRRRr...',
+    '..RRRRRRRRRRRr..',
+    '.FFFFFFFFFFFFFF.',
+    '.ffffffffffffff.',
+  ];
+  // Óculos escuros (tema Miami): armação preta e lentes em degradê rosa, roxo e pêssego; escondidos fora do tema (skins.css)
+  const SHADES_PAL = { k: '#111111', P: '#ff6fa8', p: '#8f5cff', c: '#ffc078' };
+  const M_SHADES = [
+    '.kkkkkkkkkkkkkk.',
+    '.kPPPk....kPPPk.',
+    '.kppck....kppck.',
+    '..kkk......kkk..',
+  ];
+  const MASCOT_PX =
+    '<svg class="mascot px" viewBox="0 -1 16 11" aria-hidden="true">' +
+    '<g class="px-body">' + pixels(M_FACE, M_PAL) +
+    '<g class="px-hat">' + pixels(M_HAT, HAT_PAL, 0, -6) + '</g>' +
+    Object.entries(M_EYES).map(([k, rows]) => `<g class="pe pe-${k}">${pixels(rows, M_PAL, 0, 2)}</g>`).join('') +
+    '<g class="px-shades">' + pixels(M_SHADES, SHADES_PAL, 0, 2) + '</g>' +
+    '</g></svg>';
+
+
+  // Tema: o mixer e a ilha carregam só a parte comum (skins/base.css, link #skinBase) e o arquivo do tema escolhido.
+  // Páginas com o skins.css inteiro (configurações, site) não têm o #skinBase: aí não faz nada.
+  function useSkin(id) {
+    const base = document.getElementById('skinBase');
+    if (!base) return;
+    let link = document.getElementById('skinCss');
+    if (!id || id === 'default' || !/^[a-z-]+$/.test(id)) { if (link) link.remove(); return; }
+    const href = base.getAttribute('href').replace(/base\.css$/, id + '.css');
+    if (!link) { link = document.createElement('link'); link.rel = 'stylesheet'; link.id = 'skinCss'; base.after(link); }
+    if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+  }
+
+  /* Ícones das IAs (do @lobehub/icons, MIT, os mesmos do Codenotch): Claude na cor da marca, OpenAI na cor do texto */
+  const AI_ICONS = {
+    claude: '<svg class="ai-ico" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z"/></svg>',
+    codex: '<svg class="ai-ico" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.970-3.473 1.950-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.950-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.950-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.230 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.570v-3.330L12 8.658l2.795 1.570v3.330L12 15.128zm1.796 7.230c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.210 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.950 1.118a.432.432 0 01-.476 0zm-.262 3.900c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.710c.286.167.571.167.856 0l5.970-3.448v2.260c0 .19-.070.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.830a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.840 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.260.095-1.880.310A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.490c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.260-.095 1.880-.309a5.960 5.960 0 004.162 1.713z"/></svg>',
+  };
+  const aiIcon = (id) => AI_ICONS[id] || '';
+  // Nome de uma janela de limite pela duração (o Codex grátis usa 30 dias na principal, não 5 h)
+  function aiWindowLabel(lang, w) {
+    const m = w.durationMin || 0;
+    if (m >= 25 * 24 * 60) return t(lang, 'aiMonth');
+    if (m >= 6 * 24 * 60) return t(lang, 'aiWeek');
+    if (m > 0 && m < 24 * 60) return t(lang, 'aiSession') + ' ' + Math.round(m / 60) + 'h';
+    return t(lang, w.id === 'week' ? 'aiWeek' : 'aiSession');
+  }
+
+  return { I18N, t, langTag, applyI18n, fmtMl, fmtMin, pixels, MASCOT_PX, useSkin, aiIcon, aiWindowLabel,
+    MASCOT_PARTS: { pal: M_PAL, face: M_FACE, eyes: M_EYES } };   // o site monta o mascote interativo com estas peças
+})();
