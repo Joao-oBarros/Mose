@@ -849,6 +849,8 @@
 
   // Mose: a alça é o único jeito de mover a ilha. Apertou nela → o C# solta a ilha da borda e ela segue o mouse
   // até soltar o botão (encaixa na borda mais perto, em qualquer monitor).
+  $('skinBtn').addEventListener('click', () => post({ type: 'cycleSkin' }));   // Mose: próximo tema
+
   $('grip').addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || mode !== 'open') return;
     e.preventDefault();

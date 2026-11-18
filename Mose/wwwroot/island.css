@@ -1037,3 +1037,19 @@ html .island .dots { height: var(--dots-h); margin-top: var(--dots-gap); }
 /* O chip do Pomodoro (na faixa das bolinhas) acompanha a faixa mais baixa */
 .pomo-chip { bottom: 2px; height: 18px; }
 .pomo-chip svg { width: 16px; height: 16px; }
+
+/* ---------- Mose: botão de tema na ilha aberta ----------
+   Canto de cima à esquerda (a alça fica no meio). Discreto até passar o mouse; cada clique troca para o próximo tema. */
+.skin-btn {
+  position: absolute; top: 2px; left: 12px; z-index: 5;
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--subtext, #999);
+  opacity: .6; cursor: pointer; transition: opacity .2s ease, background .2s ease, color .2s ease;
+}
+.skin-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.skin-btn:hover { opacity: 1; color: var(--text, #fff); background: rgba(255, 255, 255, .08); }
+.skin-btn:hover svg { animation: skin-btn-tilt .7s cubic-bezier(.34, 1.56, .64, 1); transform-origin: 50% 50%; }
+.skin-btn:active svg { transform: scale(.88); }
+@keyframes skin-btn-tilt { 0% { transform: rotate(0); } 35% { transform: rotate(-14deg); } 70% { transform: rotate(6deg); } 100% { transform: rotate(0); } }
+.full:has(.status.showing-vol) .skin-btn { opacity: 0; pointer-events: none; }
+:root.lite .skin-btn:hover svg { animation: none; }

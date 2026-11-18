@@ -46,6 +46,29 @@ sealed class SettingsForm : Form
 
     static string? s_pendingPage;   // seção pedida antes de a página carregar
 
+    // ---------- Mose: temas ----------
+    // Na mesma ordem dos cartões da página Temas (settings.js → SKINS)
+    static readonly string[] SkinOrder = { "default", "glass", "miami", "sunset", "christmas", "snowy", "candy", "sleigh" };
+
+    /// <summary>Troca o tema e aplica em tudo na hora: ilha, mixer e a própria janela de configurações (se aberta).</summary>
+    public static void SetSkin(string skin)
+    {
+        if (Array.IndexOf(SkinOrder, skin) < 0) return;
+        var s = AppSettings.Current;
+        s.Skin = skin;
+        s.Save();
+        IslandForm.ApplyStyle();
+        MixerForm.SkinChanged();
+        if (s_open != null && !s_open.IsDisposed) s_open.PostSettings();
+    }
+
+    /// <summary>Botão de tema da ilha e do mixer: cada clique vai para o próximo tema (o último volta ao primeiro).</summary>
+    public static void CycleSkin()
+    {
+        int i = Array.IndexOf(SkinOrder, AppSettings.Current.Skin);
+        SetSkin(SkinOrder[(i + 1) % SkinOrder.Length]);
+    }
+
     /// <summary>A ilha foi arrastada para outro lugar: a página Ilha (se aberta) mostra a posição nova.</summary>
     public static void IslandMoved()
     {
@@ -266,13 +289,7 @@ sealed class SettingsForm : Form
                     break;
 
                 case "setSkin":   // Temas: a ilha e o mixer mudam na hora
-                    if (root.TryGetProperty("skin", out var sk) && sk.GetString() is "default" or "christmas" or "snowy" or "candy" or "sleigh" or "glass" or "miami" or "sunset")
-                    {
-                        _settings.Skin = sk.GetString()!;
-                        _settings.Save();
-                        IslandForm.ApplyStyle();
-                        MixerForm.SkinChanged();
-                    }
+                    if (root.TryGetProperty("skin", out var sk) && sk.GetString() is string skinId) SetSkin(skinId);
                     break;
 
                 case "setLightMode":

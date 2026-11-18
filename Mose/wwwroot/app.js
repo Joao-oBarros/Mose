@@ -434,7 +434,8 @@
   /* ---------------- Botões do cabeçalho ---------------- */
   $('settingsBtn').addEventListener('click', () => post({ type: 'openSettings' }));   // o C# abre a janela de configurações
   $('minimizeBtn').addEventListener('click', () => post({ type: 'hide' }));
-  $('kbLockBtn')?.addEventListener('click', () => post({ type: 'lockKeyboard' }));   // o C# fecha o mixer e trava o teclado
+  $('kbLockBtn')?.addEventListener('click', () => post({ type: 'lockKeyboard' }));
+  $('skinBtn')?.addEventListener('click', () => post({ type: 'cycleSkin' }));   // Mose: próximo tema   // o C# fecha o mixer e trava o teclado
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;

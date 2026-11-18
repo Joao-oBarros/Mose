@@ -1506,6 +1506,7 @@ sealed class IslandForm : Form
                 case "showSource": _media?.ShowSource(); break;   // clicou na capa: traz para a frente o app que está tocando
                 case "prev": _media?.Previous(); break;
                 case "openMixer": OpenMixer?.Invoke(); break;
+                case "cycleSkin": SettingsForm.CycleSkin(); break;   // Mose: botão de tema da ilha aberta
                 case "animDone":   // a forma parou: janela no tamanho exato (sem a folga), se não mudou de estado nesse meio-tempo
                     if (root.TryGetProperty("seq", out var sq) && sq.GetInt32() == _modeSeq) Place(_mode);
                     break;

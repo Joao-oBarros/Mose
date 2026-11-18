@@ -677,6 +677,10 @@ sealed class MixerForm : Form
                     Water.Add(root.GetProperty("ml").GetInt32());
                     break;
 
+                case "cycleSkin":   // Mose: botão de tema no cabeçalho, ao lado do teclado
+                    SettingsForm.CycleSkin();
+                    break;
+
                 case "lockKeyboard":   // botão de teclado no cabeçalho: fecha o mixer e trava o teclado para limpar
                     _ = CloseAnimatedAsync();
                     KeyboardLock.Lock();
