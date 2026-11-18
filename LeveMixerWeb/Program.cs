@@ -11,7 +11,7 @@ static class Program
     /// <summary>Volum.exe --dev : habilita F12 (DevTools), abre o mixer ao iniciar e não fecha ao perder o foco.</summary>
     internal static bool DevMode { get; private set; }
 
-    /// <summary>Volum.exe --test-update-notice : mostra o aviso "Volum atualizado" ao iniciar (para testar o visual).</summary>
+    /// <summary>Volum.exe --test-update-notice : mostra o aviso "Mose atualizado" ao iniciar (para testar o visual).</summary>
     internal static bool TestUpdateNotice { get; private set; }
 
     /// <summary>Volum.exe --test-store-update : mostra o aviso de versão nova da Store em 3 s (o botão abre a página na Store).</summary>
@@ -20,8 +20,11 @@ static class Program
     /// <summary>Volum.exe --test-greet : o mascote da ilha dá oi ao iniciar, como se o PC tivesse acabado de ligar.</summary>
     internal static bool TestGreeting { get; private set; }
 
+    /// <summary>Mose.exe --settings=ai : abre as configurações nessa seção ao iniciar (null = não abre).</summary>
+    internal static string? OpenSettingsPage { get; private set; }
+
     /// <summary>Sinal que uma segunda cópia do Volum manda para a que já está aberta: "abra o mixer".</summary>
-    internal const string OpenSignalName = "Volum_OpenMixer";
+    internal const string OpenSignalName = "Mose_OpenMixer";
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern bool AllowSetForegroundWindow(int processId);
@@ -39,6 +42,9 @@ static class Program
         TestUpdateNotice = args.Contains("--test-update-notice", StringComparer.OrdinalIgnoreCase);
         TestStoreUpdate = args.Contains("--test-store-update", StringComparer.OrdinalIgnoreCase);
         TestGreeting = args.Contains("--test-greet", StringComparer.OrdinalIgnoreCase);
+        // --settings=ai : abre as configurações já numa seção (para testar o visual)
+        OpenSettingsPage = args.FirstOrDefault(a => a.StartsWith("--settings", StringComparison.OrdinalIgnoreCase)) is string sp
+            ? (sp.Contains('=') ? sp[(sp.IndexOf('=') + 1)..] : "general") : null;
 
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
@@ -46,7 +52,7 @@ static class Program
 
         // Uma única instância por vez. Abrir o Volum de novo (ícone fixado num dock, atalho da área de
         // trabalho, menu Iniciar) avisa o que já está rodando, que abre ou fecha o mixer.
-        using var mutex = new Mutex(true, "Volum_SingleInstance", out bool created);
+        using var mutex = new Mutex(true, "Mose_SingleInstance", out bool created);
         if (!created)
         {
             AllowSetForegroundWindow(-1);   // quem foi clicado pode passar a vez: o mixer vem para a frente

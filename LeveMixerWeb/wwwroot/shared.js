@@ -1,9 +1,9 @@
 /* =========================================================
-   Volum — o que o mixer (app.js) e a janela de configurações (settings.js) usam juntos:
+   Mose — o que o mixer (app.js) e a janela de configurações (settings.js) usam juntos:
    textos nos 3 idiomas, novidades da versão e formatação de água.
    Carregar antes do app.js / settings.js.
    ========================================================= */
-window.Volum = (() => {
+window.Mose = (() => {
   'use strict';
 
   /* ---------------- Idiomas ----------------
@@ -17,7 +17,7 @@ window.Volum = (() => {
       apps: 'Aplicativos', empty: 'Nenhum app usando áudio agora',
       master: 'Volume Geral', mic: 'Microfone', systemSounds: 'Sons do sistema',
       mute: 'Silenciar', unmute: 'Ativar som', micMute: 'Desligar microfone', micUnmute: 'Ligar microfone',
-      micPick: 'Escolher microfone', outPick: 'Escolher saída de áudio', site: 'Site do Volum', feedback: 'Sugestões e bugs',
+      micPick: 'Escolher microfone', outPick: 'Escolher saída de áudio', site: 'Site do Mose', feedback: 'Sugestões e bugs',
       hotkey: 'Atalho para abrir', hotkeyHint: 'Abre o mixer até no meio de um jogo', hotkeyPress: 'Pressione…',
       hotkeyRecordHint: 'Esc cancela · Backspace desliga', hotkeyNeedMod: 'Use Ctrl ou Alt junto',
       hotkeyBusy: 'Em uso por outro app', hotkeyOff: 'Desligado',
@@ -29,8 +29,20 @@ window.Volum = (() => {
       pageGeneral: 'Geral', pageShortcut: 'Atalho', pageWater: 'Água', pageAbout: 'Sobre',
       shortcutHint: 'Clique no botão e aperte as teclas que quiser usar. Funciona sobre jogos em janela ou em "janela em tela cheia".',
       waterToday: 'Hoje: {0}', aboutVersion: 'Versão {0}',
-      aboutText: 'Mixer de volume leve para Windows, feito por Esdras. Grátis e de código aberto.',
-      supportTitle: 'Apoiar o Volum ♥', supportText: 'O Volum é grátis e vai continuar grátis. Se ele te ajuda, qualquer valor faz diferença.',
+      aboutText: 'Projeto pessoal do João: uma ilha no topo da tela que junta o volume de cada app, a música tocando, o foco, a água e quanto ainda resta das minhas IAs.',
+      aboutWhat: 'O que ele faz',
+      aboutF1: 'Volume separado para cada app, com atalho que abre até no meio de um jogo',
+      aboutF2: 'Ilha no topo com a música, avisos, agenda e clima',
+      aboutF3: 'Pomodoro, lembrete de água e de levantar',
+      aboutF4: 'Anéis com o uso do Claude e do Codex, sempre à vista',
+      aboutCredits: 'Feito a partir de',
+      aboutCreditsText: 'O Mose parte do Volum, de Esdras Tomé, e o medidor de IAs se inspira no Codenotch, de Vinz. Os dois são código aberto, com licença MIT.',
+      pageAi: 'IAs', aiToggle: 'Uso das IAs na ilha',
+      aiToggleHint: 'Um anel por IA ao lado do relógio, enchendo conforme o limite é usado. Passe o mouse na ilha para ver a sessão, a semana e quando cada limite volta',
+      aiWhich: 'Quais IAs', aiRefresh: 'Atualizar agora',
+      aiPrivacy: 'Usa o login que o Claude Code e o Codex já guardam neste PC. O Mose só pergunta o uso à própria Anthropic e à OpenAI, a cada 5 minutos, e não salva nem envia sua chave para mais ninguém',
+      aiStateOff: 'Desligado', aiStateWaiting: 'Lendo...', aiStateNoLogin: 'Sem login neste PC: entre pelo app da IA',
+      supportTitle: 'Apoiar o Mose ♥', supportText: 'O Mose é grátis e vai continuar grátis. Se ele te ajuda, qualquer valor faz diferença.',
       supportPix: 'Copiar código Pix', supportCopied: 'Copiado!', supportKofi: 'Apoiar pelo Ko-fi',
       supportPixHint: 'Agora, no app do seu banco: Pix → Pix Copia e Cola, cole o código e escolha o valor.',
       supportQrHint: 'Abra o app do seu banco, vá em Pix → Pagar com QR Code e aponte a câmera. Você escolhe o valor.',
@@ -38,7 +50,7 @@ window.Volum = (() => {
       pageIsland: 'Ilha', islandToggle: 'Mostrar a ilha no topo da tela',
       pageThemes: 'Temas', themesHint: 'Mudam o visual da ilha e do mixer. Mais temas em breve.', skinDefault: 'Padrão', skinChristmas: 'Natal', skinSnowy: 'Noite de neve', skinCandy: 'Bengala', skinSleigh: 'Trenó', skinGlass: 'Vidro', skinMiami: 'Miami', skinSunset: 'Pôr do sol', skinGroupClassic: 'Clássicos', skinGroupSummer: 'Verão Vice', skinGroupWinter: 'Inverno', skinFree: 'Grátis', surveyTitle: 'O que você está achando dos temas?', surveyText: 'Conta do que gostou, o que mudaria e o que quer ver. Leva 2 minutos.', surveyBtn: 'Dar minha opinião',
       pageSupport: 'Apoiar', pageFocus: 'Foco', needsIsland: 'Isto aparece na ilha: ligue a ilha em Configurações → Ilha.', calField: 'Endereço da agenda (iCal)', wxField: 'Sua cidade',
-      islandHint: 'Passe o mouse para ver a música tocando e a água; os avisos do Volum aparecem nela',
+      islandHint: 'Passe o mouse para ver a música tocando e a água; os avisos do Mose aparecem nela',
       islandStyle: 'Formato', islandNotch: 'Grudada no topo', islandFloat: 'Flutuante',
       privMic: 'Microfone', privCam: 'Câmera',
       appNotesToggle: 'Notificações dos apps', appNotesHint: 'WhatsApp, Discord, e-mail... aparecem na ilha. Ligue o "Não incomodar" do Windows para elas aparecerem só aqui',
@@ -52,7 +64,7 @@ window.Volum = (() => {
       tabAi: 'IAs', aiSession: 'Sessão', aiWeek: 'Semana', aiMonth: 'Mês', aiResets: 'volta', aiLogin: 'Entre de novo no app', aiWait: 'Aguardando o servidor', aiError: 'Sem leitura agora', aiUpdated: 'atualizado',
       wxShowLabel: 'Na ilha fechada', wxShowBoth: 'Ícone e temperatura', wxShowIcon: 'Só o ícone', wxShowOff: 'Nada', wxUnitLabel: 'Unidade', wxUnitAuto: 'Automática',
       wx_clear: 'Céu limpo', wx_mostly: 'Quase limpo', wx_partly: 'Parcialmente nublado', wx_cloudy: 'Nublado', wx_fog: 'Neblina', wx_drizzle: 'Garoa', wx_rain: 'Chuva', wx_snow: 'Neve', wx_storm: 'Tempestade',
-      islandNote: 'Com jogos e vídeos em tela cheia, a ilha some (ou vai para o outro monitor). Ligada, o Volum usa um pouco mais de memória.',
+      islandNote: 'Com jogos e vídeos em tela cheia, a ilha some (ou vai para o outro monitor). Ligada, o Mose usa um pouco mais de memória.',
       islandNothing: 'Nada tocando agora', islandPrev: 'Anterior', islandPlay: 'Tocar / pausar', islandNext: 'Próxima',
       focus: 'Foco', focusShort: 'Pausa', focusLong: 'Pausa longa', focusPaused: 'pausado', focusReady: 'Pomodoro',
       focusReadyText: '{0} min de foco', focusCycle: 'Foco {0} de {1}', focusStart: 'Começar', focusPause: 'Pausar',
@@ -79,7 +91,7 @@ window.Volum = (() => {
       apps: 'Apps', empty: 'No apps playing audio right now',
       master: 'Master volume', mic: 'Microphone', systemSounds: 'System sounds',
       mute: 'Mute', unmute: 'Unmute', micMute: 'Mute microphone', micUnmute: 'Unmute microphone',
-      micPick: 'Choose microphone', outPick: 'Choose audio output', site: 'Volum website', feedback: 'Suggestions and bugs',
+      micPick: 'Choose microphone', outPick: 'Choose audio output', site: 'Mose website', feedback: 'Suggestions and bugs',
       hotkey: 'Shortcut to open', hotkeyHint: 'Opens the mixer even mid-game', hotkeyPress: 'Press keys…',
       hotkeyRecordHint: 'Esc cancels · Backspace turns off', hotkeyNeedMod: 'Add Ctrl or Alt',
       hotkeyBusy: 'Used by another app', hotkeyOff: 'Off',
@@ -91,8 +103,20 @@ window.Volum = (() => {
       pageGeneral: 'General', pageShortcut: 'Shortcut', pageWater: 'Water', pageAbout: 'About',
       shortcutHint: 'Click the button and press the keys you want. Works over games in windowed or borderless fullscreen mode.',
       waterToday: 'Today: {0}', aboutVersion: 'Version {0}',
-      aboutText: 'A lightweight volume mixer for Windows, made by Esdras. Free and open source.',
-      supportTitle: 'Support Volum ♥', supportText: 'Volum is free and will stay free. If it helps you, any amount makes a difference.',
+      aboutText: 'João\'s personal project: an island at the top of the screen with per-app volume, what is playing, focus, water and how much is left of my AI limits.',
+      aboutWhat: 'What it does',
+      aboutF1: 'Separate volume for each app, with a shortcut that works even mid-game',
+      aboutF2: 'An island at the top with music, alerts, calendar and weather',
+      aboutF3: 'Pomodoro, water and stand-up reminders',
+      aboutF4: 'Rings showing Claude and Codex usage, always in sight',
+      aboutCredits: 'Built from',
+      aboutCreditsText: 'Mose starts from Volum, by Esdras Tomé, and the AI meter is inspired by Codenotch, by Vinz. Both are open source under the MIT license.',
+      pageAi: 'AI', aiToggle: 'AI usage on the island',
+      aiToggleHint: 'One ring per AI next to the clock, filling up as the limit is used. Hover the island to see the session, the week and when each limit resets',
+      aiWhich: 'Which AIs', aiRefresh: 'Refresh now',
+      aiPrivacy: 'Uses the sign-in Claude Code and Codex already keep on this PC. Mose only asks Anthropic and OpenAI for the usage, every 5 minutes, and never saves or sends your key anywhere else',
+      aiStateOff: 'Off', aiStateWaiting: 'Reading...', aiStateNoLogin: 'Not signed in on this PC: sign in through the AI app',
+      supportTitle: 'Support Mose ♥', supportText: 'Mose is free and will stay free. If it helps you, any amount makes a difference.',
       supportPix: 'Copy Pix code', supportCopied: 'Copied!', supportKofi: 'Support on Ko-fi',
       supportPixHint: 'Now, in your bank app: Pix → Pix Copia e Cola, paste the code and choose the amount.',
       supportQrHint: 'Open your bank app, go to Pix → Pay with QR Code and point the camera. You choose the amount.',
@@ -100,7 +124,7 @@ window.Volum = (() => {
       pageIsland: 'Island', islandToggle: 'Show the island at the top of the screen',
       pageThemes: 'Themes', themesHint: 'They change how the island and the mixer look. More themes coming soon.', skinDefault: 'Default', skinChristmas: 'Christmas', skinSnowy: 'Snowy night', skinCandy: 'Candy cane', skinSleigh: 'Sleigh ride', skinGlass: 'Glass', skinMiami: 'Miami', skinSunset: 'Sunset', skinGroupClassic: 'Classics', skinGroupSummer: 'Vice summer', skinGroupWinter: 'Winter', skinFree: 'Free', surveyTitle: 'What do you think of the themes?', surveyText: 'Tell us what you liked, what you would change and what you want to see. Takes 2 minutes.', surveyBtn: 'Share my opinion',
       pageSupport: 'Support', pageFocus: 'Focus', needsIsland: 'This shows up on the island: turn the island on in Settings → Island.', calField: 'Calendar address (iCal)', wxField: 'Your city',
-      islandHint: 'Hover it to see what is playing and your water; Volum alerts show up there',
+      islandHint: 'Hover it to see what is playing and your water; Mose alerts show up there',
       islandStyle: 'Shape', islandNotch: 'Attached to the top', islandFloat: 'Floating',
       privMic: 'Microphone', privCam: 'Camera',
       appNotesToggle: 'App notifications', appNotesHint: 'WhatsApp, Discord, email... show up on the island. Turn on Windows "Do not disturb" so they only show up here',
@@ -114,7 +138,7 @@ window.Volum = (() => {
       tabAi: 'AI', aiSession: 'Session', aiWeek: 'Week', aiMonth: 'Month', aiResets: 'resets', aiLogin: 'Sign in again in the app', aiWait: 'Waiting for the server', aiError: 'No reading right now', aiUpdated: 'updated',
       wxShowLabel: 'On the closed island', wxShowBoth: 'Icon and temperature', wxShowIcon: 'Icon only', wxShowOff: 'Nothing', wxUnitLabel: 'Unit', wxUnitAuto: 'Automatic',
       wx_clear: 'Clear', wx_mostly: 'Mostly clear', wx_partly: 'Partly cloudy', wx_cloudy: 'Cloudy', wx_fog: 'Fog', wx_drizzle: 'Drizzle', wx_rain: 'Rain', wx_snow: 'Snow', wx_storm: 'Thunderstorm',
-      islandNote: 'During fullscreen games and videos, the island hides (or moves to the other monitor). When on, Volum uses a bit more memory.',
+      islandNote: 'During fullscreen games and videos, the island hides (or moves to the other monitor). When on, Mose uses a bit more memory.',
       islandNothing: 'Nothing playing', islandPrev: 'Previous', islandPlay: 'Play / pause', islandNext: 'Next',
       focus: 'Focus', focusShort: 'Break', focusLong: 'Long break', focusPaused: 'paused', focusReady: 'Pomodoro',
       focusReadyText: '{0} min of focus', focusCycle: 'Focus {0} of {1}', focusStart: 'Start', focusPause: 'Pause',
@@ -141,7 +165,7 @@ window.Volum = (() => {
       apps: 'Aplicaciones', empty: 'Ninguna app está reproduciendo audio',
       master: 'Volumen general', mic: 'Micrófono', systemSounds: 'Sonidos del sistema',
       mute: 'Silenciar', unmute: 'Activar sonido', micMute: 'Silenciar micrófono', micUnmute: 'Activar micrófono',
-      micPick: 'Elegir micrófono', outPick: 'Elegir salida de audio', site: 'Sitio de Volum', feedback: 'Sugerencias y errores',
+      micPick: 'Elegir micrófono', outPick: 'Elegir salida de audio', site: 'Sitio de Mose', feedback: 'Sugerencias y errores',
       hotkey: 'Atajo para abrir', hotkeyHint: 'Abre el mezclador incluso en pleno juego', hotkeyPress: 'Pulsa las teclas…',
       hotkeyRecordHint: 'Esc cancela · Retroceso desactiva', hotkeyNeedMod: 'Usa Ctrl o Alt',
       hotkeyBusy: 'En uso por otra app', hotkeyOff: 'Desactivado',
@@ -153,8 +177,8 @@ window.Volum = (() => {
       pageGeneral: 'General', pageShortcut: 'Atajo', pageWater: 'Agua', pageAbout: 'Acerca de',
       shortcutHint: 'Haz clic en el botón y pulsa las teclas que quieras. Funciona sobre juegos en ventana o en pantalla completa sin bordes.',
       waterToday: 'Hoy: {0}', aboutVersion: 'Versión {0}',
-      aboutText: 'Un mezclador de volumen ligero para Windows, hecho por Esdras. Gratis y de código abierto.',
-      supportTitle: 'Apoyar a Volum ♥', supportText: 'Volum es gratis y seguirá siendo gratis. Si te ayuda, cualquier monto hace la diferencia.',
+      aboutText: 'Proyecto personal de João: una isla arriba de la pantalla con el volumen de cada app, la música, el enfoque, el agua y cuánto queda de mis IA.',
+      supportTitle: 'Apoyar a Mose ♥', supportText: 'Mose es gratis y seguirá siendo gratis. Si te ayuda, cualquier monto hace la diferencia.',
       supportPix: 'Copiar código Pix', supportCopied: '¡Copiado!', supportKofi: 'Apoyar en Ko-fi',
       supportPixHint: 'Ahora, en la app de tu banco: Pix → Pix Copia e Cola, pega el código y elige el monto.',
       supportQrHint: 'Abre la app de tu banco, ve a Pix → Pagar con QR Code y apunta la cámara. Tú eliges el monto.',
@@ -162,7 +186,7 @@ window.Volum = (() => {
       pageIsland: 'Isla', islandToggle: 'Mostrar la isla arriba de la pantalla',
       pageThemes: 'Temas', themesHint: 'Cambian el aspecto de la isla y del mezclador. Más temas pronto.', skinDefault: 'Predeterminado', skinChristmas: 'Navidad', skinSnowy: 'Noche de nieve', skinCandy: 'Bastón de caramelo', skinSleigh: 'Trineo', skinGlass: 'Cristal', skinMiami: 'Miami', skinSunset: 'Atardecer', skinGroupClassic: 'Clásicos', skinGroupSummer: 'Verano Vice', skinGroupWinter: 'Invierno', skinFree: 'Gratis', surveyTitle: '¿Qué te parecen los temas?', surveyText: 'Cuéntanos qué te gustó, qué cambiarías y qué quieres ver. Son 2 minutos.', surveyBtn: 'Dar mi opinión',
       pageSupport: 'Apoyar', pageFocus: 'Enfoque', needsIsland: 'Esto aparece en la isla: activa la isla en Configuración → Isla.', calField: 'Dirección de la agenda (iCal)', wxField: 'Tu ciudad',
-      islandHint: 'Pasa el mouse para ver lo que suena y el agua; los avisos de Volum aparecen ahí',
+      islandHint: 'Pasa el mouse para ver lo que suena y el agua; los avisos de Mose aparecen ahí',
       islandStyle: 'Forma', islandNotch: 'Pegada arriba', islandFloat: 'Flotante',
       privMic: 'Micrófono', privCam: 'Cámara',
       appNotesToggle: 'Notificaciones de las apps', appNotesHint: 'WhatsApp, Discord, correo... aparecen en la isla. Activa "No molestar" de Windows para que aparezcan solo aquí',
@@ -175,7 +199,7 @@ window.Volum = (() => {
       islandWeather: 'Clima', wxMax: 'Máx.', wxMin: 'Mín.', wxNow: 'Ahora', islandMute: 'Silenciar', islandUnmute: 'Activar sonido', tabMedia: 'Música', tabFocus: 'Foco', tabWater: 'Agua', tabAgenda: 'Agenda', tabWeather: 'Clima',
       wxShowLabel: 'En la isla cerrada', wxShowBoth: 'Icono y temperatura', wxShowIcon: 'Solo el icono', wxShowOff: 'Nada', wxUnitLabel: 'Unidad', wxUnitAuto: 'Automática',
       wx_clear: 'Despejado', wx_mostly: 'Casi despejado', wx_partly: 'Parcialmente nublado', wx_cloudy: 'Nublado', wx_fog: 'Niebla', wx_drizzle: 'Llovizna', wx_rain: 'Lluvia', wx_snow: 'Nieve', wx_storm: 'Tormenta',
-      islandNote: 'Con juegos y videos en pantalla completa, la isla se esconde (o pasa al otro monitor). Activada, Volum usa un poco más de memoria.',
+      islandNote: 'Con juegos y videos en pantalla completa, la isla se esconde (o pasa al otro monitor). Activada, Mose usa un poco más de memoria.',
       islandNothing: 'No suena nada', islandPrev: 'Anterior', islandPlay: 'Reproducir / pausar', islandNext: 'Siguiente',
       focus: 'Enfoque', focusShort: 'Descanso', focusLong: 'Descanso largo', focusPaused: 'en pausa', focusReady: 'Pomodoro',
       focusReadyText: '{0} min de enfoque', focusCycle: 'Enfoque {0} de {1}', focusStart: 'Empezar', focusPause: 'Pausar',
@@ -411,6 +435,21 @@ window.Volum = (() => {
     if (link.getAttribute('href') !== href) link.setAttribute('href', href);
   }
 
-  return { I18N, t, langTag, applyI18n, NEWS, newsItems, newsSlides, compareVersions, fmtMl, fmtMin, pixels, MASCOT_PX, useSkin,
+  /* Ícones das IAs (do @lobehub/icons, MIT, os mesmos do Codenotch): Claude na cor da marca, OpenAI na cor do texto */
+  const AI_ICONS = {
+    claude: '<svg class="ai-ico" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z"/></svg>',
+    codex: '<svg class="ai-ico" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.970-3.473 1.950-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.950-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.950-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.230 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.570v-3.330L12 8.658l2.795 1.570v3.330L12 15.128zm1.796 7.230c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.210 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.950 1.118a.432.432 0 01-.476 0zm-.262 3.900c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.710c.286.167.571.167.856 0l5.970-3.448v2.260c0 .19-.070.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.830a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.840 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.260.095-1.880.310A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.490c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.260-.095 1.880-.309a5.960 5.960 0 004.162 1.713z"/></svg>',
+  };
+  const aiIcon = (id) => AI_ICONS[id] || '';
+  // Nome de uma janela de limite pela duração (o Codex grátis usa 30 dias na principal, não 5 h)
+  function aiWindowLabel(lang, w) {
+    const m = w.durationMin || 0;
+    if (m >= 25 * 24 * 60) return t(lang, 'aiMonth');
+    if (m >= 6 * 24 * 60) return t(lang, 'aiWeek');
+    if (m > 0 && m < 24 * 60) return t(lang, 'aiSession') + ' ' + Math.round(m / 60) + 'h';
+    return t(lang, w.id === 'week' ? 'aiWeek' : 'aiSession');
+  }
+
+  return { I18N, t, langTag, applyI18n, NEWS, newsItems, newsSlides, compareVersions, fmtMl, fmtMin, pixels, MASCOT_PX, useSkin, aiIcon, aiWindowLabel,
     MASCOT_PARTS: { pal: M_PAL, face: M_FACE, eyes: M_EYES } };   // o site monta o mascote interativo com estas peças
 })();

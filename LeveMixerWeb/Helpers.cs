@@ -8,12 +8,12 @@ namespace Volum;
 static class AutoStart
 {
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    const string AppName = "Volum";
+    const string AppName = "Mose";
     const string OldAppName = "LeveMixer";   // nome antigo do app
 
     // Na versão da Microsoft Store (pacote MSIX) a chave Run não vale: o pacote declara uma "tarefa de
     // inicialização" (StartupTask, Store\AppxManifest.xml) que o Windows liga e desliga.
-    const string StoreTaskId = "VolumStartup";
+    const string StoreTaskId = "MoseStartup";
 
     static Windows.ApplicationModel.StartupTask? StoreTask()
     {
@@ -119,10 +119,10 @@ static class Strings
         ["kbLeft"]    = new[] { "Destrava sozinho em {0}", "Unlocks by itself in {0}", "Se desbloquea solo en {0}" },
         ["kbUnlock"]  = new[] { "Destravar", "Unlock", "Desbloquear" },
         // Aviso de que o Volum foi atualizado (perto da bandeja, uma vez por versão)
-        ["updTitle"]  = new[] { "Volum atualizado", "Volum updated", "Volum actualizado" },
+        ["updTitle"]  = new[] { "Mose atualizado", "Mose updated", "Mose actualizado" },
         ["updText"]   = new[] { "Versão {0}: veja o que tem de novo", "Version {0}: see what's new", "Versión {0}: mira las novedades" },
         ["updOpen"]   = new[] { "Ver novidades", "See what's new", "Ver novedades" },
-        ["storeUpdTitle"]  = new[] { "Versão nova do Volum", "New Volum version", "Nueva versión de Volum" },
+        ["storeUpdTitle"]  = new[] { "Versão nova do Mose", "New Mose version", "Nueva versión de Mose" },
         ["storeUpdText"]   = new[] { "Já está na Microsoft Store", "Available on the Microsoft Store", "Ya está en la Microsoft Store" },
         ["storeUpdAction"] = new[] { "Atualizar", "Update", "Actualizar" },
         // Pomodoro e aviso de levantar (pela ilha)
@@ -241,7 +241,7 @@ static class Fullscreen
 static class DevLog
 {
     static readonly Stopwatch Clock = Stopwatch.StartNew();
-    static readonly string FilePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Volum-dev.log");
+    static readonly string FilePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Mose-dev.log");
 
     public static void Write(string message)
     {

@@ -34,7 +34,7 @@ sealed class AppSettings
     // Vazio em quem atualizou de uma versão sem o popup: essas pessoas veem as novidades.
     public string? LastSeenVersion { get; set; }
 
-    // Última versão em que o aviso "Volum atualizado" (perto da bandeja) já apareceu: aparece uma vez por versão
+    // Última versão em que o aviso "Mose atualizado" (perto da bandeja) já apareceu: aparece uma vez por versão
     public string? UpdateNoticeVersion { get; set; }
 
     // Ilha (estilo Dynamic Island) no topo da tela: desligada por padrão (fica visível o tempo todo e gasta memória)
@@ -88,6 +88,8 @@ sealed class AppSettings
 
     // Uso das IAs na ilha (AiUsage.cs): Claude Code e Codex, lidos do login que já está no PC
     public bool AiUsageEnabled { get; set; } = true;
+    public bool AiClaude { get; set; } = true;
+    public bool AiCodex { get; set; } = true;
 
     // Pomodoro na ilha (só funciona com a ilha ligada): minutos de foco, pausa curta, pausa longa e
     // de quantos em quantos focos vem a pausa longa
@@ -108,7 +110,7 @@ sealed class AppSettings
 
     /// <summary>Pasta dos dados (configurações e água). A cópia de teste (pasta bin / --dev) usa outra,
     /// para os testes não mexerem na instalada (ex.: marcar as novidades como vistas).</summary>
-    public static string DataFolder => Folder(Updater.IsRelease ? "Volum" : "VolumDev");
+    public static string DataFolder => Folder(Updater.IsRelease ? "Mose" : "MoseDev");
 
     static string FilePath => System.IO.Path.Combine(DataFolder, "settings.json");
 

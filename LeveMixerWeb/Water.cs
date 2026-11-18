@@ -250,7 +250,7 @@ static class Ui
         f.StartPosition = FormStartPosition.Manual;
         f.ShowInTaskbar = false;
         f.TopMost = true;
-        f.Text = "Volum";
+        f.Text = "Mose";
         f.BackColor = Bg;
         f.Size = new Size(Px(w, k), Px(h, k));
         typeof(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!

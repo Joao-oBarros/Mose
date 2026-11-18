@@ -44,6 +44,9 @@ static class AiUsage
     static long Now => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
+    static long _lastFetch;
+    public static bool IsOn => _on;
+
     /// <summary>Liga/desliga conforme a ilha e a opção nas configurações.</summary>
     public static void Apply(bool islandOn)
     {
@@ -56,8 +59,16 @@ static class AiUsage
         _ = FetchAsync();
     }
 
-    /// <summary>Pede uma leitura agora (clique no anel), respeitando a espera depois de um 429.</summary>
-    public static void Refresh() { if (_on) _ = FetchAsync(); }
+    /// <summary>Mudou a chave geral ou a de uma IA (Configurações → IAs): liga/desliga e lê de novo na hora.</summary>
+    public static void Reconfigure(bool islandOn)
+    {
+        bool was = _on;
+        Apply(islandOn);
+        if (was && _on) _ = FetchAsync();   // continuou ligado: só mudou qual IA aparece
+    }
+
+    /// <summary>"Atualizar agora": lê de novo, no máximo uma vez por minuto (e respeitando a espera depois de um 429).</summary>
+    public static void Refresh() { if (_on && Now - _lastFetch > 60_000) _ = FetchAsync(); }
 
     static async Task FetchAsync()
     {
@@ -66,8 +77,11 @@ static class AiUsage
         try
         {
             var now = Now;
-            var claude = now >= _claudeWaitUntil ? FetchClaudeAsync() : Task.FromResult(Claude);
-            var codex = now >= _codexWaitUntil ? FetchCodexAsync() : Task.FromResult(Codex);
+            var s = AppSettings.Current;
+            _lastFetch = now;
+            // IA desligada nas configurações: não lê nada dela (nem o arquivo de login)
+            var claude = !s.AiClaude ? Task.FromResult<AiProvider?>(null) : now >= _claudeWaitUntil ? FetchClaudeAsync() : Task.FromResult(Claude);
+            var codex = !s.AiCodex ? Task.FromResult<AiProvider?>(null) : now >= _codexWaitUntil ? FetchCodexAsync() : Task.FromResult(Codex);
             Claude = await claude;
             Codex = await codex;
             if (_on) Changed?.Invoke();
@@ -164,7 +178,7 @@ static class AiUsage
             req.Headers.TryAddWithoutValidation("ChatGPT-Account-Id", account);
             req.Headers.TryAddWithoutValidation("Accept", "application/json");
             req.Headers.TryAddWithoutValidation("Cache-Control", "no-cache, no-store");
-            req.Headers.TryAddWithoutValidation("User-Agent", "Volum (Windows)");
+            req.Headers.TryAddWithoutValidation("User-Agent", "Mose (Windows)");
             using var resp = await Http.SendAsync(req);
             if (resp.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) return Keep(Codex, id, name, "login", plan);
             if (resp.StatusCode == HttpStatusCode.TooManyRequests)

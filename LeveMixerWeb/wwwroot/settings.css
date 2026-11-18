@@ -217,3 +217,17 @@ body.settings-page { font-size: 12.5px; background: var(--bg); }
 /* Seções da página Temas (Clássicos, Verão Vice, Inverno): título na linha toda */
 .skin-group { grid-column: 1 / -1; margin: 10px 2px -2px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-dim, rgba(255, 255, 255, .5)); }
 .skin-group:first-child { margin-top: 0; }
+
+/* ---------- IAs (Claude, Codex) ----------
+   Mesma linha das outras configurações (texto + chave), com o ícone da IA num quadradinho à esquerda */
+.ai-provider { justify-content: flex-start; }
+.ai-provider .setting-text { flex: 1; min-width: 0; }
+.ai-mark { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+  background: var(--bg); border: 1px solid var(--border); color: var(--ink); }
+.ai-mark .ai-ico { width: 16px; height: 16px; display: block; }
+.ai-state.bad { color: #ff6b6b; }
+#aiProviders.disabled .ai-provider { opacity: .45; }
+#aiProviders .btn-row { margin: 4px 0 2px; }
+
+/* ---------- Sobre: lista do que o Mose faz ---------- */
+.about-list { margin: 8px 0 4px; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--ink-dim); }

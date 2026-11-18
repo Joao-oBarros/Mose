@@ -1,6 +1,6 @@
 /* =========================================================
-   Volum — comportamento do mixer (as configurações ficam na janela própria: settings.js)
-   Textos, novidades e formatação vêm do shared.js (window.Volum).
+   Mose — comportamento do mixer (as configurações ficam na janela própria: settings.js)
+   Textos, novidades e formatação vêm do shared.js (window.Mose).
    Fala com o C# por mensagens JSON:
      C# -> JS : settings | state | peaks | open | close | water
      JS -> C# : ready | resize | setVolume | setMute | setMicDevice | openSite | openSettings
@@ -13,7 +13,7 @@
   const MIC = '__mic';
   const isFixed = (id) => id === MASTER || id === MIC;   // linhas fixas do painel de cima
   const $ = (id) => document.getElementById(id);
-  const V = window.Volum;
+  const V = window.Mose;
 
   let lang = 'pt';
   const t = (key) => V.t(lang, key);
@@ -397,7 +397,7 @@
 
   /* ---------------- Novidades (popup depois de atualizar) ---------------- */
   // Aparece uma vez, na primeira abertura depois de atualizar para V.NEWS.version (textos no shared.js).
-  // Mascote em pixel art (o mesmo da ilha): ao lado do "Volum" no cabeçalho e no popup de novidades.
+  // Mascote em pixel art (o mesmo da ilha): ao lado do "Mose" no cabeçalho e no popup de novidades.
   // Desenho fixo do shared.js; as animações ficam no mascot.css.
   for (const id of ['brandMascot', 'newsMascot']) { const el = $(id); if (el && V.MASCOT_PX) el.innerHTML = V.MASCOT_PX; }
 
@@ -443,7 +443,7 @@
     $('newsOk').classList.toggle('go', last);
   }
 
-  // Confete de pixel: pedacinhos brancos e algumas cores do Volum (azul da água, dourado), caindo uma vez
+  // Confete de pixel: pedacinhos brancos e algumas cores do Mose (azul da água, dourado), caindo uma vez
   function confetti() {
     const box = $('newsConfetti');
     if (!box) return;
@@ -524,9 +524,7 @@
 
   /* ---------------- Botões do cabeçalho ---------------- */
   $('settingsBtn').addEventListener('click', () => post({ type: 'openSettings' }));   // o C# abre a janela de configurações
-  $('supportBtn')?.addEventListener('click', () => post({ type: 'openSupport' }));    // coração: configurações → Apoiar   // o C# abre a janela de configurações
   $('minimizeBtn').addEventListener('click', () => post({ type: 'hide' }));
-  $('feedbackBtn')?.addEventListener('click', () => post({ type: 'openSite', section: 'feedback' }));   // sugestões e bugs, no site
   $('kbLockBtn')?.addEventListener('click', () => post({ type: 'lockKeyboard' }));   // o C# fecha o mixer e trava o teclado
 
   document.addEventListener('keydown', (e) => {

@@ -6,7 +6,7 @@ using Timer = System.Windows.Forms.Timer;
 namespace Volum;
 
 /// <summary>
-/// Aviso discreto "Volum atualizado" perto da bandeja, uma vez por versão, depois que a atualização
+/// Aviso discreto "Mose atualizado" perto da bandeja, uma vez por versão, depois que a atualização
 /// silenciosa reinicia o app. Clicar abre o mixer (e lá dentro aparece o popup de novidades).
 /// Com a ilha ligada, sai como faixa fina na ilha. Não aparece na instalação nova (lá tudo é novo)
 /// nem com jogo/vídeo em tela cheia (tenta de novo a cada minuto). Sem nada para mostrar, não custa nada.

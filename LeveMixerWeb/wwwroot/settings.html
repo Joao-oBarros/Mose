@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- Janela de configurações do Volum (aberta pela engrenagem do mixer ou pelo menu da bandeja).
+<!-- Janela de configurações do Mose (aberta pela engrenagem do mixer ou pelo menu da bandeja).
      Usa os mesmos controles do style.css (seletor, chave, botão de atalho, − / +) e o layout do settings.css. -->
 <html lang="pt-BR" data-theme="system" data-scheme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Volum</title>
+  <title>Mose</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="settings.css">
   <link rel="stylesheet" href="mascot.css">
@@ -52,9 +52,10 @@
       <svg class="ico" data-anim="wx" viewBox="0 0 24 24" aria-hidden="true"><path class="a-rays" d="M8 2.8v1.4M3.3 4.7l1 1M1.8 9.3h1.4M12.7 4.7l-1 1"/><path d="M4.7 12a3.6 3.6 0 0 1 6.8-3.9"/><path class="a-cloud" d="M9 20h8.5a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8.4 13.8 3.1 3.1 0 0 0 9 20z"/></svg>
       <span data-i18n="wxTitle">Clima</span>
     </button>
-    <button class="nav-item" data-page="support">
-      <svg class="ico" data-anim="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>
-      <span data-i18n="pageSupport">Apoiar</span>
+    <!-- IAs: medidor de uso do Claude e do Codex (anéis que enchem, como na ilha) -->
+    <button class="nav-item" data-page="ai">
+      <svg class="ico" data-anim="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path class="a-inner" d="M12 7.5a4.5 4.5 0 1 0 4.5 4.5"/></svg>
+      <span data-i18n="pageAi">IAs</span>
     </button>
     <button class="nav-item" data-page="about">
       <svg class="ico" data-anim="info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="a-stem" d="M12 11v5" stroke-width="2"/><path class="a-idot" d="M12 7.8v.01" stroke-width="2"/></svg>
@@ -124,22 +125,17 @@
     <section class="page" id="page-themes" hidden>
       <h1 data-i18n="pageThemes">Temas</h1>
       <p class="page-note" data-i18n="themesHint">Mudam o visual da ilha e do mixer. Mais temas em breve.</p>
-      <!-- Pesquisa sobre os temas: abre a página no site (o C# leva a versão, o tema e o idioma) -->
-      <div class="survey-card">
-        <div><b data-i18n="surveyTitle">O que você está achando dos temas?</b><span data-i18n="surveyText">Conta do que gostou, o que mudaria e o que quer ver. Leva 2 minutos.</span></div>
-        <button class="btn" id="surveyBtn" data-i18n="surveyBtn">Dar minha opinião</button>
-      </div>
       <div class="skins" id="skinList" role="radiogroup" aria-label="Temas" data-i18n-aria="pageThemes"></div>
     </section>
 
-    <!-- Ilha (estilo Dynamic Island): pílula no topo da tela com o player, a água e os avisos do Volum -->
+    <!-- Ilha (estilo Dynamic Island): pílula no topo da tela com o player, a água e os avisos do Mose -->
     <section class="page" id="page-island" hidden>
       <h1 data-i18n="pageIsland">Ilha</h1>
       <div class="group">
         <div class="setting-row">
           <span class="setting-text">
             <span data-i18n="islandToggle">Mostrar a ilha no topo da tela</span>
-            <small data-i18n="islandHint">Passe o mouse para ver a música tocando e a água; os avisos do Volum aparecem nela</small>
+            <small data-i18n="islandHint">Passe o mouse para ver a música tocando e a água; os avisos do Mose aparecem nela</small>
           </span>
           <label class="switch">
             <input id="islandOn" type="checkbox">
@@ -204,7 +200,7 @@
         </div>
       </div>
 
-      <!-- Esconder quando não estiver em uso (para telas OLED). Desligado por padrão: a ideia do Volum é a ilha à vista -->
+      <!-- Esconder quando não estiver em uso (para telas OLED). Desligado por padrão: a ideia do Mose é a ilha à vista -->
       <div class="group">
         <div class="setting-row">
           <span class="setting-text">
@@ -410,53 +406,90 @@
       <p class="page-note needs-island" data-i18n="needsIsland"></p>
     </section>
 
-    <!-- Apoiar o Volum (o coração do mixer abre aqui) -->
-    <section class="page" id="page-support" hidden>
-      <h1 data-i18n="pageSupport">Apoiar</h1>
-      <!-- Apoiar o Volum: no Brasil, Pix copia e cola (o C# copia o código); de fora, Ko-fi -->
+    <!-- IAs: quanto do limite do Claude e do Codex já foi usado (anéis na ilha fechada, página na aberta).
+         Lê o login que cada ferramenta já guarda no PC; nada sai do computador além da pergunta à própria empresa. -->
+    <section class="page" id="page-ai" hidden>
+      <h1 data-i18n="pageAi">IAs</h1>
       <div class="group">
         <div class="setting-row">
           <span class="setting-text">
-            <span data-i18n="supportTitle">Apoiar o Volum ♥</span>
-            <small data-i18n="supportText">O Volum é grátis e vai continuar grátis. Se ele te ajuda, qualquer valor faz diferença.</small>
+            <span data-i18n="aiToggle">Uso das IAs na ilha</span>
+            <small data-i18n="aiToggleHint">Um anel por IA ao lado do relógio, enchendo conforme o limite é usado. Passe o mouse na ilha para ver a sessão, a semana e quando cada limite volta</small>
           </span>
+          <label class="switch">
+            <input id="aiOn" type="checkbox">
+            <span></span>
+          </label>
         </div>
-        <!-- QR do Pix (só no Brasil): escaneia com o app do banco -->
-        <div class="pix-qr" id="pixQr" hidden>
-          <img src="pix-qr.svg" width="132" height="132" alt="Pix">
-          <small data-i18n="supportQrHint">Abra o app do seu banco, vá em Pix → Pagar com QR Code e aponte a câmera. Você escolhe o valor.</small>
-        </div>
-        <div class="btn-row">
-          <button class="btn primary" id="pixBtn" data-i18n="supportPix" hidden>Copiar código Pix</button>
-          <button class="btn" id="kofiBtn" data-i18n="supportKofi">Apoiar pelo Ko-fi</button>
-        </div>
-        <small class="cal-status" id="pixHint" data-i18n="supportPixHint" hidden>Depois, no app do seu banco: Pix → Pix Copia e Cola, cole o código e escolha o valor.</small>
       </div>
 
+      <!-- Uma linha por IA: ícone, nome, situação da leitura (plano, % usado, "sem login") e a chave -->
+      <div class="group" id="aiProviders">
+        <div class="label" data-i18n="aiWhich">Quais IAs</div>
+        <div class="setting-row ai-provider" data-ai="claude">
+          <span class="ai-mark" data-ai-icon="claude"></span>
+          <span class="setting-text">
+            <span>Claude</span>
+            <small class="ai-state" id="aiStateClaude"></small>
+          </span>
+          <label class="switch">
+            <input id="aiClaude" type="checkbox">
+            <span></span>
+          </label>
+        </div>
+        <div class="setting-row ai-provider" data-ai="codex">
+          <span class="ai-mark" data-ai-icon="codex"></span>
+          <span class="setting-text">
+            <span>Codex</span>
+            <small class="ai-state" id="aiStateCodex"></small>
+          </span>
+          <label class="switch">
+            <input id="aiCodex" type="checkbox">
+            <span></span>
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="aiRefresh" data-i18n="aiRefresh">Atualizar agora</button>
+        </div>
+        <small class="cal-status" data-i18n="aiPrivacy">Usa o login que o Claude Code e o Codex já guardam neste PC. O Mose só pergunta o uso à própria Anthropic e à OpenAI, a cada 5 minutos, e não salva nem envia sua chave para mais ninguém</small>
+      </div>
+
+      <p class="page-note needs-island" data-i18n="needsIsland"></p>
     </section>
 
-    <!-- Sobre: versão, links e as novidades -->
+    <!-- Sobre: o que é o Mose e de onde ele veio (para mostrar aos amigos) -->
     <section class="page" id="page-about" hidden>
       <h1 data-i18n="pageAbout">Sobre</h1>
       <div class="group about">
         <div class="about-head">
           <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15.5" fill="#090909" stroke="#fff" stroke-opacity=".27"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round"><line x1="9" y1="7" x2="9" y2="25"/><line x1="16" y1="7" x2="16" y2="25"/><line x1="23" y1="7" x2="23" y2="25"/></g><g fill="#fff"><circle cx="9" cy="20" r="3.5"/><circle cx="16" cy="11" r="3.5"/><circle cx="23" cy="17" r="3.5"/></g></svg>
           <div>
-            <div class="about-name">Volum</div>
+            <div class="about-name">Mose</div>
             <div class="about-version" id="aboutVersion"></div>
           </div>
         </div>
         <p class="about-text" data-i18n="aboutText"></p>
-        <div class="btn-row">
-          <button class="btn primary" id="siteBtn" data-i18n="site">Site do Volum</button>
-          <button class="btn" id="feedbackBtn" data-i18n="feedback">Sugestões e bugs</button>
-          <button class="btn" id="githubBtn" data-i18n="github">Código no GitHub</button>
-        </div>
       </div>
 
+      <!-- O que ele faz, em poucas linhas -->
       <div class="group">
-        <div class="label label-gap" data-i18n="newsAgain">O que tem de novo</div>
-        <ul class="news-list" id="aboutNews"></ul>
+        <div class="label" data-i18n="aboutWhat">O que ele faz</div>
+        <ul class="about-list">
+          <li data-i18n="aboutF1"></li>
+          <li data-i18n="aboutF2"></li>
+          <li data-i18n="aboutF3"></li>
+          <li data-i18n="aboutF4"></li>
+        </ul>
+      </div>
+
+      <!-- Créditos: os dois projetos de código aberto (MIT) em que o Mose se apoia -->
+      <div class="group">
+        <div class="label" data-i18n="aboutCredits">Feito a partir de</div>
+        <p class="about-text" data-i18n="aboutCreditsText"></p>
+        <div class="btn-row">
+          <button class="btn" id="volumBtn">Volum</button>
+          <button class="btn" id="codenotchBtn">Codenotch</button>
+        </div>
       </div>
     </section>
   </main>

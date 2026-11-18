@@ -1,6 +1,6 @@
 /* =========================================================
-   Volum — janela de configurações (settings.html)
-   Textos, novidades e formatação vêm do shared.js (window.Volum).
+   Mose — janela de configurações (settings.html)
+   Textos, novidades e formatação vêm do shared.js (window.Mose).
    Fala com o C# (SettingsForm.cs) por mensagens JSON:
      C# -> JS : settings | systemTheme | hotkey | water
      JS -> C# : ready | setTheme | setLanguage | setAutostart | setLightMode | hotkeyRecord | setHotkey
@@ -9,7 +9,7 @@
 (() => {
   'use strict';
 
-  const V = window.Volum;
+  const V = window.Mose;
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
   const post = (msg) => window.chrome.webview.postMessage(msg);
@@ -61,11 +61,12 @@
     root.lang = V.langTag(lang);
     selectSegment($('langSeg'), lang);
     V.applyI18n(lang);
-    document.title = `Volum — ${t('settings')}`;
+    document.title = `Mose — ${t('settings')}`;
     showHotkey();
     showWater();
     showFocus();
     showAbout();
+    showAi();
   }
 
   $('themeSeg').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
@@ -274,7 +275,6 @@
     { id: 'sleigh', name: 'skinSleigh', tag: 'skinFree', group: 'winter' },
   ];
   let skin = 'default';
-  $('surveyBtn')?.addEventListener('click', () => post({ type: 'openSite', section: 'survey' }));   // pesquisa no site
   function showSkins() {
     const list = $('skinList');
     if (!list.children.length) {
@@ -417,23 +417,51 @@
   /* ---------------- Sobre ---------------- */
   function showAbout() {
     $('aboutVersion').textContent = version ? t('aboutVersion').replace('{0}', version) : '';
-    $('aboutNews').replaceChildren(...V.newsItems(lang, fromStore));
   }
 
-  $('siteBtn').addEventListener('click', () => post({ type: 'openSite' }));
-  $('feedbackBtn').addEventListener('click', () => post({ type: 'openSite', section: 'feedback' }));
-  $('githubBtn').addEventListener('click', () => post({ type: 'openSite', section: 'github' }));
-  /* Apoiar o Volum: Pix (Brasil) copia o código pelo C#; Ko-fi abre no navegador */
-  $('kofiBtn').addEventListener('click', () => post({ type: 'openSite', section: 'kofi' }));
-  $('pixBtn').addEventListener('click', () => {
-    post({ type: 'copyPix' });
-    $('pixBtn').textContent = t('supportCopied');
-    $('pixHint').hidden = false;
-    setTimeout(() => { $('pixBtn').textContent = t('supportPix'); }, 3000);
-  });
-  $('aboutNews').addEventListener('click', (e) => {   // botão dentro de uma novidade (ex.: Microsoft Store)
-    const b = e.target.closest('[data-site]');
-    if (b) post({ type: 'openSite', section: b.dataset.site });
+  // Créditos: abrem o código dos projetos de origem no navegador
+  $('volumBtn').addEventListener('click', () => post({ type: 'openSite', section: 'volum' }));
+  $('codenotchBtn').addEventListener('click', () => post({ type: 'openSite', section: 'codenotch' }));
+
+  /* ---------------- IAs (Claude e Codex) ----------------
+     Chave geral + uma chave por IA. A situação de cada uma vem do C# (mensagem "aiStatus"): plano e % usado,
+     sem login neste PC, login vencido, servidor pedindo para esperar. */
+  let ai = { on: true, claude: true, codex: true };
+  let aiStatus = {};
+  document.querySelectorAll('[data-ai-icon]').forEach((el) => { el.innerHTML = V.aiIcon(el.dataset.aiIcon); });
+
+  function aiStateText(p, enabled) {
+    if (!enabled) return t('aiStateOff');
+    if (!p) return t('aiStateWaiting');
+    if (p.status === 'off') return t('aiStateNoLogin');
+    if (p.status === 'login') return t('aiLogin');
+    if (p.status === 'wait') return t('aiWait');
+    if (p.status === 'error' && !(p.windows || []).length) return t('aiError');
+    const parts = (p.windows || []).map((w) => V.aiWindowLabel(lang, w) + ' ' + Math.round(w.used * 100) + '%');
+    return [p.plan ? p.plan.charAt(0).toUpperCase() + p.plan.slice(1) : '', ...parts].filter(Boolean).join(' · ');
+  }
+
+  function showAi() {
+    $('aiOn').checked = ai.on;
+    $('aiProviders').classList.toggle('disabled', !ai.on);
+    $('aiClaude').checked = ai.claude;
+    $('aiCodex').checked = ai.codex;
+    $('aiClaude').disabled = $('aiCodex').disabled = $('aiRefresh').disabled = !ai.on;
+    $('aiStateClaude').textContent = aiStateText(aiStatus.claude, ai.on && ai.claude);
+    $('aiStateCodex').textContent = aiStateText(aiStatus.codex, ai.on && ai.codex);
+    ['claude', 'codex'].forEach((id) => {
+      const st = aiStatus[id] && aiStatus[id].status;
+      document.querySelector('.ai-provider[data-ai="' + id + '"] .ai-state').classList.toggle('bad', ai.on && ai[id] && (st === 'login' || st === 'error'));
+    });
+  }
+  const saveAi = () => post({ type: 'setAi', ...ai });
+  $('aiOn').addEventListener('change', (e) => { ai.on = e.target.checked; showAi(); saveAi(); });
+  $('aiClaude').addEventListener('change', (e) => { ai.claude = e.target.checked; showAi(); saveAi(); });
+  $('aiCodex').addEventListener('change', (e) => { ai.codex = e.target.checked; showAi(); saveAi(); });
+  $('aiRefresh').addEventListener('click', () => {
+    post({ type: 'aiRefresh' });
+    $('aiRefresh').disabled = true;
+    setTimeout(() => { $('aiRefresh').disabled = !ai.on; }, 4000);
   });
 
   /* ---------------- Mensagens do C# ---------------- */
@@ -443,10 +471,8 @@
     fromStore = !!s.store;
     skin = s.skin || 'default';
     showSkins();
-    // No Brasil, o Pix é o botão principal; de fora, só o Ko-fi
-    $('pixBtn').hidden = !s.brazil;
-    $('pixQr').hidden = !s.brazil;
-    $('kofiBtn').classList.toggle('primary', !s.brazil);
+    if (s.ai) ai = s.ai;
+    if (s.aiStatus) aiStatus = s.aiStatus;
     if (s.hotkey) hotkey = s.hotkey;
     if (s.water) water = s.water;
     recording = false;
@@ -476,6 +502,7 @@
       case 'systemTheme': systemDark = m.dark; applyScheme(); break;   // trocou o tema do Windows
       case 'hotkey':      hotkey = m; showHotkey(m.ok ? '' : t('hotkeyBusy')); break;   // resposta do setHotkey
       case 'water':       water = m.water; showWater(); break;          // contador mudou (mixer ou aviso)
+      case 'aiStatus':    aiStatus = m.status || {}; showAi(); break;   // nova leitura do Claude / Codex
       case 'appNotes':    // resposta do setAppNotes (o Windows pode ter negado a permissão)
         $('appNotesOn').checked = !!m.on;
         showAppNotes(m.denied ? t('appNotesDenied') : '');

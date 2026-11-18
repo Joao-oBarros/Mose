@@ -23,22 +23,17 @@ sealed class MixerForm : Form
     const int WidthDip = 360;   // igual ao .card { width } do style.css
     const int MarginDip = 12;      // distância da borda da área de trabalho
     const int CloseMs = 130;       // acompanha --exit-ms do CSS (120ms)
-    const string SiteUrl = "https://esdrasstm.github.io/Volum/";
-
-    /// <summary>Abre no navegador padrão: o site, o formulário de sugestões ("feedback", levando a versão
-    /// do app e do Windows, que ajuda nos bugs) ou o código no GitHub ("github").</summary>
+    /// <summary>Abre no navegador padrão os créditos do "Sobre": o Volum (base do Mose) e o Codenotch (ideia do medidor de IAs).
+    /// O Mose é pessoal: sem site, sugestões, loja, pesquisa ou doação.</summary>
     internal static void OpenSite(string? section)
     {
         var url = section switch
         {
-            "feedback" => $"{SiteUrl}?v={Uri.EscapeDataString(Updater.Version)}&w={Environment.OSVersion.Version.Build}#sugestoes",
-            "github" => "https://github.com/esdrasstm/Volum",
-            "store" => "ms-windows-store://pdp/?productid=9PKPDGQ211L4",   // abre o app da Microsoft Store na página do Volum
-            "kofi" => "https://ko-fi.com/volum",                            // apoiar o Volum (quem está fora do Brasil)
-            // pesquisa sobre os temas (novidades e Configurações → Temas): leva a versão, o tema em uso e o idioma
-            "survey" => $"{SiteUrl}temas.html?v={Uri.EscapeDataString(Updater.Version)}&skin={Uri.EscapeDataString(AppSettings.Current.Skin)}&lang={Uri.EscapeDataString(AppSettings.Current.Language)}",
-            _ => SiteUrl,
+            "codenotch" => "https://github.com/vinzdg/codenotch",
+            "volum" or "github" => "https://github.com/esdrasstm/Volum",
+            _ => null,
         };
+        if (url == null) return;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
         catch (Exception ex) { Debug.WriteLine(ex); }
     }
@@ -80,7 +75,7 @@ sealed class MixerForm : Form
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
         TopMost = true;
-        Text = "Volum";
+        Text = "Mose";
         Size = new Size((int)Math.Round(WidthDip * DeviceDpi / 96f * _webScale), 300);
         _web.Dock = DockStyle.Fill;
         ApplyBackdrop();
@@ -356,7 +351,7 @@ sealed class MixerForm : Form
         {
             MessageBox.Show(
                 Strings.Get(_settings.Language, "webviewError") + "\n\n" + ex.Message,
-                "Volum", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                "Mose", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             Dispose();
         }
     }
@@ -372,7 +367,7 @@ sealed class MixerForm : Form
     /// que o Volum já está instalado.</summary>
     internal static string WebViewDataFolder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        Updater.IsRelease ? "Volum" : "VolumDev", "WebView2");
+        Updater.IsRelease ? "Mose" : "MoseDev", "WebView2");
 
     internal static string? FindSourceWwwroot()
     {
@@ -668,10 +663,6 @@ sealed class MixerForm : Form
 
                 case "openSettings":   // engrenagem: abre a janela de configurações (o mixer fecha ao perder o foco)
                     SettingsForm.ShowWindow();
-                    break;
-
-                case "openSupport":   // coração: abre as configurações direto em "Apoiar o Volum"
-                    SettingsForm.ShowWindow("support");
                     break;
 
                 case "waterAdd":   // botões + / − do contador de água

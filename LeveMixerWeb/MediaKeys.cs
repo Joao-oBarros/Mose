@@ -41,7 +41,7 @@ static class MediaKeys
             while (GetMessage(out _, IntPtr.Zero, 0, 0) > 0) { }   // o gancho precisa de uma fila de mensagens viva
             if (_hook != IntPtr.Zero) UnhookWindowsHookEx(_hook);
             _hook = IntPtr.Zero;
-        }) { IsBackground = true, Name = "Volum: teclas de mídia" };
+        }) { IsBackground = true, Name = "Mose: teclas de mídia" };
         _thread.Start();
         ready.Wait(2000);
     }

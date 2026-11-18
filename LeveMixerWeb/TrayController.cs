@@ -62,7 +62,7 @@ sealed class TrayController : IDisposable
         menu.Opening += (_, _) => SyncMenu();
 
         // Versão no topo do menu (ajuda quem está testando a dizer qual versão tem)
-        menu.Items.Add(new ToolStripMenuItem($"Volum {Updater.Version}") { Enabled = false });
+        menu.Items.Add(new ToolStripMenuItem($"Mose {Updater.Version}") { Enabled = false });
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(settings);
         menu.Items.Add(autoStart);
@@ -73,7 +73,7 @@ sealed class TrayController : IDisposable
         _icon = new NotifyIcon
         {
             Icon = IconFactory.Create(),
-            Text = "Volum",
+            Text = "Mose",
             Visible = true,
             ContextMenuStrip = menu
         };
@@ -101,11 +101,8 @@ sealed class TrayController : IDisposable
         }
         if (s.IslandEnabled) IslandForm.Apply(true);
 
-        // Atualizou sozinho: aviso discreto perto da bandeja (uma vez por versão) para ver as novidades
-        UpdateNotice.Start(() => Toggle());
-
-        // Versão da Microsoft Store: avisa quando a Store tem versão nova (com o botão Atualizar)
-        StoreUpdate.Start(canInstall: () => _form == null || _form.IsDisposed || !_form.IsOpen);
+        // Mose: sem aviso de atualização nem Microsoft Store. Esses avisos e o atualizador apontavam para o
+        // Volum original (GitHub e Store dele) e instalariam o Volum por cima do Mose.
 
         // Abriram o Volum de novo (ex.: ícone fixado no dock): a outra cópia avisa e sai.
         // Esperar o sinal não gasta nada: o Windows acorda a thread só quando ele chega.
@@ -114,10 +111,15 @@ sealed class TrayController : IDisposable
         ThreadPool.RegisterWaitForSingleObject(_openSignal,
             (_, _) => ui.Post(_ => Toggle(fromLaunch: true), null), null, Timeout.Infinite, false);
 
-        // Atualização automática: só reinicia para atualizar quando o mixer não está aberto
-        Updater.Start(
-            canRestart: () => _form == null || _form.IsDisposed || !_form.IsOpen,
-            beforeRestart: () => { _icon.Visible = false; _form?.Dispose(); });
+        // Atualização automática desligada no Mose (Updater.cs baixaria as versões do Volum original)
+
+        // --settings=ai: abre as configurações direto numa seção
+        if (Program.OpenSettingsPage is string page)
+        {
+            var st = new Timer { Interval = 400 };
+            st.Tick += (_, _) => { st.Dispose(); SettingsForm.ShowWindow(page); };
+            st.Start();
+        }
 
         // --dev: abre o mixer assim que o app inicia (agiliza os testes do visual)
         if (Program.DevMode)

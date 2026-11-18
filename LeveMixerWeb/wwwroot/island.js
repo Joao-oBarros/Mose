@@ -1,5 +1,5 @@
 /* =========================================================
-   Volum — ilha (island.html). Textos e formatação vêm do shared.js (window.Volum).
+   Mose — ilha (island.html). Textos e formatação vêm do shared.js (window.Mose).
    Fala com o C# (IslandForm.cs) por mensagens JSON:
      C# -> JS : settings | mode | media | water | battery | notice
      JS -> C# : ready | height | hover | playPause | next | prev | openMixer | waterAdd | noticeAction | noticeClose
@@ -7,7 +7,7 @@
 (() => {
   'use strict';
 
-  const V = window.Volum;
+  const V = window.Mose;
   const $ = (id) => document.getElementById(id);
   const post = (msg) => window.chrome.webview.postMessage(msg);
   const island = $('island');
@@ -405,7 +405,6 @@
      Ilha fechada: um anel por IA com o % da sessão (a janela curta, de 5 h). Ilha aberta: página com as barras
      da sessão e da semana e a hora em que cada limite volta. Cor: normal até 80%, âmbar até 100%, vermelho no limite. */
   let aiOn = false, ai = [];
-  const AI_MARK = { claude: 'C', codex: 'X' };
   const aiLevel = (u) => (u >= 1 ? 'full' : u >= 0.8 ? 'warn' : 'ok');
   const pct = (u) => Math.round(u * 100) + '%';
   function aiWhen(ms) {
@@ -415,14 +414,7 @@
     if (d.toDateString() === now.toDateString()) return hm;
     return d.toLocaleDateString(V.langTag ? V.langTag(lang) : undefined, { weekday: 'short' }) + ' ' + hm;
   }
-  // Nome da janela pela duração: o Codex grátis usa 30 dias na principal, não 5 h
-  function aiLabel(w) {
-    const m = w.durationMin || 0;
-    if (m >= 25 * 24 * 60) return t('aiMonth');
-    if (m >= 6 * 24 * 60) return t('aiWeek');
-    if (m > 0 && m < 24 * 60) return t('aiSession') + ' ' + Math.round(m / 60) + 'h';
-    return t(w.id === 'week' ? 'aiWeek' : 'aiSession');
-  }
+  const aiLabel = (w) => V.aiWindowLabel(lang, w);   // "Sessão 5h", "Semana", "Mês" (shared.js)
   const aiStatusText = (p) => (p.status === 'login' ? t('aiLogin') : p.status === 'wait' ? t('aiWait') : p.status === 'error' ? t('aiError') : '');
 
   function showMiniAi() {
@@ -437,7 +429,7 @@
       span.className = 'ai-ring ' + aiLevel(used) + (p.status !== 'ok' ? ' stale' : '');
       span.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" class="ai-bg"/>' +
         '<circle cx="10" cy="10" r="7.5" class="ai-fg" stroke-dasharray="' + (C * used).toFixed(2) + ' ' + C.toFixed(2) + '"/></svg>' +
-        '<i>' + AI_MARK[p.id] + '</i>';
+        '<span class="ai-ring-ico">' + V.aiIcon(p.id) + '</span>';
       span.title = p.name + (s ? ' · ' + aiLabel(s) + ' ' + pct(used) + (s.resetsAt ? ' · ' + t('aiResets') + ' ' + aiWhen(s.resetsAt) : '') : '') +
         (p.status !== 'ok' ? ' · ' + aiStatusText(p) : '');
       return span;
@@ -450,8 +442,12 @@
       card.className = 'ai-card' + (p.status !== 'ok' ? ' stale' : '');
       const head = document.createElement('div');
       head.className = 'ai-head';
+      const ic = document.createElement('span');
+      ic.className = 'ai-head-ico';
+      ic.innerHTML = V.aiIcon(p.id);
       const nm = document.createElement('b');
       nm.textContent = p.name;
+      head.append(ic);
       const sub = document.createElement('span');
       sub.className = 'ai-sub';
       sub.textContent = [p.plan, aiStatusText(p)].filter(Boolean).join(' · ');
@@ -894,7 +890,7 @@
     volTimer = setTimeout(() => st.classList.remove('showing-vol'), 1300);
   }
 
-  /* ---------------- Avisos do Volum ---------------- */
+  /* ---------------- Avisos do Mose ---------------- */
   const NOTICE_ICONS = {
     drop: '<svg viewBox="0 0 24 24"><path d="M12 2.8c3.6 4.4 6.2 7.8 6.2 11a6.2 6.2 0 0 1-12.4 0c0-3.2 2.6-6.6 6.2-11z" fill="#38bdf8"/></svg>',
     keyboard: '<svg viewBox="0 0 16 16"><g fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"><rect x="1.75" y="4" width="12.5" height="8" rx="1.5"/><path d="M4.5 6.75h.01M7 6.75h.01M9.5 6.75h.01M12 6.75h.01M5.5 9.5h5"/></g></svg>',

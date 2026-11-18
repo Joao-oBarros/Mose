@@ -111,7 +111,7 @@ sealed class IslandForm : Form
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
         TopMost = true;
-        Text = "Volum";
+        Text = "Mose";
         BackColor = Color.Black;                          // preto = transparente para o DWM (frame em toda a janela)
         _web.DefaultBackgroundColor = Color.Transparent;  // só a pílula do CSS aparece
         // O WebView NÃO acompanha o tamanho da janela: fica sempre do mesmo tamanho e parado no mesmo lugar da tela

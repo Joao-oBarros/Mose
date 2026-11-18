@@ -49,7 +49,7 @@ sealed class SettingsForm : Form
     SettingsForm()
     {
         float k = DeviceDpi / 96f;
-        Text = $"Volum — {Strings.Get(_settings.Language, "settings")}";
+        Text = $"Mose — {Strings.Get(_settings.Language, "settings")}";
         StartPosition = FormStartPosition.CenterScreen;
         Size = new Size((int)(780 * k), (int)(560 * k));
         MinimumSize = new Size((int)(620 * k), (int)(440 * k));
@@ -63,6 +63,7 @@ sealed class SettingsForm : Form
         Controls.Add(_web);
 
         Water.Changed += OnWaterChanged;
+        AiUsage.Changed += OnAiUsageChanged;
         Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         _ = InitAsync();
     }
@@ -118,7 +119,7 @@ sealed class SettingsForm : Form
         catch (Exception ex)
         {
             MessageBox.Show(Strings.Get(_settings.Language, "webviewError") + "\n\n" + ex.Message,
-                "Volum", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                "Mose", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             Close();
         }
     }
@@ -167,7 +168,8 @@ sealed class SettingsForm : Form
             water = new { enabled = w.Enabled, goalMl = w.GoalMl, intervalMin = w.IntervalMin, cupMl = w.CupMl, todayMl = w.TodayMl, sound = w.Sound },
             version = Updater.Version,
             store = Updater.IsStore,
-            brazil = Support.InBrazil,
+            ai = new { on = _settings.AiUsageEnabled, claude = _settings.AiClaude, codex = _settings.AiCodex },
+            aiStatus = AiStatus(),
             island = _settings.IslandEnabled,
             islandStyle = _settings.IslandStyle == "float" ? "float" : "notch",
             appNotes = _settings.IslandAppNotes && AppNotifications.Supported,
@@ -200,6 +202,14 @@ sealed class SettingsForm : Form
                 standMin = _settings.StandUpMin
             }
         });
+    }
+
+    // Situação de cada IA para a página IAs (plano, % usado, sem login...). Nunca leva o token.
+    static object AiStatus() => new { claude = AiUsage.Claude, codex = AiUsage.Codex };
+
+    void OnAiUsageChanged()
+    {
+        if (!IsDisposed && IsHandleCreated) BeginInvoke(new Action(() => Post(new { type = "aiStatus", status = AiStatus() })));
     }
 
     void OnWaterChanged()
@@ -244,7 +254,7 @@ sealed class SettingsForm : Form
                 case "setLanguage":   // a ilha muda na hora; o menu da bandeja e o mixer leem na próxima vez que abrirem
                     _settings.Language = Strings.Normalize(root.GetProperty("lang").GetString());
                     _settings.Save();
-                    Text = $"Volum — {Strings.Get(_settings.Language, "settings")}";
+                    Text = $"Mose — {Strings.Get(_settings.Language, "settings")}";
                     IslandForm.ApplyStyle();
                     break;
 
@@ -371,11 +381,20 @@ sealed class SettingsForm : Form
                     StandUp.Test();
                     break;
 
-                case "copyPix":   // "Apoiar o Volum": copia o Pix copia e cola para colar no app do banco
-                    try { Clipboard.SetText(Support.Pix); } catch (Exception ex) { Debug.WriteLine(ex); }
+                case "setAi":   // IAs: chave geral e uma por IA
+                    _settings.AiUsageEnabled = root.GetProperty("on").GetBoolean();
+                    _settings.AiClaude = root.GetProperty("claude").GetBoolean();
+                    _settings.AiCodex = root.GetProperty("codex").GetBoolean();
+                    _settings.Save();
+                    AiUsage.Reconfigure(IslandForm.IsOn);
+                    if (!AiUsage.IsOn) Post(new { type = "aiStatus", status = AiStatus() });
                     break;
 
-                case "openSite":   // "Sobre": site, sugestões e GitHub (a janela continua aberta)
+                case "aiRefresh":   // "Atualizar agora"
+                    AiUsage.Refresh();
+                    break;
+
+                case "openSite":   // "Sobre": créditos (Volum e Codenotch no GitHub)
                     MixerForm.OpenSite(root.TryGetProperty("section", out var sec) ? sec.GetString() : null);
                     break;
             }
@@ -387,6 +406,7 @@ sealed class SettingsForm : Form
     {
         GlobalHotkey.Resume();   // fechou no meio da gravação de um atalho novo: volta o antigo
         Water.Changed -= OnWaterChanged;
+        AiUsage.Changed -= OnAiUsageChanged;
         Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         if (s_open == this) s_open = null;
         base.OnFormClosed(e);   // janela aberta com Show(): o WinForms descarta ela (e o WebView2) sozinho

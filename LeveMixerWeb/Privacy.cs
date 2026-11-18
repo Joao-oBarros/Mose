@@ -27,7 +27,7 @@ sealed class PrivacyWatch : IDisposable
 
     public PrivacyWatch()
     {
-        _thread = new Thread(Loop) { IsBackground = true, Name = "Volum: microfone e câmera" };
+        _thread = new Thread(Loop) { IsBackground = true, Name = "Mose: microfone e câmera" };
         _thread.Start();
     }
 
@@ -108,7 +108,7 @@ sealed class PrivacyWatch : IDisposable
     // Programa comum: o nome do produto ("Discord"), senão o nome do arquivo
     static string? ExeName(string path)
     {
-        if (string.Equals(Path.GetFileNameWithoutExtension(path), "Volum", StringComparison.OrdinalIgnoreCase)) return null;
+        if (string.Equals(Path.GetFileNameWithoutExtension(path), "Mose", StringComparison.OrdinalIgnoreCase)) return null;
         try
         {
             if (File.Exists(path))

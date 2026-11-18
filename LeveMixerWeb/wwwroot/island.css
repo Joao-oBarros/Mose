@@ -644,25 +644,28 @@ button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; 
 .island.idle .mini-wx { display: none; }
 
 /* ---------- Uso das IAs (AiUsage.cs) ----------
-   Ilha fechada: anéis pequenos com a letra da IA no meio. Página aberta: um bloco por IA com as barras.
-   Cores: --ai-ok (texto do tema), --ai-warn (âmbar, 80%+), --ai-full (vermelho, no limite). */
+   Ilha fechada: anéis pequenos com o ícone da IA no meio. Página aberta: um bloco por IA com as barras.
+   Cores: texto do tema até 80%, --ai-warn (âmbar, 80%+), --ai-full (vermelho, no limite). */
 :root { --ai-warn: #f5a524; --ai-full: #ff5a5f; }
-.mini-ai { display: inline-flex; align-items: center; gap: 4px; }
+.mini-ai { display: inline-flex; align-items: center; gap: 5px; }
 .mini-ai[hidden] { display: none; }
 .island.idle .mini-ai { display: none; }
-.ai-ring { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; }
-.ai-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ai-ring circle { fill: none; stroke-width: 2.4; }
+.ai-ring { position: relative; display: inline-grid; place-items: center; width: 22px; height: 22px; }
+.ai-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ai-ring circle { fill: none; stroke-width: 2.2; }
 .ai-ring .ai-bg { stroke: var(--soft); }
 .ai-ring .ai-fg { stroke: var(--text); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dasharray .6s ease; }
-.ai-ring i { font-style: normal; font-size: 8.5px; font-weight: 700; color: var(--text); line-height: 1; }
+.ai-ring-ico { position: relative; display: grid; place-items: center; color: var(--text); }
+.ai-ring-ico .ai-ico { width: 11px; height: 11px; display: block; }
 .ai-ring.warn .ai-fg { stroke: var(--ai-warn); }
 .ai-ring.full .ai-fg { stroke: var(--ai-full); }
 .ai-ring.stale { opacity: .45; }
 
 .ai { display: flex; flex-direction: column; gap: 10px; padding: 4px 6px; }
 .ai-card.stale { opacity: .6; }
-.ai-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.ai-head { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+.ai-head-ico { display: grid; place-items: center; color: var(--text); }
+.ai-head-ico .ai-ico { width: 15px; height: 15px; display: block; }
 .ai-head b { font-size: 14px; font-weight: 600; color: var(--text); }
 .ai-sub { font-size: 11.5px; color: var(--subtext); text-transform: capitalize; }
 .ai-row { display: grid; grid-template-columns: 58px 1fr 36px auto; align-items: center; gap: 8px; font-size: 12px; color: var(--subtext); font-variant-numeric: tabular-nums; }
