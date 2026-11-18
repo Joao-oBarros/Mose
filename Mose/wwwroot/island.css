@@ -942,9 +942,9 @@ html.at-bottom .island.pomo-on.open .pomo-bubble { transform: translate(-40px, -
 
 /* ---------- Mose: ilha aberta 5% menor ----------
    O painel é desenhado no tamanho original e reduzido por igual a partir do topo (letras, capa, botões e espaços
-   juntos). A largura da forma acompanha (400 × .95 = 380, igual ao OpenW do Island.cs) e o JS manda a altura já reduzida. */
-:root { --open-scale: .95; }
-.island.open { --w: 380px; }
+   juntos). A largura da forma acompanha (400 × .90 = 360, igual ao OpenW do Island.cs; era .95) e o JS manda a altura já reduzida. */
+:root { --open-scale: .90; }   /* Mose: 10% menor que o desenho original */
+.island.open { --w: 360px; }
 .island.open .full { transform: translateX(-50%) scale(var(--open-scale)); }
 /* Embaixo a ilha aberta cresce para cima: a redução de 5% parte da borda de baixo */
 html.at-bottom .island.open .full { transform: translateX(-50%) scale(var(--open-scale)); }

@@ -32,7 +32,7 @@ sealed class AiUsageState
 /// Ideia e endereços tirados do Codenotch (github.com/vinzdg/codenotch, licença MIT).
 /// Lê o login que cada ferramenta já guarda no PC (~/.claude/.credentials.json e ~/.codex/auth.json),
 /// só para perguntar o uso ao servidor da própria empresa. Nada é salvo, copiado ou enviado para outro lugar,
-/// e o token nunca vai para log nem para a tela. Não renova token: se expirar, mostra "entre de novo".
+/// e o token nunca vai para log nem para a tela. Não renova token direto: vencido o do Claude, pede ao Claude Code (RenewClaudeAsync).
 /// Os endereços não são API pública documentada e podem mudar sem aviso.
 /// </summary>
 static class AiUsage
@@ -150,24 +150,17 @@ static class AiUsage
     static async Task<AiProvider?> FetchClaudeAsync()
     {
         const string id = "claude", name = "Claude";
-        string? token = null, plan = null;
-        long expiresAt = 0;
-        try
-        {
-            var path = Path.Combine(Home, ".claude", ".credentials.json");
-            if (!File.Exists(path)) return new(id, name, "off", null, new(), Now);
-            using var doc = JsonDocument.Parse(File.ReadAllText(path));
-            var root = doc.RootElement;
-            var oauth = root.TryGetProperty("claudeAiOauth", out var o) ? o : root;
-            token = Str(oauth, "accessToken");
-            plan = Str(oauth, "subscriptionType");
-            if (oauth.TryGetProperty("expiresAt", out var e) && e.ValueKind == JsonValueKind.Number) expiresAt = (long)e.GetDouble();
-        }
-        catch { return new(id, name, "error", null, new(), Now); }
-
+        var (ok, token, plan, expiresAt) = ReadClaudeLogin();
+        if (!ok) return new(id, name, "error", null, new(), Now);
         if (string.IsNullOrWhiteSpace(token)) return new(id, name, "off", null, new(), Now);
-        // Token vencido: não manda (o Codenotch também não); quem renova é o próprio Claude Code ao ser usado
-        if (expiresAt > 0 && expiresAt <= Now) return Keep(Claude, id, name, "login", plan);
+        // Token vencido: o Mose nunca renova direto no servidor. Pede ao próprio Claude Code (mensagem mínima),
+        // que renova e grava o login novo no mesmo arquivo; aí lê de novo.
+        if (expiresAt > 0 && expiresAt <= Now)
+        {
+            if (!await RenewClaudeAsync()) return Keep(Claude, id, name, "login", plan);
+            (ok, token, plan, expiresAt) = ReadClaudeLogin();
+            if (!ok || string.IsNullOrWhiteSpace(token) || (expiresAt > 0 && expiresAt <= Now)) return Keep(Claude, id, name, "login", plan);
+        }
 
         try
         {
@@ -175,7 +168,7 @@ static class AiUsage
             req.Headers.TryAddWithoutValidation("Authorization", "Bearer " + token);
             req.Headers.TryAddWithoutValidation("anthropic-beta", "oauth-2025-04-20");
             using var resp = await Http.SendAsync(req);
-            if (resp.StatusCode == HttpStatusCode.Unauthorized) return Keep(Claude, id, name, "login", plan);
+            if (resp.StatusCode == HttpStatusCode.Unauthorized) return await RenewClaudeAsync() ? await FetchClaudeAsync() : Keep(Claude, id, name, "login", plan);
             if (resp.StatusCode == HttpStatusCode.TooManyRequests)
             {
                 _claudeWaitUntil = Now + RetryAfterMs(resp);
@@ -262,6 +255,69 @@ static class AiUsage
             return new(id, name, "ok", plan, windows, Now);
         }
         catch { return Keep(Codex, id, name, "error", plan); }
+    }
+
+    /// <summary>Lê o login que o Claude Code guarda (~/.claude/.credentials.json). ok = false: arquivo ilegível.</summary>
+    static (bool ok, string? token, string? plan, long expiresAt) ReadClaudeLogin()
+    {
+        try
+        {
+            var path = Path.Combine(Home, ".claude", ".credentials.json");
+            if (!File.Exists(path)) return (true, null, null, 0);
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            var root = doc.RootElement;
+            var oauth = root.TryGetProperty("claudeAiOauth", out var o) ? o : root;
+            long exp = oauth.TryGetProperty("expiresAt", out var e) && e.ValueKind == JsonValueKind.Number ? (long)e.GetDouble() : 0;
+            return (true, Str(oauth, "accessToken"), Str(oauth, "subscriptionType"), exp);
+        }
+        catch { return (false, null, null, 0); }
+    }
+
+    // Mose: renovação do login do Claude. O app do Claude (desktop) guarda o login em outro lugar e não atualiza o
+    // arquivo; quem atualiza é o Claude Code de terminal ao ser usado. Então, vencido, o Mose roda o próprio Claude Code
+    // com uma mensagem mínima no modelo mais leve (gasta um tiquinho do limite) e ele renova sozinho, do jeito oficial.
+    // No máximo uma tentativa por hora; sem o Claude Code instalado, fica o aviso de antes.
+    static long _lastRenew;
+    const long RenewGapMs = 60 * 60 * 1000;
+
+    static async Task<bool> RenewClaudeAsync()
+    {
+        if (Now - _lastRenew < RenewGapMs) return false;
+        _lastRenew = Now;
+        var exe = FindClaudeExe();
+        if (exe == null) return false;
+        try
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo(exe)
+            {
+                UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true,
+                WorkingDirectory = AppSettings.DataFolder,
+            };
+            foreach (var a in new[] { "-p", "ok", "--model", "haiku" }) psi.ArgumentList.Add(a);
+            // Sem herdar variáveis de uma sessão do Claude (senão ele usaria o login do app e não renovaria o arquivo)
+            foreach (var k in new List<string>(psi.Environment.Keys))
+                if (k.StartsWith("CLAUDE", StringComparison.OrdinalIgnoreCase) || k.StartsWith("ANTHROPIC", StringComparison.OrdinalIgnoreCase))
+                    psi.Environment.Remove(k);
+            using var p = System.Diagnostics.Process.Start(psi);
+            if (p == null) return false;
+            _ = p.StandardOutput.ReadToEndAsync(); _ = p.StandardError.ReadToEndAsync();   // não deixa o processo travar
+            var done = p.WaitForExitAsync();
+            if (await Task.WhenAny(done, Task.Delay(90_000)) != done) { try { p.Kill(true); } catch { } return false; }
+            return p.ExitCode == 0;
+        }
+        catch { return false; }
+    }
+
+    static string? FindClaudeExe()
+    {
+        var local = Path.Combine(Home, ".local", "bin", "claude.exe");
+        if (File.Exists(local)) return local;
+        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
+        {
+            try { var f = Path.Combine(dir.Trim(), "claude.exe"); if (File.Exists(f)) return f; } catch { }
+        }
+        return null;
     }
 
     // ---------------- ajudantes ----------------
