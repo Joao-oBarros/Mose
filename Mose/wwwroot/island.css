@@ -988,3 +988,22 @@ html.side .island.open .full { transform: translateY(-50%) scale(var(--open-scal
 /* Avisos (faixa deitada) também colados na borda */
 html.side .noticebar { animation-name: notice-in-side; transform: translateY(-50%); }
 @keyframes notice-in-side { from { opacity: 0; transform: translateY(-50%) scale(.9); filter: blur(4px); } }
+
+/* ---------- Mose: alça para mover a ilha ----------
+   Barrinha no alto do painel aberto. Só ela solta a ilha da borda; o resto do painel fica para trocar
+   música/página (deslizar) e abrir o mixer (segurar). Some enquanto o volume da rodinha aparece no mesmo lugar. */
+.grip {
+  position: absolute; top: 0; left: 50%; z-index: 5;
+  width: 72px; height: 16px; transform: translateX(-50%);
+  display: grid; place-items: center;
+  cursor: grab; touch-action: none;
+  transition: opacity .2s ease;
+}
+.grip i {
+  width: 34px; height: 4px; border-radius: 4px;
+  background: var(--subtext, #888); opacity: .35;
+  transition: opacity .2s ease, width .25s var(--soft-spring, ease);
+}
+.grip:hover i { opacity: .85; width: 44px; }
+.grip:active { cursor: grabbing; }
+.full:has(.status.showing-vol) .grip { opacity: 0; pointer-events: none; }

@@ -847,10 +847,22 @@
     }
   }, { passive: false });
 
+  // Mose: a alça é o único jeito de mover a ilha. Apertou nela → o C# solta a ilha da borda e ela segue o mouse
+  // até soltar o botão (encaixa na borda mais perto, em qualquer monitor).
+  $('grip').addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || mode !== 'open') return;
+    e.preventDefault();
+    e.stopPropagation();
+    post({ type: 'dragStart' });
+  });
+
+  // Deslizar no painel: só conta quando o movimento é claramente para o lado e longo o bastante.
+  // Qualquer movimento cancela o "segurar para abrir o mixer"; movimento para cima/baixo não faz nada.
+  const DEAD = 14, SWIPE = 80;
   let drag = null;
   const rubber = (dx) => Math.sign(dx) * Math.min(60, Math.abs(dx) * 0.4);   // a página vem junto, mas "pesada"
   $('full').addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || mode !== 'open' || e.target.closest('button, .dots, .bar.seekable, .cover')) return;
+    if (e.button !== 0 || mode !== 'open' || e.target.closest('button, .dots, .bar.seekable, .cover, .grip')) return;
     const cur = pages()[page];
     drag = { x: e.clientX, y: e.clientY, dx: 0, moved: false, cur };
     drag.hold = setTimeout(() => {   // segurou sem arrastar: abre o mixer
@@ -866,20 +878,18 @@
     if (!drag) return;
     drag.dx = e.clientX - drag.x;
     const dy = e.clientY - drag.y;
-    // Mose: puxou para cima ou para baixo (mais que para o lado) → solta a ilha da borda; o C# faz ela seguir
-    // o mouse até soltar o botão e encaixa na borda de cima ou de baixo, em qualquer ponto e em qualquer monitor
-    if (!drag.moved && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(drag.dx)) {
+    const ax = Math.abs(drag.dx), ay = Math.abs(dy);
+    if (!drag.moved && Math.hypot(ax, ay) > 8) {   // mexeu: não é mais "segurar"
       clearTimeout(drag.hold);
       island.classList.remove('pressing');
+    }
+    if (!drag.moved && ay > DEAD && ay >= ax) {      // foi para cima/baixo: ignora o gesto inteiro
       try { $('full').releasePointerCapture(e.pointerId); } catch { }
       drag = null;
-      post({ type: 'dragStart' });
       return;
     }
-    if (!drag.moved && Math.abs(drag.dx) > 6) {
+    if (!drag.moved && ax > DEAD && ax > ay * 1.5) {   // claramente para o lado: vira deslize
       drag.moved = true;
-      clearTimeout(drag.hold);
-      island.classList.remove('pressing');
       drag.cur?.classList.add('dragging');
     }
     if (drag.moved && drag.cur) drag.cur.style.transform = `translateX(${rubber(drag.dx)}px)`;
@@ -889,7 +899,7 @@
     clearTimeout(drag.hold);
     island.classList.remove('pressing');
     if (drag.cur) { drag.cur.classList.remove('dragging'); drag.cur.style.transform = ''; }   // volta com a mola
-    if (drag.moved && Math.abs(drag.dx) > 50) swipe(drag.dx < 0 ? 1 : -1);
+    if (drag.moved && Math.abs(drag.dx) > SWIPE) swipe(drag.dx < 0 ? 1 : -1);
     drag = null;
   };
   $('full').addEventListener('pointerup', endDrag);
