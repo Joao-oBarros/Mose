@@ -347,9 +347,12 @@
     showMonitors();
     selectSegment($('posHSeg'), focus.posH || 'center');
     selectSegment($('posVSeg'), focus.posV || 'top');
+    const side = focus.posV === 'left' || focus.posV === 'right';
     $('posNote').hidden = focus.posV !== 'bottom';
-    // Embaixo é sempre flutuante: o "Grudada no topo" fica apagado
-    $('islandStyleSeg').classList.toggle('disabled', focus.posV === 'bottom');
+    $('posSideNote').hidden = !side;
+    $('posHRow').hidden = side;   // nas laterais o ponto é escolhido arrastando a ilha
+    // Embaixo e nas laterais é sempre flutuante: o "Grudada no topo" fica apagado
+    $('islandStyleSeg').classList.toggle('disabled', focus.posV !== 'top');
     $('pomoOptions').hidden = !focus.pomodoro;
     $('standOptions').hidden = !focus.standUp;
     $('standTest').disabled = !islandOn;

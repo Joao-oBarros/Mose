@@ -231,3 +231,7 @@ body.settings-page { font-size: 12.5px; background: var(--bg); }
 
 /* ---------- Sobre: lista do que o Mose faz ---------- */
 .about-list { margin: 8px 0 4px; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--ink-dim); }
+
+/* Mose: seletor de borda com quatro opções (Cima, Baixo, Esquerda, Direita) */
+.segmented.four { grid-template-columns: repeat(4, 1fr); }
+.segmented.four::before { width: calc((100% - 6px) / 4); }

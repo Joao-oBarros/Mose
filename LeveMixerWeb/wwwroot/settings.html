@@ -148,20 +148,27 @@
           <button data-value="notch" role="radio" aria-checked="true" data-i18n="islandNotch">Grudada no topo</button>
           <button data-value="float" role="radio" aria-checked="false" data-i18n="islandFloat">Flutuante</button>
         </div>
-        <!-- Posição: esquerda/centro/direita e em cima/embaixo (embaixo = acima da barra de tarefas, sempre flutuante) -->
-        <div class="label label-gap" data-i18n="islandPos">Posição</div>
-        <div class="segmented" id="posHSeg" role="radiogroup" aria-label="Posição" data-i18n-aria="islandPos">
-          <button data-value="left" role="radio" aria-checked="false" data-i18n="posLeft">Esquerda</button>
-          <button data-value="center" role="radio" aria-checked="true" data-i18n="posCenter">Centro</button>
-          <button data-value="right" role="radio" aria-checked="false" data-i18n="posRight">Direita</button>
+        <!-- Posição: primeiro a borda (cima, baixo e, no Mose, as laterais); depois, em cima ou embaixo, o ponto da borda.
+             Embaixo e nas laterais a ilha é sempre flutuante; nas laterais ela fica em pé e abre para dentro da tela -->
+        <div class="label label-gap" data-i18n="islandEdge">Borda</div>
+        <div class="segmented four" id="posVSeg" role="radiogroup" aria-label="Borda" data-i18n-aria="islandEdge">
+          <button data-value="top" role="radio" aria-checked="true" data-i18n="edgeTop">Cima</button>
+          <button data-value="bottom" role="radio" aria-checked="false" data-i18n="edgeBottom">Baixo</button>
+          <button data-value="left" role="radio" aria-checked="false" data-i18n="edgeLeft">Esquerda</button>
+          <button data-value="right" role="radio" aria-checked="false" data-i18n="edgeRight">Direita</button>
         </div>
-        <div class="segmented two seg-gap" id="posVSeg" role="radiogroup" aria-label="Posição" data-i18n-aria="islandPos">
-          <button data-value="top" role="radio" aria-checked="true" data-i18n="posTop">Em cima</button>
-          <button data-value="bottom" role="radio" aria-checked="false" data-i18n="posBottom">Embaixo</button>
+        <div id="posHRow">
+          <div class="label label-gap" data-i18n="islandPos">Posição</div>
+          <div class="segmented" id="posHSeg" role="radiogroup" aria-label="Posição" data-i18n-aria="islandPos">
+            <button data-value="left" role="radio" aria-checked="false" data-i18n="posLeft">Esquerda</button>
+            <button data-value="center" role="radio" aria-checked="true" data-i18n="posCenter">Centro</button>
+            <button data-value="right" role="radio" aria-checked="false" data-i18n="posRight">Direita</button>
+          </div>
         </div>
         <small class="cal-status" id="posNote" data-i18n="posBottomNote" hidden>Embaixo, a ilha fica logo acima da barra de tarefas e usa o formato flutuante</small>
+        <small class="cal-status" id="posSideNote" data-i18n="posSideNote" hidden>Na lateral, a ilha fica em pé e abre para dentro da tela</small>
         <!-- Mose: arrastar a ilha direto na tela -->
-        <small class="cal-status" data-i18n="posDragHint">Ou arraste a própria ilha: abra, puxe para baixo e leve até qualquer ponto da borda de cima ou de baixo, em qualquer monitor</small>
+        <small class="cal-status" data-i18n="posDragHint">Ou arraste a própria ilha: abra, puxe para baixo e leve até qualquer ponto de qualquer borda, em qualquer monitor</small>
         <!-- Monitor da ilha: um botão por monitor (só aparece com mais de um) -->
         <div id="monitorRow" hidden>
           <div class="label label-gap" data-i18n="islandMonitor">Monitor</div>

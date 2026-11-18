@@ -1081,6 +1081,10 @@
         document.documentElement.classList.toggle('lite', !!m.lite);
         document.documentElement.classList.toggle('floating', m.style === 'float');   // formato: pílula solta
         document.documentElement.classList.toggle('at-bottom', !!m.bottom);
+        // Mose: nas laterais, a ilha fechada fica em pé e a aberta sai da borda para dentro da tela
+        document.documentElement.classList.toggle('side', m.side === 'left' || m.side === 'right');
+        document.documentElement.classList.toggle('at-left', m.side === 'left');
+        document.documentElement.classList.toggle('at-right', m.side === 'right');
         document.documentElement.dataset.skin = m.skin || 'default';
         if (V.useSkin) V.useSkin(m.skin);   // carrega só o arquivo desse tema
         tabPos = null; tabKey = ''; setTimeout(showPages, 0);                   // tema (Configurações → Temas)           // embaixo (acima da barra de tarefas): cresce para cima

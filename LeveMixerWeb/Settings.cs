@@ -65,6 +65,8 @@ sealed class AppSettings
     public string IslandPosV { get; set; } = "top";
     // Mose: ponto onde a ilha foi solta ao arrastar (centro, em fração da largura da tela, 0 a 1). -1 = usa IslandPosH
     public double IslandPosX { get; set; } = -1;
+    // Mose: nas laterais (IslandPosV "left" / "right"), centro da ilha em fração da altura da tela (0 a 1). -1 = meio
+    public double IslandPosY { get; set; } = -1;
     /// <summary>Formato da ilha: "notch" (grudada na borda de cima, com as orelhas) ou "float" (pílula solta, um pouco abaixo do topo).</summary>
     public string IslandStyle { get; set; } = "notch";
     /// <summary>Notificações dos outros apps na ilha (só na versão da Store; precisa da permissão do Windows).</summary>

@@ -373,7 +373,7 @@ sealed class SettingsForm : Form
                         if (ph.GetString() != _settings.IslandPosH || root.TryGetProperty("posHClick", out _)) _settings.IslandPosX = -1;
                         _settings.IslandPosH = ph.GetString()!;
                     }
-                    if (root.TryGetProperty("posV", out var pv) && pv.GetString() is "top" or "bottom") _settings.IslandPosV = pv.GetString()!;
+                    if (root.TryGetProperty("posV", out var pv) && pv.GetString() is "top" or "bottom" or "left" or "right") _settings.IslandPosV = pv.GetString()!;
                     _settings.StandUpMin = Get("standMin", 60, 20, 240);
                     _settings.Save();
                     if (!_settings.PomodoroEnabled) Pomodoro.Stop();

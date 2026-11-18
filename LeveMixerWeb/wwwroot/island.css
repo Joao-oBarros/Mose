@@ -946,3 +946,45 @@ html.at-bottom .island.pomo-on.open .pomo-bubble { transform: translate(-40px, -
 :root { --open-scale: .95; }
 .island.open { --w: 380px; }
 .island.open .full { transform: translateX(-50%) scale(var(--open-scale)); }
+/* Embaixo a ilha aberta cresce para cima: a redução de 5% parte da borda de baixo */
+html.at-bottom .island.open .full { transform: translateX(-50%) scale(var(--open-scale)); }
+
+/* =========================================================
+   Mose: ilha nas laterais da tela (html.side + html.at-left / html.at-right)
+   Fechada: pílula EM PÉ (50 × 200, igual ao SideW/SideH do Island.cs) colada na borda, com os itens um embaixo
+   do outro (capa, hora, anéis das IAs, clima, onda). Aberta e avisos: o mesmo painel deitado de sempre, saindo
+   da borda para dentro da tela e centrado na altura da ilha. Sempre flutuante (sem orelhas).
+   ========================================================= */
+html.side .island { transform-origin: 0 50%; }
+html.at-right .island { transform-origin: 100% 50%; }
+
+/* Tamanho da forma: em pé quando fechada (as outras regras de estado mudam só a altura/raio da deitada) */
+html.side .island.closed, html.side .island.idle, html.side .island.tucked { --w: 50px; --h: 200px; --r: 25px; }
+
+/* Tudo ancorado na borda (esquerda ou direita) e centrado na vertical */
+html.side .shape, html.side .mini, html.side .full, html.side .noticebar { top: 50%; bottom: auto; left: var(--ear); right: auto; }
+html.at-right .shape, html.at-right .mini, html.at-right .full, html.at-right .noticebar { left: auto; right: var(--ear); }
+html.side .shape { transform: translateY(-50%); }
+
+/* Fechada em pé: coluna com os itens centralizados */
+html.side .mini {
+  width: 50px; height: 200px; padding: 14px 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  transform: translateY(-50%) scale(.92);
+}
+html.side .island.closed .mini, html.side .island.idle .mini { height: 200px; transform: translateY(-50%); }
+html.side .mini-left, html.side .mini-right { flex-direction: column; justify-content: center; gap: 8px; }
+html.side .mini-ai { flex-direction: column; gap: 6px; }
+html.side .clock { font-size: 12.5px; letter-spacing: -.2px; }
+html.side .mini-wx b { display: none; }                 /* só o ícone do clima: o número não cabe em pé */
+html.side .island.idle .mini-mascot { width: 44px; height: 30px; }
+html.side .pomo-bubble { display: none; }               /* o Pomodoro continua na ilha aberta */
+
+/* Aberta: o painel deitado sai da borda para dentro; a redução de 5% parte da borda */
+html.side .full { transform-origin: 0 50%; transform: translateY(-50%) scale(.9); }
+html.at-right .full { transform-origin: 100% 50%; }
+html.side .island.open .full { transform: translateY(-50%) scale(var(--open-scale)); }
+
+/* Avisos (faixa deitada) também colados na borda */
+html.side .noticebar { animation-name: notice-in-side; transform: translateY(-50%); }
+@keyframes notice-in-side { from { opacity: 0; transform: translateY(-50%) scale(.9); filter: blur(4px); } }

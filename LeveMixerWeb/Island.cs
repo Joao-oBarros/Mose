@@ -191,8 +191,12 @@ sealed class IslandForm : Form
         bool act = m == Mode.Notice && _noticeKind == "act";       // atividade (carregador, fone, câmera...): um pouco mais larga
         int w = act ? ActW : greet || osd ? ClosedW : m switch { Mode.Open => OpenW, Mode.Notice => NoticeW, Mode.Tucked => TuckW, _ => ClosedW };
         int h = greet || tall ? IdleH : m switch { Mode.Open => _openH, Mode.Notice => NoticeH, Mode.Tucked => TuckH, Mode.Idle => IdleH, _ => ClosedH };
+        // Mose: nas laterais, a ilha fechada fica em pé (pílula vertical); aberta e avisos continuam deitados, colados na borda
+        if (AtSide && m is Mode.Closed or Mode.Idle or Mode.Tucked) return new Size(SideW, SideH);
         return new Size(w, h);
     }
+
+    const int SideW = 50, SideH = 200;   // ilha fechada em pé (laterais); bate com o island.css (html.side)
 
     // Janela no tamanho exato do estado (quando a forma já parou)
     // Recolhida (em cima de abas, menus, botões) a ilha some de vez quando a forma termina de encolher
@@ -220,7 +224,7 @@ sealed class IslandForm : Form
         int h = (int)Math.Round((s.Height + slack) * k);
         var box = IslandBox(w, h, k);
         // Bolha do Pomodoro: fica à direita da ilha fechada; a janela cresce só para a direita (a ilha não sai do lugar)
-        if (_bubble)
+        if (_bubble && !AtSide)
         {
             float right = ClosedW / 2f + BubbleGap + BubbleW, half = s.Width / 2f + Ear;
             if (right > half) box.Width += (int)Math.Ceiling((right - half) * k);
@@ -237,7 +241,11 @@ sealed class IslandForm : Form
     }
 
     static bool AtBottom => AppSettings.Current.IslandPosV == "bottom";
-    static bool Floating => AppSettings.Current.IslandStyle == "float" || AtBottom;   // embaixo não tem como "grudar" na borda: sempre flutuante
+    // Mose: ilha nas laterais da tela ("left" / "right"): fechada em pé, abre para dentro da tela
+    static bool AtLeft => AppSettings.Current.IslandPosV == "left";
+    static bool AtRight => AppSettings.Current.IslandPosV == "right";
+    static bool AtSide => AtLeft || AtRight;
+    static bool Floating => AppSettings.Current.IslandStyle == "float" || AtBottom || AtSide;   // embaixo e nos lados não tem como "grudar": sempre flutuante
     static int TopGap(float k) => Floating ? (int)Math.Round(FloatGap * k) : 0;
 
     // Onde a ilha fica na tela (pixels de verdade) para um tamanho w×h: centro da tela ou perto do canto escolhido,
@@ -247,6 +255,21 @@ sealed class IslandForm : Form
     {
         var s = AppSettings.Current;
         var scr = IslandScreen;
+        if (AtSide)
+        {
+            // Laterais: colada na borda (com a folga do flutuante) e centrada no ponto salvo na vertical, sempre com
+            // espaço para a ilha aberta mais alta (400) crescer para cima e para baixo sem sair da tela
+            var wa = scr.WorkingArea;
+            int gap = (int)Math.Round(FloatGap * k), ear = (int)Math.Round(Ear * k);
+            int halfH = (int)Math.Round(200 * k) + gap;
+            int minCy = wa.Top + halfH, maxCy = wa.Bottom - halfH;
+            int cy = _dragging ? _dragCy
+                : s.IslandPosY >= 0 ? wa.Top + (int)Math.Round(s.IslandPosY * wa.Height)
+                : wa.Top + wa.Height / 2;
+            cy = minCy <= maxCy ? Math.Clamp(cy, minCy, maxCy) : wa.Top + wa.Height / 2;
+            int x = AtLeft ? wa.Left + gap - ear : wa.Right - gap + ear - w;
+            return new Rectangle(x, cy - h / 2, w, h);
+        }
         var area = AtBottom ? scr.WorkingArea : scr.Bounds;
         int half = (int)Math.Round((OpenW / 2f + Ear) * k), margin = (int)Math.Round(12 * k);
         int minCx = area.Left + margin + half, maxCx = area.Right - margin - half;
@@ -266,21 +289,18 @@ sealed class IslandForm : Form
     }
 
     // ---------- Mose: arrastar a ilha pelas bordas ----------
-    // Puxar a ilha aberta para cima/baixo (o JS manda "dragStart") solta ela da borda: fecha, segue o mouse e,
-    // ao soltar o botão, encaixa na borda de cima ou de baixo mais perto, no ponto e no monitor onde o mouse estava.
+    // Puxar a ilha aberta (o JS manda "dragStart") solta ela da borda: fecha, segue o mouse e, ao soltar o botão,
+    // encaixa na borda mais perto (cima, baixo, esquerda ou direita), no ponto e no monitor onde o mouse estava.
     bool _dragging;
-    int _dragCx, _dragGrab;
+    int _dragCx, _dragCy;
     Screen? _dragScreen;
     readonly Timer _dragTimer = new() { Interval = 15 };
 
     void StartDrag()
     {
         if (_dragging) return;
-        float k = DeviceDpi / 96f * _webScale;
         var p = Cursor.Position;
-        var box = IslandBox((int)Math.Round((ClosedW + 2 * Ear) * k), 10, k);
-        _dragGrab = p.X - (box.X + box.Width / 2);
-        _dragCx = p.X - _dragGrab;
+        _dragCx = p.X; _dragCy = p.Y;
         _dragScreen = Screen.FromPoint(p);
         _dragging = true;
         _hover = false;
@@ -297,17 +317,22 @@ sealed class IslandForm : Form
         var p = Cursor.Position;
         if ((MouseButtons & MouseButtons.Left) == 0) { EndDrag(); return; }
         var scr = Screen.FromPoint(p);
-        bool bottom = p.Y > scr.Bounds.Top + scr.Bounds.Height / 2;
+        var b = scr.Bounds;
+        // Borda mais perto do mouse
+        int dTop = p.Y - b.Top, dBottom = b.Bottom - p.Y, dLeft = p.X - b.Left, dRight = b.Right - p.X;
+        int min = Math.Min(Math.Min(dTop, dBottom), Math.Min(dLeft, dRight));
+        string edge = min == dTop ? "top" : min == dBottom ? "bottom" : min == dLeft ? "left" : "right";
         var s = AppSettings.Current;
-        bool flip = (s.IslandPosV == "bottom") != bottom || scr.DeviceName != _dragScreen?.DeviceName;
+        bool flip = s.IslandPosV != edge || scr.DeviceName != _dragScreen?.DeviceName;
         _dragScreen = scr;
-        _dragCx = p.X - _dragGrab;
+        _dragCx = p.X; _dragCy = p.Y;
         if (flip)
         {
-            s.IslandPosV = bottom ? "bottom" : "top";   // vale na hora (ainda sem salvar): a ilha muda de borda enquanto arrasta
+            s.IslandPosV = edge;   // vale na hora (ainda sem salvar): a ilha muda de borda e de forma enquanto arrasta
             PostSettings();
+            MoveTo(_mode);         // em pé ↔ deitada: a janela acompanha a mola
         }
-        Place(_mode);
+        else Place(_mode);
     }
 
     void EndDrag()
@@ -317,10 +342,20 @@ sealed class IslandForm : Form
         var s = AppSettings.Current;
         var scr = _dragScreen ?? IslandScreen;
         float k = DeviceDpi / 96f * _webScale;
-        var area = AtBottom ? scr.WorkingArea : scr.Bounds;
-        int half = (int)Math.Round((OpenW / 2f + Ear) * k), margin = (int)Math.Round(12 * k);
-        int cx = Math.Clamp(_dragCx, area.Left + margin + half, area.Right - margin - half);
-        s.IslandPosX = Math.Round((cx - area.Left) / (double)area.Width, 4);
+        if (AtSide)
+        {
+            var wa = scr.WorkingArea;
+            int halfH = (int)Math.Round((200 + FloatGap) * k);
+            int cy = Math.Clamp(_dragCy, wa.Top + halfH, Math.Max(wa.Top + halfH, wa.Bottom - halfH));
+            s.IslandPosY = Math.Round((cy - wa.Top) / (double)wa.Height, 4);
+        }
+        else
+        {
+            var area = AtBottom ? scr.WorkingArea : scr.Bounds;
+            int half = (int)Math.Round((OpenW / 2f + Ear) * k), margin = (int)Math.Round(12 * k);
+            int cx = Math.Clamp(_dragCx, area.Left + margin + half, area.Right - margin - half);
+            s.IslandPosX = Math.Round((cx - area.Left) / (double)area.Width, 4);
+        }
         s.IslandMonitor = scr.Primary ? "primary" : scr.DeviceName;
         _otherScreen = scr.Primary ? null : scr;
         _dragging = false;
@@ -427,7 +462,7 @@ sealed class IslandForm : Form
                 BeginInvoke(() => { if (!IsDisposed) Place(_mode); });
             }
             if (fullThere != _hiddenByFullscreen) { _hiddenByFullscreen = fullThere; UpdateShown(); }
-            var fg2 = fullThere || AtBottom ? IntPtr.Zero : ForegroundTouchingIsland();
+            var fg2 = fullThere || AtBottom || AtSide ? IntPtr.Zero : ForegroundTouchingIsland();
             if (fg2 == IntPtr.Zero) { SetTuck(false); return; }
             CheckObstruction(fg2);
             return;
@@ -453,7 +488,7 @@ sealed class IslandForm : Form
             _hiddenByFullscreen = hide;
             UpdateShown();
         }
-        var fg = full || AtBottom ? IntPtr.Zero : ForegroundTouchingIsland();   // embaixo não fica em cima de abas
+        var fg = full || AtBottom || AtSide ? IntPtr.Zero : ForegroundTouchingIsland();   // embaixo e nos lados não fica em cima de abas
         if (fg == IntPtr.Zero) { SetTuck(false); return; }   // ninguém encosta: ilha fechada normal
         CheckObstruction(fg);
     }
@@ -489,7 +524,9 @@ sealed class IslandForm : Form
             // Escondida pela opção: volta assim que o mouse passa no lugar dela (sem precisar ficar parado), sem botão apertado
             var zone = ClosedRect();
             var scr = IslandScreen.Bounds;
-            var area = AtBottom ? Rectangle.FromLTRB(zone.Left, zone.Top - 2, zone.Right, scr.Bottom)
+            var area = AtLeft ? Rectangle.FromLTRB(scr.Left, zone.Top, zone.Right + 2, zone.Bottom)
+                     : AtRight ? Rectangle.FromLTRB(zone.Left - 2, zone.Top, scr.Right, zone.Bottom)
+                     : AtBottom ? Rectangle.FromLTRB(zone.Left, zone.Top - 2, zone.Right, scr.Bottom)
                                 : Rectangle.FromLTRB(zone.Left, scr.Top, zone.Right, zone.Bottom + 2);
             if (!area.Contains(p) || MouseButtons != MouseButtons.None) { _dwellMs = 0; return; }
             if ((_dwellMs += _dwell.Interval) < 200) return;
@@ -524,7 +561,8 @@ sealed class IslandForm : Form
     Rectangle ClosedRect()
     {
         float k = DeviceDpi / 96f * _webScale;
-        int w = (int)((ClosedW + 2 * Ear) * k), h = (int)(ClosedH * k);
+        var sz = SizeOf(Mode.Closed);   // deitada (cima/baixo) ou em pé (laterais)
+        int w = (int)((sz.Width + 2 * Ear) * k), h = (int)(sz.Height * k);
         return IslandBox(w, h, k);
     }
 
@@ -1370,7 +1408,7 @@ sealed class IslandForm : Form
     void PostSettings()
     {
         var s = AppSettings.Current;
-        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, skin = s.Skin });
+        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, side = AtLeft ? "left" : AtRight ? "right" : "", skin = s.Skin });
     }
 
     // Estado do Pomodoro: a ilha conta o tempo sozinha a partir de "leftMs" (nada vem do C# a cada segundo)
