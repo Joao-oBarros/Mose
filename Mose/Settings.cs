@@ -114,9 +114,10 @@ sealed class AppSettings
     static string Folder(string app) => System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), app);
 
-    /// <summary>Pasta dos dados (configurações e água). A cópia de teste (pasta bin / --dev) usa outra,
-    /// para os testes não mexerem na instalada (ex.: marcar as novidades como vistas).</summary>
-    public static string DataFolder => Folder(AppInfo.IsRelease ? "Mose" : "MoseDev");
+    /// <summary>Pasta dos dados (configurações e água). Mose: a cópia de teste usa a MESMA pasta da instalada,
+    /// senão as escolhas feitas numa "sumiam" na outra (antes a de teste usava "MoseDev"). As duas nunca rodam juntas:
+    /// o preview.cmd e o instalador fecham a outra antes de abrir.</summary>
+    public static string DataFolder => Folder("Mose");
 
     static string FilePath => System.IO.Path.Combine(DataFolder, "settings.json");
 

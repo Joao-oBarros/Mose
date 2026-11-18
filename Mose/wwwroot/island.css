@@ -1028,12 +1028,12 @@ html.side .island.stowed { --w: 6px; --h: 120px; --r: 3px; }
 .shape-svg path { transition: fill .35s ease, stroke .35s ease; }
 .island.stowed .shape-svg path { fill: var(--stow-color) !important; stroke: rgba(0, 0, 0, .35) !important; stroke-width: 1 !important; animation: none !important; }
 
-/* ---------- Mose: ilha aberta mais curta embaixo ----------
-   Menos sobra depois dos controles: as bolinhas de página sobem e a borda de baixo fica mais justa
-   (economiza ~24px do desenho, ~20px na tela). Vale para todas as páginas e temas. */
-.full { padding-bottom: 6px; }
-.dots { height: 12px; margin-top: 2px; }
-:root[data-skin="glass"] .tabbar { margin-top: 6px; }
+/* ---------- Mose: espaços de baixo da ilha aberta (medidas do sistema) ----------
+   Uma medida só para todos os temas e páginas: sobra embaixo, faixa das bolinhas e distância da barra de abas
+   (tema Vidro). Os temas usam estas variáveis em vez de números próprios; "html .island" vence as regras dos temas. */
+:root { --open-pad-b: 6px; --dots-h: 12px; --dots-gap: 2px; --tabbar-gap: 4px; }
+html .island .full { padding-bottom: var(--open-pad-b); }
+html .island .dots { height: var(--dots-h); margin-top: var(--dots-gap); }
 /* O chip do Pomodoro (na faixa das bolinhas) acompanha a faixa mais baixa */
 .pomo-chip { bottom: 2px; height: 18px; }
 .pomo-chip svg { width: 16px; height: 16px; }
