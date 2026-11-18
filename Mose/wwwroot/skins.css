@@ -138,7 +138,7 @@ html.floating .shape > .deco :is(.d-cap, .d-l) { left: calc(var(--r) * .6); righ
    Mixer com o acrílico do Windows 11 atrás (o C# liga com o tema; sem ele, um vidro mais opaco); ilha translúcida.
    Na ilha aberta, a barra de abas com a pílula verde-limão que estica até a aba nova (island.js, showTabs).
    ========================================================= */
-[data-skin="glass"] { --lime: #c6f24e; --lime-grad: linear-gradient(135deg, #f0ffae, #c6f24e 55%, #9fd82e); --lime-glow: 0 0 18px rgba(198, 242, 78, .45);
+[data-skin="glass"] { --lime: #3b8cff; --lime-grad: linear-gradient(135deg, #8fcbff, #3b8cff 55%, #2563eb); --lime-glow: 0 0 18px rgba(59, 140, 255, .45);
   --glass-ring: inset 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .12); }
 [data-skin="glass"] .deco .d-cap { display: block; top: 0; bottom: 0; height: auto; background: radial-gradient(130% 60% at 50% 0%, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 70%); image-rendering: auto; }
 [data-skin="glass"] .shape > .deco .d-cap, html.floating[data-skin="glass"] .shape > .deco .d-cap, html[data-skin="glass"].floating .shape > .deco .d-cap { left: 0; right: 0; }
@@ -154,8 +154,8 @@ html.floating .shape > .deco :is(.d-cap, .d-l) { left: calc(var(--r) * .6); righ
 :root[data-skin="glass"] .header .icon-btn:hover { background: rgba(255, 255, 255, .1); }
 /* Sliders: trilho de vidro, preenchimento verde-limão com brilho, bolinha branca */
 :root[data-skin="glass"] .slider-track, :root[data-skin="glass"] .slider:hover .slider-track, :root[data-skin="glass"] .row.dragging .slider-track { background: rgba(255, 255, 255, .1); }
-:root[data-skin="glass"] .slider-fill, :root[data-skin="glass"].glass .slider-fill { background: var(--lime-grad); box-shadow: 0 0 10px rgba(198, 242, 78, .4); }
-:root[data-skin="glass"] .slider-thumb, :root[data-skin="glass"] .row.dragging .slider-thumb { background: #fff; box-shadow: 0 0 0 3px rgba(198, 242, 78, .25), 0 0 8px rgba(198, 242, 78, .5); }
+:root[data-skin="glass"] .slider-fill, :root[data-skin="glass"].glass .slider-fill { background: var(--lime-grad); box-shadow: 0 0 10px rgba(59, 140, 255, .4); }
+:root[data-skin="glass"] .slider-thumb, :root[data-skin="glass"] .row.dragging .slider-thumb { background: #fff; box-shadow: 0 0 0 3px rgba(59, 140, 255, .25), 0 0 8px rgba(59, 140, 255, .5); }
 
 /* ---------- Ilha ---------- */
 :root[data-skin="glass"] .shape-svg path { fill: rgba(14, 14, 18, .62); stroke: rgba(255, 255, 255, .16); stroke-width: 1; }
@@ -163,11 +163,11 @@ html.floating .shape > .deco :is(.d-cap, .d-l) { left: calc(var(--r) * .6); righ
 :root[data-skin="glass"] .pomo-bubble .ring-fg { stroke: var(--lime); }
 :root[data-skin="glass"] :is(.mini, .full, .noticebar) { text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
 /* Player: barra do tempo e o play em verde-limão (ícone preto) */
-:root[data-skin="glass"] .progress .bar span, :root[data-skin="glass"].island .progress .bar span { background: var(--lime-grad); box-shadow: 0 0 8px rgba(198, 242, 78, .35); }
-:root[data-skin="glass"] .controls .play { background: var(--lime-grad); color: #0b0d06; border-radius: 50%; box-shadow: var(--lime-glow); text-shadow: none; }
+:root[data-skin="glass"] .progress .bar span, :root[data-skin="glass"].island .progress .bar span { background: var(--lime-grad); box-shadow: 0 0 8px rgba(59, 140, 255, .35); }
+:root[data-skin="glass"] .controls .play { background: var(--lime-grad); color: #fff; border-radius: 50%; box-shadow: var(--lime-glow); text-shadow: none; }
 :root[data-skin="glass"] .controls .play:hover { background: var(--lime-grad); filter: brightness(1.06); }
 :root[data-skin="glass"] .controls .play svg { width: 22px; height: 22px; }
-:root[data-skin="glass"] .focus-buttons .main { background: var(--lime-grad); color: #0b0d06; border-radius: 50%; box-shadow: var(--lime-glow); }
+:root[data-skin="glass"] .focus-buttons .main { background: var(--lime-grad); color: #fff; border-radius: 50%; box-shadow: var(--lime-glow); }
 :root[data-skin="glass"] .focus-ring .ring-fg, :root[data-skin="glass"] .pomo-chip .ring-fg { stroke: var(--lime); }
 /* Barra de abas no lugar das bolinhas e das setas */
 :root[data-skin="glass"] .dots, :root[data-skin="glass"] .page-arrow, :root[data-skin="glass"] .pomo-chip { display: none !important; }
@@ -181,20 +181,21 @@ html.floating .shape > .deco :is(.d-cap, .d-l) { left: calc(var(--r) * .6); righ
 :root[data-skin="glass"] .tab .tab-label { max-width: 0; overflow: hidden; white-space: nowrap; font-size: 11.5px; font-weight: 600; letter-spacing: -.3px; opacity: 0;
   transition: opacity .2s ease, max-width .3s ease; }
 /* Aba ativa: ícone e nome pretos em cima da pílula (o círculo de vidro some) */
-:root[data-skin="glass"] .tab.on { color: #0b0d06; --tab-cut: #c6f24e; }
+:root[data-skin="glass"] .tab.on { color: #fff; --tab-cut: #3b8cff; }
 :root[data-skin="glass"] .tab.on .tab-ico { width: 16px; background: none; box-shadow: none; }
 :root[data-skin="glass"] .tab.on .tab-label { max-width: 70px; opacity: 1; transition: opacity .3s ease .2s, max-width .3s ease; }
 :root[data-skin="glass"] .tab-pill { position: absolute; left: 0; top: 2px; height: 34px; width: 34px; border-radius: 17px; background: var(--lime-grad); box-shadow: var(--lime-glow); will-change: transform, width; }
-:root[data-skin="glass"] .tab-drop { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #c6f24e; opacity: 0; pointer-events: none; }
+:root[data-skin="glass"] .tab-drop { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #3b8cff; opacity: 0; pointer-events: none; }
+:root[data-skin="glass"] { --meter-a: #8fcbff; --meter-b: #3b8cff; }   /* medidores do mixer no azul do tema */
 :root[data-skin="glass"] .tab-drop.go { animation: tab-drop .5s cubic-bezier(.2, .8, .3, 1) both; }
 @keyframes tab-drop { from { opacity: .85; transform: scale(1); } to { opacity: 0; transform: scale(.15); } }
 :root.lite[data-skin="glass"] .tab-drop { display: none; }
 
 /* Prévia nas configurações */
-.skin-prev[data-skin="glass"] { background: radial-gradient(circle at 18% 22%, rgba(122, 92, 255, .75), transparent 55%), radial-gradient(circle at 86% 80%, rgba(198, 242, 78, .55), transparent 55%), #121216;
+.skin-prev[data-skin="glass"] { background: radial-gradient(circle at 18% 22%, rgba(122, 92, 255, .75), transparent 55%), radial-gradient(circle at 86% 80%, rgba(59, 140, 255, .55), transparent 55%), #121216;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
 .skin-prev[data-skin="glass"] .sp-bar { background: rgba(255, 255, 255, .14); }
-.skin-prev[data-skin="glass"] .sp-bar i { background: linear-gradient(135deg, #f0ffae, #c6f24e 55%, #9fd82e); box-shadow: 0 0 8px rgba(198, 242, 78, .5); }
+.skin-prev[data-skin="glass"] .sp-bar i { background: linear-gradient(135deg, #8fcbff, #3b8cff 55%, #2563eb); box-shadow: 0 0 8px rgba(59, 140, 255, .5); }
 
 /* =========================================================
    Trenó: sem luzes, muita neve (no alto e no pé do mixer), neve caindo forte e o Papai Noel de trenó
@@ -291,9 +292,9 @@ html.floating .shape > .deco :is(.d-cap, .d-l) { left: calc(var(--r) * .6); righ
 :root[data-skin="sleigh"] .noticebar[data-kind="osd"] .osd-bar i { background: linear-gradient(90deg, #4a5a7c, #ffffff); }
 :root[data-skin="sleigh"] .noticebar[data-kind="app"] .notice-icon { background: #121a2c; box-shadow: inset 0 0 0 1px #27324a; }
 
-:root[data-skin="glass"] .noticebar:not([data-kind="drop"]) .notice-action { background: var(--lime-grad); color: #0b0d06; text-shadow: none; box-shadow: 0 0 12px rgba(198, 242, 78, .4); }
+:root[data-skin="glass"] .noticebar:not([data-kind="drop"]) .notice-action { background: var(--lime-grad); color: #fff; text-shadow: none; box-shadow: 0 0 12px rgba(59, 140, 255, .4); }
 :root[data-skin="glass"] .noticebar .notice-close { background: rgba(255, 255, 255, .06); box-shadow: var(--glass-ring); color: rgba(255, 255, 255, .7); }
-:root[data-skin="glass"] .noticebar[data-kind="osd"] .osd-bar i { background: var(--lime-grad); box-shadow: 0 0 6px rgba(198, 242, 78, .5); }
+:root[data-skin="glass"] .noticebar[data-kind="osd"] .osd-bar i { background: var(--lime-grad); box-shadow: 0 0 6px rgba(59, 140, 255, .5); }
 :root[data-skin="glass"] .noticebar .osd-bar { background: rgba(255, 255, 255, .1); }
 :root[data-skin="glass"] .noticebar[data-kind="app"] .notice-icon { background: rgba(255, 255, 255, .06); box-shadow: var(--glass-ring); }
 

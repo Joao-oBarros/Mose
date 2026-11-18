@@ -1337,7 +1337,7 @@ svg[data-anim] { transform-origin: 50% 50%; overflow: visible; }
   background-image: linear-gradient(#170a11, #170a11), repeating-linear-gradient(135deg, #e0283f 0 5px, #fff 5px 10px);
   background-origin: border-box; background-clip: padding-box, border-box; }
 .na-glass { left: 160px; transform: rotate(9deg); animation-delay: -2.4s;
-  background: radial-gradient(circle at 30% 25%, rgba(122, 92, 255, .9), transparent 55%), radial-gradient(circle at 75% 80%, rgba(198, 242, 78, .7), transparent 55%), #15151c; }
+  background: radial-gradient(circle at 30% 25%, rgba(122, 92, 255, .9), transparent 55%), radial-gradient(circle at 75% 80%, rgba(59, 140, 255, .7), transparent 55%), #15151c; }
 @keyframes na-float { 50% { translate: 0 -5px; } }
 /* Verão Vice: prints reais do mixer nos dois temas, um por vez (troca suave + aproximação lenta) */
 .na-shots { position: relative; width: 196px; height: 109px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 26px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .12); }
@@ -1357,12 +1357,12 @@ svg[data-anim] { transform-origin: 50% 50%; overflow: visible; }
   32%, 88% { filter: none; opacity: 1; transform: translateY(-4px) scale(1.12); background: #fff; } 100% { filter: grayscale(.7); opacity: .6; transform: none; } }
 :root.lite .na-rate i { animation: none; }
 
-/* Vidro: barra de abas com a pílula verde-limão que estica de uma aba para a outra */
+/* Vidro: barra de abas com a pílula azul que estica de uma aba para a outra */
 .na-tabs { position: relative; display: flex; gap: 8px; padding: 6px; border-radius: 24px; background: rgba(255, 255, 255, .05);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
 .na-tabs i { position: relative; z-index: 1; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
 .na-pill { position: absolute; z-index: 2; top: 6px; left: 6px; width: 34px; height: 34px; border-radius: 17px;
-  background: linear-gradient(135deg, #f0ffae, #c6f24e 55%, #9fd82e); box-shadow: 0 0 18px rgba(198, 242, 78, .45); animation: na-pill 4s cubic-bezier(.3, .9, .3, 1) infinite; }
+  background: linear-gradient(135deg, #8fcbff, #3b8cff 55%, #2563eb); box-shadow: 0 0 18px rgba(59, 140, 255, .45); animation: na-pill 4s cubic-bezier(.3, .9, .3, 1) infinite; }
 @keyframes na-pill {
   0%, 12% { left: 6px; width: 34px; }
   24% { left: 6px; width: 76px; }

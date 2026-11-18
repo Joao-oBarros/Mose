@@ -264,12 +264,13 @@ sealed class SettingsForm : Form
                     IslandForm.ApplyStyle();
                     break;
 
-                case "setSkin":   // Temas: a ilha muda na hora; o mixer na próxima vez que abrir
+                case "setSkin":   // Temas: a ilha e o mixer mudam na hora
                     if (root.TryGetProperty("skin", out var sk) && sk.GetString() is "default" or "christmas" or "snowy" or "candy" or "sleigh" or "glass" or "miami" or "sunset")
                     {
                         _settings.Skin = sk.GetString()!;
                         _settings.Save();
                         IslandForm.ApplyStyle();
+                        MixerForm.SkinChanged();
                     }
                     break;
 

@@ -70,6 +70,7 @@ sealed class MixerForm : Form
 
     public MixerForm()
     {
+        s_live = this;
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
@@ -517,6 +518,18 @@ sealed class MixerForm : Form
     static double EaseInCubic(double t) => t * t * t;
 
     // ---------- conversa com a interface ----------
+
+    // Mose: o mixer aberto (ou guardado com a interface carregada) troca de tema na hora, sem esperar reabrir.
+    static MixerForm? s_live;
+
+    /// <summary>Tema mudou nas configurações: aplica no mixer já carregado (acrílico do Windows + CSS do tema).</summary>
+    public static void SkinChanged()
+    {
+        var f = s_live;
+        if (f == null || f.IsDisposed || !f._ready) return;
+        f.ApplyBackdrop();
+        f.Post(new { type = "skin", skin = f._settings.Skin, acrylic = f.UseGlass });
+    }
 
     void Post(object message)
     {

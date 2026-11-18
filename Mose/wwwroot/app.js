@@ -342,6 +342,11 @@
     const m = e.data;
     switch (m.type) {
       case 'settings': applySettings(m); break;
+      case 'skin':   // Mose: tema trocado nas configurações com o mixer carregado (sem mexer no tamanho da janela)
+        document.documentElement.classList.toggle('acrylic', !!m.acrylic);
+        document.documentElement.dataset.skin = m.skin || 'default';
+        if (V.useSkin) V.useSkin(m.skin);
+        break;
       case 'systemTheme': systemDark = m.dark; applyScheme(); break;   // trocou o tema do Windows
       case 'state':    applyState(m);    break;
       case 'peaks':    applyPeaks(m);    break;
