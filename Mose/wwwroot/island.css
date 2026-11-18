@@ -1031,7 +1031,9 @@ html.side .island.stowed { --w: 6px; --h: 120px; --r: 3px; }
 /* ---------- Mose: espaços de baixo da ilha aberta (medidas do sistema) ----------
    Uma medida só para todos os temas e páginas: sobra embaixo, faixa das bolinhas e distância da barra de abas
    (tema Vidro). Os temas usam estas variáveis em vez de números próprios; "html .island" vence as regras dos temas. */
-:root { --open-pad-b: 6px; --dots-h: 12px; --dots-gap: 2px; --tabbar-gap: 4px; }
+/* Mesma altura em todos os temas: faixa das bolinhas (16) + 2 + sobra 6 = 24 = barra de abas do Vidro (22) + 0 + sobra 2 */
+:root { --open-pad-b: 6px; --dots-h: 16px; --dots-gap: 2px; --tabbar-gap: 0px; }
+:root[data-skin="glass"] { --open-pad-b: 2px; }
 html .island .full { padding-bottom: var(--open-pad-b); }
 html .island .dots { height: var(--dots-h); margin-top: var(--dots-gap); }
 /* O chip do Pomodoro (na faixa das bolinhas) acompanha a faixa mais baixa */
