@@ -31,5 +31,6 @@ $lnk.IconLocation = "$exe,0"
 $lnk.Description = 'Mose: mixer, ilha e uso das IAs'
 $lnk.Save()
 
-Start-Process $exe
+# Abre a partir da própria pasta (senão o Mose "prende" a pasta do projeto e ela não pode ser movida ou apagada)
+Start-Process $exe -WorkingDirectory $target
 Write-Host "Mose instalado em $target"
