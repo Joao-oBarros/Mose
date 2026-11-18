@@ -46,6 +46,12 @@ sealed class SettingsForm : Form
 
     static string? s_pendingPage;   // seção pedida antes de a página carregar
 
+    /// <summary>A ilha foi arrastada para outro lugar: a página Ilha (se aberta) mostra a posição nova.</summary>
+    public static void IslandMoved()
+    {
+        if (s_open != null && !s_open.IsDisposed) s_open.PostSettings();
+    }
+
     SettingsForm()
     {
         float k = DeviceDpi / 96f;
@@ -361,7 +367,12 @@ sealed class SettingsForm : Form
                     if (root.TryGetProperty("autoHide", out var ah)) _settings.IslandAutoHide = ah.GetBoolean();
                     _settings.IslandAutoHideSec = Get("autoHideSec", 10, 5, 300);
                     if (root.TryGetProperty("monitor", out var mo) && mo.GetString() is { Length: > 0 } mon) _settings.IslandMonitor = mon;
-                    if (root.TryGetProperty("posH", out var ph) && ph.GetString() is "left" or "center" or "right") _settings.IslandPosH = ph.GetString()!;
+                    if (root.TryGetProperty("posH", out var ph) && ph.GetString() is "left" or "center" or "right")
+                    {
+                        // Escolheu Esquerda/Centro/Direita: vale mais que o ponto onde a ilha foi arrastada
+                        if (ph.GetString() != _settings.IslandPosH || root.TryGetProperty("posHClick", out _)) _settings.IslandPosX = -1;
+                        _settings.IslandPosH = ph.GetString()!;
+                    }
                     if (root.TryGetProperty("posV", out var pv) && pv.GetString() is "top" or "bottom") _settings.IslandPosV = pv.GetString()!;
                     _settings.StandUpMin = Get("standMin", 60, 20, 240);
                     _settings.Save();

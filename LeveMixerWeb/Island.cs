@@ -30,7 +30,7 @@ sealed class IslandForm : Form
     // Precisam bater com o island.css (--closed-w, --tuck-w, --open-w, --ear...).
     const int Ear = 10;
     // Visual do Figma (10/11/2026): maior que antes, para os elementos respirarem. Precisa bater com o island.css.
-    const int ClosedW = 270, ClosedH = 50, IdleH = 58, TuckW = 130, TuckH = 6, OpenW = 400, NoticeW = 400, NoticeH = 50;
+    const int ClosedW = 270, ClosedH = 50, IdleH = 58, TuckW = 130, TuckH = 6, OpenW = 380, NoticeW = 400, NoticeH = 50;
     const int ActW = 330;              // largura da faixa de uma atividade (carregador, fone, microfone/câmera em uso)
     const int BubbleW = 50, BubbleGap = 8;   // bolha do Pomodoro ao lado da ilha fechada (o JS avisa quando ela aparece)
     const int FloatGap = 8;            // ilha flutuante: distância da borda de cima da tela
@@ -229,7 +229,7 @@ sealed class IslandForm : Form
         SetBounds(box.X, box.Y, box.Width, box.Height);
         // WebView do tamanho da maior ilha possível, sempre no mesmo lugar da tela: só a posição dele dentro da janela muda.
         // Embaixo, ele fica preso pela borda de baixo (a ilha cresce para cima).
-        int webW = (int)Math.Round((OpenW + 2 * Ear) * k), webH = (int)Math.Round((400 + MoveSlack) * k);
+        int webW = (int)Math.Round((Math.Max(OpenW, NoticeW) + 2 * Ear) * k), webH = (int)Math.Round((400 + MoveSlack) * k);
         var web = IslandBox(webW, webH, k);
         if (AtBottom) web.Y = box.Bottom - webH;
         var wb = new Rectangle(web.X - box.X, web.Y - box.Y, webW, webH);
@@ -249,14 +249,84 @@ sealed class IslandForm : Form
         var scr = IslandScreen;
         var area = AtBottom ? scr.WorkingArea : scr.Bounds;
         int half = (int)Math.Round((OpenW / 2f + Ear) * k), margin = (int)Math.Round(12 * k);
-        int cx = s.IslandPosH switch
+        int minCx = area.Left + margin + half, maxCx = area.Right - margin - half;
+        int cx;
+        // Mose: arrastando, segue o mouse; solta, fica no ponto salvo (fração da largura da tela). Sempre dentro
+        // da tela com a ilha ABERTA inteira (ela cresce para os dois lados a partir do mesmo centro).
+        if (_dragging) cx = Math.Clamp(_dragCx, minCx, maxCx);
+        else if (s.IslandPosX >= 0) cx = Math.Clamp(area.Left + (int)Math.Round(s.IslandPosX * area.Width), minCx, maxCx);
+        else cx = s.IslandPosH switch
         {
-            "left" => area.Left + margin + half,
-            "right" => area.Right - margin - half,
+            "left" => minCx,
+            "right" => maxCx,
             _ => area.Left + area.Width / 2,
         };
         int y = AtBottom ? area.Bottom - (int)Math.Round(FloatGap * k) - h : area.Top + TopGap(k);
         return new Rectangle(cx - w / 2, y, w, h);
+    }
+
+    // ---------- Mose: arrastar a ilha pelas bordas ----------
+    // Puxar a ilha aberta para cima/baixo (o JS manda "dragStart") solta ela da borda: fecha, segue o mouse e,
+    // ao soltar o botão, encaixa na borda de cima ou de baixo mais perto, no ponto e no monitor onde o mouse estava.
+    bool _dragging;
+    int _dragCx, _dragGrab;
+    Screen? _dragScreen;
+    readonly Timer _dragTimer = new() { Interval = 15 };
+
+    void StartDrag()
+    {
+        if (_dragging) return;
+        float k = DeviceDpi / 96f * _webScale;
+        var p = Cursor.Position;
+        var box = IslandBox((int)Math.Round((ClosedW + 2 * Ear) * k), 10, k);
+        _dragGrab = p.X - (box.X + box.Width / 2);
+        _dragCx = p.X - _dragGrab;
+        _dragScreen = Screen.FromPoint(p);
+        _dragging = true;
+        _hover = false;
+        _collapse.Stop();
+        SetTuck(false);
+        SetMode(Mode.Closed);   // arrasta a pílula fechada
+        if (_dragTimer.Tag == null) { _dragTimer.Tag = true; _dragTimer.Tick += (_, _) => DragTick(); }
+        _dragTimer.Start();
+    }
+
+    void DragTick()
+    {
+        if (IsDisposed) { _dragTimer.Stop(); return; }
+        var p = Cursor.Position;
+        if ((MouseButtons & MouseButtons.Left) == 0) { EndDrag(); return; }
+        var scr = Screen.FromPoint(p);
+        bool bottom = p.Y > scr.Bounds.Top + scr.Bounds.Height / 2;
+        var s = AppSettings.Current;
+        bool flip = (s.IslandPosV == "bottom") != bottom || scr.DeviceName != _dragScreen?.DeviceName;
+        _dragScreen = scr;
+        _dragCx = p.X - _dragGrab;
+        if (flip)
+        {
+            s.IslandPosV = bottom ? "bottom" : "top";   // vale na hora (ainda sem salvar): a ilha muda de borda enquanto arrasta
+            PostSettings();
+        }
+        Place(_mode);
+    }
+
+    void EndDrag()
+    {
+        _dragTimer.Stop();
+        if (!_dragging) return;
+        var s = AppSettings.Current;
+        var scr = _dragScreen ?? IslandScreen;
+        float k = DeviceDpi / 96f * _webScale;
+        var area = AtBottom ? scr.WorkingArea : scr.Bounds;
+        int half = (int)Math.Round((OpenW / 2f + Ear) * k), margin = (int)Math.Round(12 * k);
+        int cx = Math.Clamp(_dragCx, area.Left + margin + half, area.Right - margin - half);
+        s.IslandPosX = Math.Round((cx - area.Left) / (double)area.Width, 4);
+        s.IslandMonitor = scr.Primary ? "primary" : scr.DeviceName;
+        _otherScreen = scr.Primary ? null : scr;
+        _dragging = false;
+        s.Save();
+        ApplyHideAndScreen();
+        SettingsForm.IslandMoved();
     }
 
     /// <summary>Trocou o formato da ilha nas configurações (grudada no topo ou flutuante).</summary>
@@ -334,14 +404,15 @@ sealed class IslandForm : Form
     }
 
     // Monitor onde a ilha está: o principal; com ele em tela cheia, outro monitor (opção, ligada por padrão)
-    Screen IslandScreen => _otherScreen != null && Screen.AllScreens.Any(s => s.DeviceName == _otherScreen.DeviceName)
+    Screen IslandScreen => _dragging && _dragScreen != null ? _dragScreen   // arrastando: o monitor onde o mouse está
+        : _otherScreen != null && Screen.AllScreens.Any(s => s.DeviceName == _otherScreen.DeviceName)
         ? _otherScreen : Screen.PrimaryScreen!;
     Screen? _otherScreen;   // null = no principal
     IntPtr _fullWnd;        // janela em tela cheia no monitor principal que fez a ilha mudar de monitor
 
     void CheckScreen()
     {
-        if (IsDisposed) return;
+        if (IsDisposed || _dragging) return;   // arrastando: quem decide o lugar é o mouse
         // "Sempre no outro monitor" (opção): a ilha fica no primeiro monitor que não é o principal e some se ele estiver em tela cheia
         var second = ChosenScreen();
         if (second != null)
@@ -1371,7 +1442,12 @@ sealed class IslandForm : Form
                     if (_mode == Mode.Open) MoveTo(Mode.Open);
                     break;
 
+                case "dragStart":   // Mose: puxou a ilha aberta para cima/baixo → arrastar pelas bordas
+                    StartDrag();
+                    break;
+
                 case "hover":    // mouse entrou/saiu da ilha
+                    if (_dragging) break;   // arrastando, a ilha fica fechada mesmo com o mouse em cima
                     _hover = root.GetProperty("on").GetBoolean();
                     if (_hover && !_notice) { _collapse.Stop(); SetMode(Mode.Open); }   // com aviso na tela, fica a faixa (os botões não saem do lugar)
                     else if (!_notice) { _collapse.Stop(); _collapse.Start(); }

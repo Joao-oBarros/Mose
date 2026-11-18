@@ -852,7 +852,7 @@
   $('full').addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || mode !== 'open' || e.target.closest('button, .dots, .bar.seekable, .cover')) return;
     const cur = pages()[page];
-    drag = { x: e.clientX, dx: 0, moved: false, cur };
+    drag = { x: e.clientX, y: e.clientY, dx: 0, moved: false, cur };
     drag.hold = setTimeout(() => {   // segurou sem arrastar: abre o mixer
       if (!drag || drag.moved) return;
       island.classList.remove('pressing');
@@ -865,6 +865,17 @@
   $('full').addEventListener('pointermove', (e) => {
     if (!drag) return;
     drag.dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    // Mose: puxou para cima ou para baixo (mais que para o lado) → solta a ilha da borda; o C# faz ela seguir
+    // o mouse até soltar o botão e encaixa na borda de cima ou de baixo, em qualquer ponto e em qualquer monitor
+    if (!drag.moved && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(drag.dx)) {
+      clearTimeout(drag.hold);
+      island.classList.remove('pressing');
+      try { $('full').releasePointerCapture(e.pointerId); } catch { }
+      drag = null;
+      post({ type: 'dragStart' });
+      return;
+    }
     if (!drag.moved && Math.abs(drag.dx) > 6) {
       drag.moved = true;
       clearTimeout(drag.hold);
@@ -975,7 +986,9 @@
   // Altura da ilha aberta (muda com a página e com a água): o C# usa para o tamanho da janela
   let lastH = 0;
   function reportHeight() {
-    const h = Math.ceil($('full').offsetHeight);
+    // Altura que aparece na tela: o painel é reduzido por --open-scale (island.css, Mose: 5% menor)
+    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--open-scale')) || 1;
+    const h = Math.ceil($('full').offsetHeight * scale);
     island.style.setProperty('--open-h', h + 'px');
     if (h && h !== lastH) { lastH = h; post({ type: 'height', h }); }
   }

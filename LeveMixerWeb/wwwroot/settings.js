@@ -400,7 +400,9 @@
     $(id).querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
       focus[key] = b.dataset.value;
       showFocus();
-      saveFocus();
+      // Clicou em Esquerda/Centro/Direita: troca o ponto onde a ilha tinha sido arrastada por esse
+      if (key === 'posH') { focus.posX = -1; post({ type: 'setFocus', ...focus, posHClick: true }); }
+      else saveFocus();
     })));
   document.querySelectorAll('.fstep').forEach((st) => st.addEventListener('click', (e) => {
     const b = e.target.closest('button');
