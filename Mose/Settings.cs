@@ -56,6 +56,8 @@ sealed class AppSettings
     // Some depois de IslandAutoHideSec segundos parada e volta quando o mouse passa no lugar dela; avisos continuam aparecendo.
     public bool IslandAutoHide { get; set; }
     public int IslandAutoHideSec { get; set; } = 10;
+    // Mose: recolhida pela opção acima, a ilha vira uma barrinha no lugar dela; quanto ela aparece (10 a 100%)
+    public int IslandStowOpacity { get; set; } = 50;
 
     // Monitor da ilha: "primary" (principal, padrão) ou o nome do monitor no Windows (ex.: \\.\DISPLAY2); "other" = o primeiro que não é o principal
     public string IslandMonitor { get; set; } = "primary";

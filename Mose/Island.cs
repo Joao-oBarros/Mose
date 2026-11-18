@@ -38,7 +38,7 @@ sealed class IslandForm : Form
     const int MoveSlack = 10;          // folga embaixo da janela enquanto a forma anima (a mola passa um pouquinho)
     const int NoticeMs = 12_000;       // quanto tempo um aviso fica aberto, se ninguém disser outro
 
-    enum Mode { Tucked, Closed, Idle, Notice, Open }   // Notice = faixa fina com um aviso do Volum; Idle = ociosa, com o mascote maior
+    enum Mode { Tucked, Stowed, Closed, Idle, Notice, Open }   // Stowed (Mose) = recolhida pela opção: só uma barrinha no lugar   // Notice = faixa fina com um aviso do Volum; Idle = ociosa, com o mascote maior
 
     static IslandForm? s_island;
     static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
@@ -127,14 +127,14 @@ sealed class IslandForm : Form
         _soundTimer.Tick += (_, _) => CheckSound();
         _petTimer.Tick += (_, _) => CheckPet();
         _dwell.Tick += (_, _) => CheckDwell();
-        _autoHide.Tick += (_, _) => { _autoHide.Stop(); if (CanAutoHide) { _hiddenByAuto = true; UpdateShown(); } };
+        _autoHide.Tick += (_, _) => { _autoHide.Stop(); if (CanAutoHide) { _hiddenByAuto = true; UpdateShown(); SetMode(Resting); } };   // Mose: vira a barrinha em vez de sumir
         Water.Changed += OnWaterChanged;
         Pomodoro.Changed += PostPomodoro;
         Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerChanged;
         _ = InitAsync();
     }
 
-    Mode Resting => _tuck ? Mode.Tucked : _idle ? Mode.Idle : Mode.Closed;
+    Mode Resting => _tuck ? Mode.Tucked : _hiddenByAuto ? Mode.Stowed : _idle ? Mode.Idle : Mode.Closed;
 
     protected override bool ShowWithoutActivation => true;
 
@@ -192,10 +192,12 @@ sealed class IslandForm : Form
         int w = act ? ActW : greet || osd ? ClosedW : m switch { Mode.Open => OpenW, Mode.Notice => NoticeW, Mode.Tucked => TuckW, _ => ClosedW };
         int h = greet || tall ? IdleH : m switch { Mode.Open => _openH, Mode.Notice => NoticeH, Mode.Tucked => TuckH, Mode.Idle => IdleH, _ => ClosedH };
         // Mose: nas laterais, a ilha fechada fica em pé (pílula vertical); aberta e avisos continuam deitados, colados na borda
+        if (m == Mode.Stowed) return AtSide ? new Size(StowH, StowW) : new Size(StowW, StowH);   // barrinha: deitada ou em pé
         if (AtSide && m is Mode.Closed or Mode.Idle or Mode.Tucked) return new Size(SideW, SideH);
         return new Size(w, h);
     }
 
+    const int StowW = 120, StowH = 6;    // Mose: barrinha da ilha recolhida; bate com o island.css (.island.stowed)
     const int SideW = 50, SideH = 200;   // ilha fechada em pé (laterais); bate com o island.css (html.side)
 
     // Janela no tamanho exato do estado (quando a forma já parou)
@@ -496,7 +498,7 @@ sealed class IslandForm : Form
     // Escondida por tela cheia ou por estar recolhida em cima das abas
     void UpdateShown()
     {
-        bool hide = _hiddenByFullscreen || _hiddenByTuck || _hiddenByAuto;
+        bool hide = _hiddenByFullscreen || _hiddenByTuck;   // Mose: recolhida pela opção continua na tela (barrinha)
         if (hide && Visible) Hide();
         else if (!hide && !Visible) ShowWindow(Handle, 4 /* SW_SHOWNOACTIVATE */);
         if ((_hiddenByTuck || _hiddenByAuto) && !_hiddenByFullscreen) { _dwellMs = 0; _dwell.Start(); }
@@ -533,6 +535,7 @@ sealed class IslandForm : Form
             _dwellMs = 0;
             _hiddenByAuto = false;
             UpdateShown();
+            if (_mode == Mode.Stowed) SetMode(Resting);   // barrinha → ilha fechada de novo
             ArmAutoHide();
             return;
         }
@@ -554,7 +557,7 @@ sealed class IslandForm : Form
     {
         if (tuck == _tuck) return;
         _tuck = tuck;
-        if (_mode is Mode.Closed or Mode.Tucked or Mode.Idle) SetMode(Resting);
+        if (_mode is Mode.Closed or Mode.Tucked or Mode.Idle or Mode.Stowed) SetMode(Resting);
     }
 
     // Lugar da ilha fechada na tela (pixels de verdade)
@@ -962,7 +965,7 @@ sealed class IslandForm : Form
     {
         if (!IsOn) return;
         var isl = s_island!;
-        if (!AppSettings.Current.IslandAutoHide && isl._hiddenByAuto) { isl._hiddenByAuto = false; isl.UpdateShown(); }
+        if (!AppSettings.Current.IslandAutoHide && isl._hiddenByAuto) { isl._hiddenByAuto = false; isl.UpdateShown(); if (isl._mode == Mode.Stowed) isl.SetMode(isl.Resting); }
         isl.ArmAutoHide();
         if (ChosenScreen() == null && isl._otherScreen != null && isl._fullWnd == IntPtr.Zero) isl._otherScreen = null;   // voltou para o principal
         isl.PostSettings();      // formato (embaixo é sempre flutuante) e a posição
@@ -1408,7 +1411,7 @@ sealed class IslandForm : Form
     void PostSettings()
     {
         var s = AppSettings.Current;
-        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, side = AtLeft ? "left" : AtRight ? "right" : "", skin = s.Skin });
+        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, side = AtLeft ? "left" : AtRight ? "right" : "", skin = s.Skin, stowOpacity = s.IslandStowOpacity / 100.0 });
     }
 
     // Estado do Pomodoro: a ilha conta o tempo sozinha a partir de "leftMs" (nada vem do C# a cada segundo)
@@ -1494,7 +1497,7 @@ sealed class IslandForm : Form
 
                 case "idle":     // a ilha ficou um tempo sem uso: cresce um pouco para baixo e o mascote aparece maior
                     _idle = root.GetProperty("on").GetBoolean();
-                    if (_mode is Mode.Closed or Mode.Idle) SetMode(Resting);
+                    if (_mode is Mode.Closed or Mode.Idle or Mode.Stowed) SetMode(Resting);
                     break;
 
                 case "playPause": _media?.PlayPause(); break;

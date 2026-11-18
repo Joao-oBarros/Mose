@@ -1007,3 +1007,15 @@ html.side .noticebar { animation-name: notice-in-side; transform: translateY(-50
 .grip:hover i { opacity: .85; width: 44px; }
 .grip:active { cursor: grabbing; }
 .full:has(.status.showing-vol) .grip { opacity: 0; pointer-events: none; }
+
+/* ---------- Mose: ilha recolhida (Configurações → Ilha → Recolher quando não estiver em uso) ----------
+   Em vez de sumir, a forma encolhe com a mesma mola até virar uma barrinha clara no lugar da ilha (igual à alça de
+   arrastar). Quanto ela aparece vem das configurações (--stow-op, 10 a 100%). Tamanho igual ao StowW/StowH do Island.cs. */
+.island.stowed { --w: 120px; --h: 6px; --r: 3px; --ear-size: 0px; }
+html.side .island.stowed { --w: 6px; --h: 120px; --r: 3px; }
+.island.stowed .mini, .island.stowed .pomo-bubble { opacity: 0 !important; pointer-events: none; }
+.island.stowed .deco { display: none !important; }
+.shape { transition: opacity .45s ease; }
+.island.stowed .shape { opacity: var(--stow-op, .5); }
+.shape-svg path { transition: fill .35s ease, stroke .35s ease; }
+.island.stowed .shape-svg path { fill: #e9e9ee !important; stroke: rgba(0, 0, 0, .35) !important; stroke-width: 1 !important; animation: none !important; }
