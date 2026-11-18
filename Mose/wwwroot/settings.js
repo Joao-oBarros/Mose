@@ -359,6 +359,7 @@
     $('themePrev').hidden = !res.theme;
     if (res.theme) previewInto($('themePrev'), res.theme);
     const notes = [...res.errors.map(([k, d]) => note('err', k, d)), ...res.warnings.map(([k, d]) => note('warn', k, d))];
+    if (res.theme && res.theme.anim) notes.unshift(note('ok', 'themeAnimOk', t('anim_' + res.theme.anim.type)));
     if (res.theme && !res.warnings.length) notes.unshift(note('ok', 'themeOk'));
     $('themeNotes').replaceChildren(...notes);
     $('themeSave').hidden = !res.theme;

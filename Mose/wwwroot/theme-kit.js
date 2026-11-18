@@ -15,6 +15,7 @@ Responda só com um bloco JSON, exatamente neste formato:
   "descricao": "opcional, uma frase",
   "brilho": 0.4,
   "movimento": "mola",
+  "animacao": { "tipo": "estrelas", "cor": "#8fcbff", "cor2": "#ffffff", "intensidade": 0.4, "velocidade": "media", "onde": "ambos" },
   "cores": {
     "fundo": "#101014",
     "fundo_mixer": "linear-gradient(180deg, #16161c, #0c0c10)",
@@ -43,12 +44,25 @@ O QUE CADA COR PINTA
 - barrinha: cor da ilha quando ela recolhe numa barrinha.
 - brilho_cor: cor do brilho em volta do destaque.
 
+ANIMAÇÃO DO FUNDO (opcional, campo "animacao")
+Escolha UMA destas animações prontas, a que mais combinar com o pedido (se pedirem algo que não está na lista, use a mais parecida):
+- "bolhas": bolhinhas subindo (gás de bebida, aquário, espumante)
+- "neve": flocos caindo devagar
+- "estrelas": pontinhos piscando (noite, céu, brilho discreto)
+- "chuva": riscos finos caindo
+- "confete": papeizinhos coloridos caindo (festa, comemoração)
+- "brilho": uma faixa de luz passando de tempos em tempos (metal, vidro, premium)
+- "aurora": manchas de cor se movendo bem devagar (calmo, atmosférico)
+- "nenhuma": sem animação
+Ajustes: "cor" e "cor2" (cores das partículas; confete e aurora usam as duas), "intensidade" de 0.1 a 1 (quantidade e força), "velocidade" "lenta", "media" ou "rapida", "onde" "ambos", "ilha" ou "mixer".
+A animação fica atrás do conteúdo: use cores e intensidade que não atrapalhem a leitura.
+
 REGRAS (o Mose confere e descarta o que não seguir)
 1. Cores só nestes formatos: #rrggbb, #rgb, #rrggbbaa, rgb(), rgba(), hsl(), hsla().
 2. Degradê só em fundo, fundo_mixer e destaque, e só linear-gradient(...) ou radial-gradient(...) com cores, ângulos (deg) e porcentagens. Nada de url(), var(), calc(), imagens, emojis ou textos.
 3. "brilho" é um número de 0 (sem brilho) a 1 (brilho forte).
 4. "movimento" é "calmo", "mola" ou "elastico" (o jeito como a ilha abre e fecha).
-5. Não invente outros campos: tamanho, posição, fonte, textos e botões NÃO mudam.
+5. Não invente outros campos nem outras animações: tamanho, posição, fonte, textos e botões NÃO mudam, e não dá para escrever código de animação.
 6. Legibilidade: o texto precisa contrastar bem com o fundo (pelo menos 4.5:1, nas duas pontas do degradê) e o texto_no_destaque com o destaque.
 7. A ilha fica no topo da tela, por cima de tudo: fundos escuros ou bem saturados funcionam melhor que branco puro.
 
@@ -69,6 +83,7 @@ Answer only with one JSON block, exactly in this format (keep the Portuguese key
   "descricao": "optional, one sentence",
   "brilho": 0.4,
   "movimento": "mola",
+  "animacao": { "tipo": "estrelas", "cor": "#8fcbff", "cor2": "#ffffff", "intensidade": 0.4, "velocidade": "media", "onde": "ambos" },
   "cores": {
     "fundo": "#101014",
     "fundo_mixer": "linear-gradient(180deg, #16161c, #0c0c10)",
@@ -97,12 +112,25 @@ WHAT EACH COLOR PAINTS
 - barrinha: island color when it collapses into a small bar.
 - brilho_cor: glow color around the accent.
 
+BACKGROUND ANIMATION (optional, "animacao" field)
+Pick ONE of these ready-made animations, the one that best fits the request (if they ask for something not listed, use the closest one):
+- "bolhas": bubbles rising (drink fizz, aquarium, sparkling)
+- "neve": snowflakes falling slowly
+- "estrelas": twinkling dots (night, sky, subtle sparkle)
+- "chuva": thin rain streaks
+- "confete": colorful confetti falling (party, celebration)
+- "brilho": a light sweep passing now and then (metal, glass, premium)
+- "aurora": color blobs drifting very slowly (calm, atmospheric)
+- "nenhuma": no animation
+Settings: "cor" and "cor2" (particle colors; confetti and aurora use both), "intensidade" 0.1 to 1 (amount and strength), "velocidade" "lenta" (slow), "media" (medium) or "rapida" (fast), "onde" "ambos" (both), "ilha" (island) or "mixer".
+The animation sits behind the content: pick colors and intensity that keep text readable.
+
 RULES (Mose checks them and drops anything that does not follow)
 1. Colors only as: #rrggbb, #rgb, #rrggbbaa, rgb(), rgba(), hsl(), hsla().
 2. Gradients only in fundo, fundo_mixer and destaque, and only linear-gradient(...) or radial-gradient(...) with colors, angles (deg) and percentages. No url(), var(), calc(), images, emojis or text.
 3. "brilho" is a number from 0 (no glow) to 1 (strong glow).
 4. "movimento" is "calmo" (calm), "mola" (springy) or "elastico" (bouncy): how the island opens and closes.
-5. Do not invent other fields: size, position, font, texts and buttons do NOT change.
+5. Do not invent other fields or animations: size, position, font, texts and buttons do NOT change, and animation code cannot be written.
 6. Readability: text must contrast well with the background (at least 4.5:1, at both ends of a gradient), and texto_no_destaque with destaque.
 7. The island sits at the top of the screen over everything: dark or rich backgrounds work better than pure white.
 

@@ -21,7 +21,7 @@ window.Mose = (() => {
       hotkey: 'Atalho para abrir', hotkeyHint: 'Abre o mixer até no meio de um jogo', hotkeyPress: 'Pressione…',
       hotkeyRecordHint: 'Esc cancela · Backspace desliga', hotkeyNeedMod: 'Use Ctrl ou Alt junto',
       hotkeyBusy: 'Em uso por outro app', hotkeyOff: 'Desligado',
-      kbLock: 'Travar teclado para limpar', skinGroupMine: 'Meus temas', themeLabTitle: 'Criar um tema com IA', themeLabHint: 'Copie o kit, cole na IA que preferir (ChatGPT, Claude, Gemini...) junto com suas referências: wallpaper, time, marca, manual, design system, uma ideia. Depois cole a resposta aqui. O Mose confere as regras e descarta o que não puder mudar', themeCopyKit: 'Copiar kit para IA', themePastePh: 'Cole aqui a resposta da IA ou o código de um tema que mandaram para você', themePreview: 'Conferir e ver prévia', themeSave: 'Salvar e usar', themeShare: 'Copiar código para amigos', themeDelete: 'Apagar tema', themeDeleteConfirm: 'Clique de novo para apagar', themeCopied: 'Copiado!', themeOk: 'Tudo certo: segue as regras', themeErrFormat: 'Não encontrei uma receita de tema nesse texto', themeErrName: 'Falta o "nome" do tema', themeErrMissing: 'Falta a cor obrigatória {0}', themeWarnUnknown: 'Ignorado, não faz parte das regras: {0}', themeWarnBlocked: 'Bloqueado, formato não permitido: {0}', themeWarnContrast: 'Texto com pouco contraste com o fundo ({0}:1): pode ficar difícil de ler', themeWarnAccent: 'O ícone em cima do destaque pode ficar difícil de ver', themeSaveFailed: 'Não consegui salvar o tema', themeBy: 'por {0}', skinNext: 'Trocar tema',
+      kbLock: 'Travar teclado para limpar', skinGroupMine: 'Meus temas', themeLabTitle: 'Criar um tema com IA', themeLabHint: 'Copie o kit, cole na IA que preferir (ChatGPT, Claude, Gemini...) junto com suas referências: wallpaper, time, marca, manual, design system, uma ideia. Depois cole a resposta aqui. O Mose confere as regras e descarta o que não puder mudar', themeCopyKit: 'Copiar kit para IA', themePastePh: 'Cole aqui a resposta da IA ou o código de um tema que mandaram para você', themePreview: 'Conferir e ver prévia', themeSave: 'Salvar e usar', themeShare: 'Copiar código para amigos', themeDelete: 'Apagar tema', themeDeleteConfirm: 'Clique de novo para apagar', themeCopied: 'Copiado!', themeOk: 'Tudo certo: segue as regras', themeErrFormat: 'Não encontrei uma receita de tema nesse texto', themeErrName: 'Falta o "nome" do tema', themeErrMissing: 'Falta a cor obrigatória {0}', themeWarnUnknown: 'Ignorado, não faz parte das regras: {0}', themeWarnBlocked: 'Bloqueado, formato não permitido: {0}', themeWarnContrast: 'Texto com pouco contraste com o fundo ({0}:1): pode ficar difícil de ler', themeWarnAccent: 'O ícone em cima do destaque pode ficar difícil de ver', themeSaveFailed: 'Não consegui salvar o tema', themeBy: 'por {0}', themeAnimOk: 'Animação no fundo: {0}', anim_bolhas: 'bolhas subindo', anim_neve: 'neve', anim_estrelas: 'estrelas piscando', anim_chuva: 'chuva', anim_confete: 'confete', anim_brilho: 'faixa de brilho', anim_aurora: 'aurora', skinNext: 'Trocar tema',
       waterReminder: 'Lembrete de água', waterHint: 'Avisa de tempos em tempos e conta o que você bebeu',
       waterGoal: 'Meta por dia', waterEvery: 'Lembrar a cada', waterCup: 'Tamanho do copo', water: 'Água hoje',
       waterOf: '{0} de {1}', waterDone: 'Meta batida! {0}', waterMinus: 'Tirar um copo',
@@ -91,7 +91,7 @@ window.Mose = (() => {
       hotkey: 'Shortcut to open', hotkeyHint: 'Opens the mixer even mid-game', hotkeyPress: 'Press keys…',
       hotkeyRecordHint: 'Esc cancels · Backspace turns off', hotkeyNeedMod: 'Add Ctrl or Alt',
       hotkeyBusy: 'Used by another app', hotkeyOff: 'Off',
-      kbLock: 'Lock keyboard to clean', skinGroupMine: 'My themes', themeLabTitle: 'Create a theme with AI', themeLabHint: 'Copy the kit, paste it into any AI (ChatGPT, Claude, Gemini...) along with your references: wallpaper, team, brand, guidelines, design system, an idea. Then paste the answer here. Mose checks the rules and drops anything that cannot change', themeCopyKit: 'Copy kit for AI', themePastePh: 'Paste the AI answer or a theme code someone sent you', themePreview: 'Check and preview', themeSave: 'Save and use', themeShare: 'Copy code for friends', themeDelete: 'Delete theme', themeDeleteConfirm: 'Click again to delete', themeCopied: 'Copied!', themeOk: 'All good: it follows the rules', themeErrFormat: 'No theme recipe found in this text', themeErrName: 'The theme "nome" (name) is missing', themeErrMissing: 'Missing required color {0}', themeWarnUnknown: 'Ignored, not part of the rules: {0}', themeWarnBlocked: 'Blocked, format not allowed: {0}', themeWarnContrast: 'Low text contrast with the background ({0}:1): may be hard to read', themeWarnAccent: 'The icon on the accent may be hard to see', themeSaveFailed: 'Could not save the theme', themeBy: 'by {0}', skinNext: 'Change theme',
+      kbLock: 'Lock keyboard to clean', skinGroupMine: 'My themes', themeLabTitle: 'Create a theme with AI', themeLabHint: 'Copy the kit, paste it into any AI (ChatGPT, Claude, Gemini...) along with your references: wallpaper, team, brand, guidelines, design system, an idea. Then paste the answer here. Mose checks the rules and drops anything that cannot change', themeCopyKit: 'Copy kit for AI', themePastePh: 'Paste the AI answer or a theme code someone sent you', themePreview: 'Check and preview', themeSave: 'Save and use', themeShare: 'Copy code for friends', themeDelete: 'Delete theme', themeDeleteConfirm: 'Click again to delete', themeCopied: 'Copied!', themeOk: 'All good: it follows the rules', themeErrFormat: 'No theme recipe found in this text', themeErrName: 'The theme "nome" (name) is missing', themeErrMissing: 'Missing required color {0}', themeWarnUnknown: 'Ignored, not part of the rules: {0}', themeWarnBlocked: 'Blocked, format not allowed: {0}', themeWarnContrast: 'Low text contrast with the background ({0}:1): may be hard to read', themeWarnAccent: 'The icon on the accent may be hard to see', themeSaveFailed: 'Could not save the theme', themeBy: 'by {0}', themeAnimOk: 'Background animation: {0}', anim_bolhas: 'rising bubbles', anim_neve: 'snow', anim_estrelas: 'twinkling stars', anim_chuva: 'rain', anim_confete: 'confetti', anim_brilho: 'light sweep', anim_aurora: 'aurora', skinNext: 'Change theme',
       waterReminder: 'Water reminder', waterHint: 'Reminds you now and then and counts what you drink',
       waterGoal: 'Daily goal', waterEvery: 'Remind every', waterCup: 'Glass size', water: 'Water today',
       waterOf: '{0} of {1}', waterDone: 'Goal reached! {0}', waterMinus: 'Remove a glass',
@@ -323,7 +323,11 @@ window.Mose = (() => {
     fundo: 'bg', fundo_mixer: 'bgMixer', borda: 'border', texto: 'text', texto_suave: 'subtext',
     destaque: 'accent', texto_no_destaque: 'onAccent', aneis: 'rings', trilho: 'track', barrinha: 'stow', brilho_cor: 'glow',
   };
-  const THEME_KEYS = ['mose_tema', 'nome', 'autor', 'descricao', 'cores', 'brilho', 'movimento'];
+  const THEME_KEYS = ['mose_tema', 'nome', 'autor', 'descricao', 'cores', 'brilho', 'movimento', 'animacao'];
+  // Animações prontas do fundo (a receita só escolhe uma e ajusta): o desenho é feito aqui, nunca pela IA
+  const ANIM_TYPES = ['nenhuma', 'bolhas', 'neve', 'estrelas', 'chuva', 'confete', 'brilho', 'aurora'];
+  const ANIM_SPEEDS = { lenta: 1.6, media: 1, rapida: 0.6 };
+  const ANIM_WHERE = ['ambos', 'ilha', 'mixer'];
   const GRADIENT_OK = ['bg', 'bgMixer', 'accent'];   // só estes aceitam degradê
   const REQUIRED = ['bg', 'text', 'accent'];
   const COLOR_TOKEN = /#[0-9a-f]{3,8}\b|(?:rgba?|hsla?)\(\s*[-0-9.%\s,/deg]+\)/gi;
@@ -417,12 +421,31 @@ window.Mose = (() => {
     let glow = Number(raw.brilho ?? 0.4);
     glow = Number.isFinite(glow) ? Math.min(1, Math.max(0, glow)) : 0.4;
     const motion = ['calmo', 'mola', 'elastico'].includes(raw.movimento) ? raw.movimento : 'mola';
+    let anim = null;
+    if (raw.animacao != null) {
+      const a = raw.animacao;
+      if (typeof a !== 'object' || Array.isArray(a)) warnings.push(['themeWarnBlocked', 'animacao']);
+      else {
+        for (const k of Object.keys(a)) if (!['tipo', 'cor', 'cor2', 'intensidade', 'velocidade', 'onde'].includes(k)) warnings.push(['themeWarnUnknown', 'animacao.' + k]);
+        if (!ANIM_TYPES.includes(a.tipo)) warnings.push(['themeWarnBlocked', 'animacao.tipo']);
+        else if (a.tipo !== 'nenhuma') {
+          const cor = isColor(a.cor) ? a.cor.trim() : lastColor(c.accent);
+          if (a.cor != null && !isColor(a.cor)) warnings.push(['themeWarnBlocked', 'animacao.cor']);
+          const cor2 = isColor(a.cor2) ? a.cor2.trim() : c.text;
+          if (a.cor2 != null && !isColor(a.cor2)) warnings.push(['themeWarnBlocked', 'animacao.cor2']);
+          let inten = Number(a.intensidade ?? 0.5);
+          inten = Number.isFinite(inten) ? Math.min(1, Math.max(0.1, inten)) : 0.5;
+          anim = { type: a.tipo, color: cor, color2: cor2, intensity: inten,
+            speed: ANIM_SPEEDS[a.velocidade] ? a.velocidade : 'media', where: ANIM_WHERE.includes(a.onde) ? a.onde : 'ambos' };
+        }
+      }
+    }
     // Leitura: texto sobre o fundo (pior ponta do degradê) e o ícone em cima do destaque
     const bgs = [firstColor(c.bg), lastColor(c.bg), firstColor(c.bgMixer), lastColor(c.bgMixer)];
     const ratio = Math.min(...bgs.map((b) => contrast(c.text, b)));
     if (ratio < 4.5) warnings.push(['themeWarnContrast', ratio.toFixed(1)]);
     if (contrast(c.onAccent, firstColor(c.accent)) < 3) warnings.push(['themeWarnAccent', '']);
-    return { theme: { v: 1, name, author: str(raw.autor, 40), colors: c, glow, motion }, errors, warnings };
+    return { theme: { v: 1, name, author: str(raw.autor, 40), colors: c, glow, motion, anim }, errors, warnings };
   }
 
   // Tema conferido → receita (só as cores que vieram de fato, sem as calculadas)
@@ -434,7 +457,9 @@ window.Mose = (() => {
       const v = theme.colors && theme.colors[k];
       if (typeof v === 'string' && !v.startsWith('color-mix')) cores[pt] = v;
     }
-    return { mose_tema: 1, nome: theme.name, autor: theme.author || undefined, brilho: theme.glow, movimento: theme.motion, cores };
+    const a = theme.anim;
+    const animacao = a ? { tipo: a.type, cor: a.color, cor2: a.color2, intensidade: a.intensity, velocidade: a.speed, onde: a.where } : undefined;
+    return { mose_tema: 1, nome: theme.name, autor: theme.author || undefined, brilho: theme.glow, movimento: theme.motion, animacao, cores };
   }
 
   // Receita → código para mandar aos amigos (base64 da receita)
@@ -477,7 +502,74 @@ ${S} .header .icon-btn:hover { color: ${c.text}; background: ${c.track}; }
 ${S} .slider-track, ${S} .slider:hover .slider-track { background: ${c.track}; }
 ${S} .slider-fill, ${S}.glass .slider-fill { background: ${c.accent}; box-shadow: ${glowS}; }
 ${S} .slider-thumb, ${S} .row.dragging .slider-thumb { background: ${c.text}; }
+${animCss(theme.anim, S)}`;
+  }
+
+  /* Animações do fundo: desenhadas aqui (SVG gerado com as cores já conferidas) nas camadas .deco que a ilha e o
+     mixer já têm (as mesmas da neve do Natal). Modo leve e "reduzir movimento" do Windows param tudo (base.css). */
+  function rng(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; }
+  const svgUrl = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${body}</svg>`)}")`;
+  function particles(kind, size, count, color, color2, seed) {
+    const r = rng(seed);
+    let body = '';
+    for (let i = 0; i < count; i++) {
+      const x = (r() * size).toFixed(1), y = (r() * size).toFixed(1), k = r();
+      const col = kind === 'confete' && k > 0.5 ? color2 : color;
+      if (kind === 'bolhas') {
+        const rad = (0.8 + k * 2.6).toFixed(1);
+        body += `<circle cx='${x}' cy='${y}' r='${rad}' fill='${col}' fill-opacity='.22' stroke='${col}' stroke-opacity='.85' stroke-width='.7'/>`;
+      } else if (kind === 'neve' || kind === 'estrelas') {
+        const rad = (0.6 + k * (kind === 'neve' ? 1.6 : 1)).toFixed(1);
+        body += `<circle cx='${x}' cy='${y}' r='${rad}' fill='${col}' fill-opacity='${(0.5 + k * 0.5).toFixed(2)}'/>`;
+      } else if (kind === 'chuva') {
+        body += `<line x1='${x}' y1='${y}' x2='${(x - 2).toFixed(1)}' y2='${(+y + 7 + k * 5).toFixed(1)}' stroke='${col}' stroke-opacity='${(0.4 + k * 0.5).toFixed(2)}' stroke-width='.8' stroke-linecap='round'/>`;
+      } else if (kind === 'confete') {
+        body += `<rect x='${x}' y='${y}' width='${(2 + k * 2).toFixed(1)}' height='${(1.4 + k).toFixed(1)}' fill='${col}' transform='rotate(${Math.round(k * 180)} ${x} ${y})'/>`;
+      }
+    }
+    return svgUrl(size, size, body);
+  }
+  function animCss(a, S) {
+    if (!a) return '';
+    const T = ANIM_SPEEDS[a.speed] || 1, op = (0.25 + 0.75 * a.intensity).toFixed(2);
+    const where = a.where === 'ilha' ? ' .shape' : a.where === 'mixer' ? ' .card' : '';
+    const D = `${S}${where} .deco`;
+    let css = `${S}${where ? where + ' > .deco' : ' .deco'} { display: block; position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+${S} .card > .deco { z-index: 0; }
 `;
+    const n = Math.round(6 + 18 * a.intensity);
+    const layer = (cls, size, count, seed, dir, dur) => {
+      const img = particles(a.type, size, count, a.color, a.color2, seed);
+      const from = dir === 'up' ? `top: 0; bottom: -${size}px;` : `top: -${size}px; bottom: 0;`;
+      return `${D} .${cls} { display: block; ${from} background: ${img} 0 0 / ${size}px ${size}px; opacity: ${op}; image-rendering: auto;
+  animation: ms-${dir}-${size} ${(dur * T).toFixed(1)}s linear infinite; will-change: transform; }
+@keyframes ms-${dir}-${size} { from { transform: translateY(0); } to { transform: translateY(${dir === 'up' ? -size : size}px); } }
+`;
+    };
+    if (a.type === 'bolhas') css += layer('d-snow1', 90, n, 7, 'up', 9) + layer('d-snow2', 140, Math.round(n * 0.6), 13, 'up', 6);
+    else if (a.type === 'neve') css += layer('d-snow1', 120, n, 3, 'down', 16) + layer('d-snow2', 160, Math.round(n * 0.6), 5, 'down', 10);
+    else if (a.type === 'chuva') css += layer('d-snow1', 100, n, 11, 'down', 1.6) + layer('d-snow2', 150, Math.round(n * 0.5), 17, 'down', 1.1);
+    else if (a.type === 'confete') css += layer('d-snow1', 120, n, 19, 'down', 12) + layer('d-snow2', 160, Math.round(n * 0.6), 23, 'down', 8);
+    else if (a.type === 'estrelas') {
+      const tw = (cls, size, seed, dur, delay) => `${D} .${cls} { display: block; top: 0; bottom: 0; background: ${particles('estrelas', size, n, a.color, a.color2, seed)} 0 0 / ${size}px ${size}px;
+  image-rendering: auto; animation: ms-twinkle ${(dur * T).toFixed(1)}s ease-in-out ${delay}s infinite alternate; }
+`;
+      css += tw('d-snow1', 110, 29, 2.2, 0) + tw('d-snow2', 150, 31, 3.1, -1.4) + `@keyframes ms-twinkle { from { opacity: .08; } to { opacity: ${op}; } }
+`;
+    } else if (a.type === 'brilho') {
+      css += `${D} .d-snow1 { display: block; top: 0; bottom: 0; background: linear-gradient(105deg, transparent 38%, color-mix(in srgb, ${a.color} 55%, transparent) 50%, transparent 62%) 0 0 / 250% 100% no-repeat;
+  opacity: ${op}; animation: ms-sweep ${(4.5 * T).toFixed(1)}s ease-in-out infinite; }
+@keyframes ms-sweep { 0% { background-position: 130% 0; } 60%, 100% { background-position: -40% 0; } }
+`;
+    } else if (a.type === 'aurora') {
+      css += `${D} .d-snow1 { display: block; top: 0; bottom: 0; opacity: ${op};
+  background: radial-gradient(40% 60% at 20% 30%, color-mix(in srgb, ${a.color} 55%, transparent), transparent 70%),
+    radial-gradient(45% 55% at 80% 70%, color-mix(in srgb, ${a.color2} 40%, transparent), transparent 70%) 0 0 / 200% 200%;
+  animation: ms-aurora ${(14 * T).toFixed(1)}s ease-in-out infinite alternate; }
+@keyframes ms-aurora { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+`;
+    }
+    return css;
   }
 
   // Liga (ou desliga, com null) o tema próprio na página: CSS gerado + degradê do fundo da ilha (o SVG não aceita degradê do CSS)
