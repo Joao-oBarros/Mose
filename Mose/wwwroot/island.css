@@ -1027,3 +1027,13 @@ html.side .island.stowed { --w: 6px; --h: 120px; --r: 3px; }
 .island.stowed .shape { opacity: var(--stow-op, .5); }
 .shape-svg path { transition: fill .35s ease, stroke .35s ease; }
 .island.stowed .shape-svg path { fill: var(--stow-color) !important; stroke: rgba(0, 0, 0, .35) !important; stroke-width: 1 !important; animation: none !important; }
+
+/* ---------- Mose: ilha aberta mais curta embaixo ----------
+   Menos sobra depois dos controles: as bolinhas de página sobem e a borda de baixo fica mais justa
+   (economiza ~24px do desenho, ~20px na tela). Vale para todas as páginas e temas. */
+.full { padding-bottom: 6px; }
+.dots { height: 12px; margin-top: 2px; }
+:root[data-skin="glass"] .tabbar { margin-top: 6px; }
+/* O chip do Pomodoro (na faixa das bolinhas) acompanha a faixa mais baixa */
+.pomo-chip { bottom: 2px; height: 18px; }
+.pomo-chip svg { width: 16px; height: 16px; }
