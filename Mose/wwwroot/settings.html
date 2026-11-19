@@ -118,7 +118,7 @@
           <button id="hotkeyBtn" class="hotkey-btn">Ctrl + Alt + V</button>
         </div>
       </div>
-      <p class="page-note" data-i18n="shortcutHint"></p>
+      <p class="page-note" data-i18n="shortcutHint" data-tip-for=".setting-row:has(#hotkeyBtn)"></p>
     </section>
 
     <!-- Temas: visual da ilha e do mixer (o JS monta os cartões com prévia) -->
@@ -141,7 +141,7 @@
             <span></span>
           </label>
         </div>
-        <small class="cal-status" data-i18n="themeLabHint"></small>
+        <small class="cal-status" data-i18n="themeLabHint" data-tip-for='[data-i18n="themeLabTitle"]'></small>
         <div class="btn-row"><button class="btn primary" id="themeKit" data-i18n="themeCopyKit">Copiar kit para IA</button></div>
         <textarea id="themeInput" class="text-input theme-input" spellcheck="false" data-i18n-placeholder="themePastePh"></textarea>
         <div class="btn-row"><button class="btn" id="themeCheck" data-i18n="themePreview">Conferir e ver prévia</button></div>
@@ -197,10 +197,10 @@
             <button data-value="right" role="radio" aria-checked="false" data-i18n="posRight">Direita</button>
           </div>
         </div>
-        <small class="cal-status" id="posNote" data-i18n="posBottomNote" hidden>Embaixo, a ilha fica logo acima da barra de tarefas e usa o formato flutuante</small>
-        <small class="cal-status" id="posSideNote" data-i18n="posSideNote" hidden>Na lateral, a ilha fica em pé e abre para dentro da tela</small>
+        <small class="cal-status" id="posNote" data-i18n="posBottomNote" data-tip-for='[data-i18n="islandEdge"]' hidden>Embaixo, a ilha fica logo acima da barra de tarefas e usa o formato flutuante</small>
+        <small class="cal-status" id="posSideNote" data-i18n="posSideNote" data-tip-for='[data-i18n="islandEdge"]' hidden>Na lateral, a ilha fica em pé e abre para dentro da tela</small>
         <!-- Mose: arrastar a ilha direto na tela -->
-        <small class="cal-status" data-i18n="posDragHint">Ou arraste a própria ilha: abra, puxe para baixo e leve até qualquer ponto de qualquer borda, em qualquer monitor</small>
+        <small class="cal-status" data-i18n="posDragHint" data-tip-for='[data-i18n="islandEdge"]'>Ou arraste a própria ilha: abra, puxe para baixo e leve até qualquer ponto de qualquer borda, em qualquer monitor</small>
         <!-- Monitor da ilha: um botão por monitor (só aparece com mais de um) -->
         <div id="monitorRow" hidden>
           <div class="label label-gap" data-i18n="islandMonitor">Monitor</div>
@@ -278,7 +278,7 @@
         </div>
       </div>
 
-      <p class="page-note" data-i18n="islandNote"></p>
+      <p class="page-note" data-i18n="islandNote" data-tip-for=".setting-row:has(#islandOn)"></p>
     </section>
 
     <!-- Foco: Pomodoro e lembrete para levantar (aparecem na ilha) -->
@@ -495,7 +495,7 @@
         <div class="btn-row">
           <button class="btn" id="aiRefresh" data-i18n="aiRefresh">Atualizar agora</button>
         </div>
-        <small class="cal-status" data-i18n="aiPrivacy">Usa o login que o Claude Code e o Codex já guardam neste PC. O Mose só pergunta o uso à própria Anthropic e à OpenAI, a cada 5 minutos, e não salva nem envia sua chave para mais ninguém</small>
+        <small class="cal-status" data-i18n="aiPrivacy" data-tip-for='[data-i18n="aiWhich"]'>Usa o login que o Claude Code e o Codex já guardam neste PC. O Mose só pergunta o uso à própria Anthropic e à OpenAI, a cada 5 minutos, e não salva nem envia sua chave para mais ninguém</small>
       </div>
 
       <p class="page-note needs-island" data-i18n="needsIsland"></p>

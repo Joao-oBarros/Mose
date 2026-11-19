@@ -312,6 +312,69 @@
     resetDelete();
   }
 
+  /* ---------------- Mose: explicações ao passar o mouse ----------------
+     As dicas embaixo de cada opção (e algumas notas da página) saem da tela e aparecem numa mensagem quando o mouse
+     para no nome da opção ou no controle dela (ou quando o controle recebe o foco pelo teclado). O texto continua no
+     HTML (traduzido pelo applyI18n) e é lido na hora de mostrar, então muda de idioma e respeita o que estiver escondido.
+     Ficam à vista os textos de situação: status das IAs, erros da agenda/clima, permissão das notificações e o atalho. */
+  const tipBox = document.createElement('div');
+  tipBox.className = 'tip';
+  tipBox.setAttribute('role', 'tooltip');
+  tipBox.id = 'settingsTip';
+  document.body.appendChild(tipBox);
+  const tipSources = new Map();   // elemento-alvo → textos de origem
+  let tipTimer = 0;
+
+  function addTip(target, src, label) {
+    if (!target || !src) return;
+    src.classList.add('tip-src');
+    if (!tipSources.has(target)) {
+      tipSources.set(target, []);
+      target.classList.add('has-tip');
+      (label || target).classList.add('tip-label');
+      const control = target.matches('.setting-row') ? target.querySelector('.switch, button, input, select, .stepper') : null;
+      for (const el of [label || target, control].filter(Boolean)) {
+        el.addEventListener('mouseenter', () => showTip(target, el));
+        el.addEventListener('mouseleave', hideTip);
+      }
+      target.addEventListener('focusin', () => showTip(target, label || target, 0));
+      target.addEventListener('focusout', hideTip);
+    }
+    tipSources.get(target).push(src);
+  }
+  function tipText(target) {
+    return (tipSources.get(target) || []).filter((s) => !s.hidden && s.textContent.trim()).map((s) => s.textContent.trim()).join('\n\n');
+  }
+  function showTip(target, anchor, delay = 350) {
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => {
+      const text = tipText(target);
+      if (!text) return;
+      tipBox.textContent = text;
+      const r = anchor.getBoundingClientRect();
+      tipBox.style.left = '0px'; tipBox.style.top = '0px';
+      tipBox.classList.add('show');
+      const w = tipBox.offsetWidth, h = tipBox.offsetHeight;
+      let x = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+      let y = r.bottom + 8;
+      if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 8);   // sem espaço embaixo: aparece em cima
+      tipBox.style.left = x + 'px'; tipBox.style.top = y + 'px';
+      const input = target.querySelector && target.querySelector('input');
+      if (input) input.setAttribute('aria-describedby', 'settingsTip');
+    }, delay);
+  }
+  function hideTip() { clearTimeout(tipTimer); tipBox.classList.remove('show'); }
+
+  // Dicas embaixo das opções (com tradução fixa); as de situação continuam à vista
+  document.querySelectorAll('.setting-row .setting-text > small[data-i18n]').forEach((src) => {
+    if (src.id === 'appNotesHint') return;
+    const row = src.closest('.setting-row');
+    addTip(row, src, src.parentElement.querySelector(':scope > span'));
+  });
+  // Notas soltas da página que dizem para onde vão
+  document.querySelectorAll('[data-tip-for]').forEach((src) => addTip(document.querySelector(src.dataset.tipFor), src));
+  window.addEventListener('scroll', hideTip, true);
+
   /* ---------------- Mose: "Meus temas" ----------------
      Receitas feitas por qualquer IA a partir do kit (KIT abaixo). Tudo passa pelo V.cleanTheme antes de aparecer:
      prévia, salvar e usar. O C# guarda em %APPDATA%\Mose\temas e manda a lista de volta (customThemes). */
