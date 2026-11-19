@@ -944,7 +944,7 @@ html.at-bottom .island.pomo-on.open .pomo-bubble { transform: translate(-40px, -
    O painel é desenhado no tamanho original e reduzido por igual a partir do topo (letras, capa, botões e espaços
    juntos). A largura da forma acompanha (400 × .85 = 340, igual ao OpenW do Island.cs; era .95) e o JS manda a altura já reduzida. */
 :root { --open-scale: .85; }   /* Mose: 15% menor que o desenho original */
-.island.open { --w: 340px; }
+.island.open { --w: var(--open-w, 340px); }   /* --open-w e --open-scale vêm do JS (tamanho escolhido pela pessoa) */
 .island.open .full { transform: translateX(-50%) scale(var(--open-scale)); }
 /* Embaixo a ilha aberta cresce para cima: a redução de 5% parte da borda de baixo */
 html.at-bottom .island.open .full { transform: translateX(-50%) scale(var(--open-scale)); }
@@ -1055,3 +1055,39 @@ html .island .dots { height: var(--dots-h); margin-top: var(--dots-gap); }
 @keyframes skin-btn-tilt { 0% { transform: rotate(0); } 35% { transform: rotate(-14deg); } 70% { transform: rotate(6deg); } 100% { transform: rotate(0); } }
 .full:has(.status.showing-vol) .skin-btn { opacity: 0; pointer-events: none; }
 :root.lite .skin-btn:hover svg { animation: none; }
+
+/* ---------- Mose: botão de configurações (canto oposto ao de tema) ---------- */
+.cfg-btn {
+  position: absolute; top: 2px; right: 12px; z-index: 5;   /* canto de cima à direita (o de tema fica à esquerda) */
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--subtext, #999);
+  opacity: .6; cursor: pointer; transition: opacity .2s ease, background .2s ease, color .2s ease;
+}
+.cfg-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cfg-btn:hover { opacity: 1; color: var(--text, #fff); background: rgba(255, 255, 255, .08); }
+.cfg-btn:hover svg { animation: cfg-btn-spin .8s cubic-bezier(.34, 1.56, .64, 1); }
+.cfg-btn:active svg { transform: scale(.88); }
+@keyframes cfg-btn-spin { from { transform: rotate(0); } to { transform: rotate(90deg); } }
+.full:has(.status.showing-vol) .cfg-btn { opacity: 0; pointer-events: none; }
+:root.lite .cfg-btn:hover svg { animation: none; }
+
+/* ---------- Mose: alça de tamanho ----------
+   Cantinho de baixo à direita (embaixo da tela: em cima; na lateral direita: à esquerda). Arrastar para fora
+   aumenta, para dentro diminui (75% a 130%); a ilha inteira cresce por igual. */
+.sizer {
+  position: absolute; right: 0; bottom: 0; z-index: 6;
+  width: 22px; height: 22px; display: grid; place-items: center;
+  cursor: nwse-resize; touch-action: none; opacity: .3; transition: opacity .2s ease;
+}
+.sizer i {
+  width: 9px; height: 9px; border-right: 2px solid var(--subtext, #888); border-bottom: 2px solid var(--subtext, #888);
+  border-bottom-right-radius: 4px; transform: translate(-3px, -3px);
+}
+.island.open:hover .sizer { opacity: .55; }
+.sizer:hover, .sizer.on { opacity: 1 !important; }
+html.at-bottom .sizer { bottom: auto; top: 0; cursor: nesw-resize; }
+html.at-bottom .sizer i { border-bottom: 0; border-top: 2px solid var(--subtext, #888); border-radius: 0 4px 0 0; transform: translate(-3px, 3px); }
+html.at-right .sizer { right: auto; left: 0; cursor: nesw-resize; }
+html.at-right .sizer i { border-right: 0; border-left: 2px solid var(--subtext, #888); border-radius: 0 0 0 4px; transform: translate(3px, -3px); }
+html.at-bottom.at-right .sizer i { border-bottom: 0; border-top: 2px solid var(--subtext, #888); border-radius: 4px 0 0 0; transform: translate(3px, 3px); }
+.full:has(.status.showing-vol) .sizer { opacity: 0; pointer-events: none; }

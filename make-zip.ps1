@@ -1,4 +1,4 @@
-# Gera dist\Mose-para-amigos.zip: o Mose completo, que roda sem instalar nada (já traz o .NET junto).
+﻿# Gera dist\Mose-para-amigos.zip: o Mose completo, que roda sem instalar nada (já traz o .NET junto).
 # A pessoa extrai a pasta onde quiser e abre o Mose.exe. Precisa do WebView2, que já vem no Windows 11
 # (no Windows 10 atualizado também).
 # Uso: powershell -ExecutionPolicy Bypass -File make-zip.ps1
@@ -25,8 +25,8 @@ MOSE
 3. Se aparecer "O Windows protegeu o computador": clique em "Mais informações" e depois em "Executar assim mesmo"
    (o app não tem assinatura digital, só isso).
 
-A ilha aparece no topo da tela. Passe o mouse para abrir; com ela aberta, clique, puxe para baixo e leve para
-qualquer borda. O mixer abre com Ctrl + Alt + V ou pelo ícone perto do relógio.
+A ilha aparece no topo da tela. Passe o mouse para abrir; para mudar de lugar, segure a barrinha no alto dela e leve
+para qualquer borda. O ícone de paleta na ilha e no mixer troca o tema. O mixer abre com Ctrl + Alt + V ou pelo ícone perto do relógio.
 
 Uso das IAs: aparece sozinho se você usa o Claude Code ou o Codex neste PC (ele lê o login que já está aqui).
 

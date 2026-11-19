@@ -228,6 +228,7 @@ sealed class SettingsForm : Form
                 autoHide = _settings.IslandAutoHide,
                 autoHideSec = _settings.IslandAutoHideSec,
                 stowOpacity = _settings.IslandStowOpacity,
+                islandScale = _settings.IslandScale,
                 monitor = _settings.IslandMonitor ?? "primary",
                 // Monitores da esquerda para a direita (o principal vira "primary"), para os botões da página Ilha
                 monitors = Screen.AllScreens.OrderBy(s => s.Bounds.X).ThenBy(s => s.Bounds.Y)
@@ -422,6 +423,7 @@ sealed class SettingsForm : Form
                     if (root.TryGetProperty("autoHide", out var ah)) _settings.IslandAutoHide = ah.GetBoolean();
                     _settings.IslandAutoHideSec = Get("autoHideSec", 10, 5, 300);
                     _settings.IslandStowOpacity = Get("stowOpacity", 50, 10, 100);
+                    _settings.IslandScale = Get("islandScale", 100, 75, 130);
                     if (root.TryGetProperty("monitor", out var mo) && mo.GetString() is { Length: > 0 } mon) _settings.IslandMonitor = mon;
                     if (root.TryGetProperty("posH", out var ph) && ph.GetString() is "left" or "center" or "right")
                     {

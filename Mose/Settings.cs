@@ -61,6 +61,7 @@ sealed class AppSettings
     public int IslandAutoHideSec { get; set; } = 10;
     // Mose: recolhida pela opção acima, a ilha vira uma barrinha no lugar dela; quanto ela aparece (10 a 100%)
     public int IslandStowOpacity { get; set; } = 50;
+    public int IslandScale { get; set; } = 100;   // Mose: tamanho da ilha aberta em % (75 a 130), pela alça ou nas configurações
 
     // Monitor da ilha: "primary" (principal, padrão) ou o nome do monitor no Windows (ex.: \\.\DISPLAY2); "other" = o primeiro que não é o principal
     public string IslandMonitor { get; set; } = "primary";

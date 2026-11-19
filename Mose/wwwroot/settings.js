@@ -402,7 +402,23 @@
       b.className = 'skin-card mine';
       b.dataset.skin = 'custom:' + id;
       b.setAttribute('role', 'radio');
-      b.innerHTML = '<span class="skin-prev"><span class="sp-mascot"></span><span class="sp-bar"><i></i></span><span class="sp-bar short"><i></i></span></span><span class="skin-name"></span>' + (theme.author ? '<span class="skin-tag mine"></span>' : '');
+      b.innerHTML = '<span class="skin-prev"><span class="sp-mascot"></span><span class="sp-bar"><i></i></span><span class="sp-bar short"><i></i></span></span><span class="skin-name"></span>' + (theme.author ? '<span class="skin-tag mine"></span>' : '') +
+        '<span class="skin-trash" role="button" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></span>';
+      // Mose: lixeira no cartão. Primeiro clique arma (fica vermelha), o segundo apaga; sozinha desarma em 3 s
+      const trash = b.querySelector('.skin-trash');
+      trash.title = t('themeTrash'); trash.setAttribute('aria-label', t('themeTrash'));
+      const hit = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if (!trash.classList.contains('armed')) {
+          trash.classList.add('armed'); trash.title = t('themeTrashConfirm');
+          clearTimeout(trash._t); trash._t = setTimeout(() => { trash.classList.remove('armed'); trash.title = t('themeTrash'); }, 3000);
+          return;
+        }
+        clearTimeout(trash._t);
+        post({ type: 'deleteTheme', id });
+      };
+      trash.addEventListener('click', hit);
+      trash.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') hit(e); });
       previewInto(b.querySelector('.skin-prev'), theme);
       b.querySelector('.skin-name').textContent = theme.name;
       if (theme.author) b.querySelector('.skin-tag').textContent = t('themeBy').replace('{0}', theme.author);
@@ -488,9 +504,10 @@
     standMin: [30, 45, 60, 75, 90, 120],
     autoHideSec: [5, 10, 15, 30, 60, 120, 300],   // esconder a ilha depois de (segundos)
     stowOpacity: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],   // Mose: quanto a barrinha da ilha recolhida aparece (%)
+    islandScale: [75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130],   // Mose: tamanho da ilha aberta (%)
     pomoSound: ['chime', 'drops', 'bell', 'none'],   // som do fim do Pomodoro (nomes no PomodoroSound do C#)
   };
-  let focus = { pomodoro: true, focusMin: 25, shortMin: 5, longMin: 15, every: 4, pomoSound: 'chime', osd: true, otherScreen: true, tuck: true, standUp: true, standMin: 60, autoHide: false, autoHideSec: 10, stowOpacity: 50, monitor: 'primary', monitors: [], posH: 'center', posV: 'top' };
+  let focus = { pomodoro: true, focusMin: 25, shortMin: 5, longMin: 15, every: 4, pomoSound: 'chime', osd: true, otherScreen: true, tuck: true, standUp: true, standMin: 60, autoHide: false, autoHideSec: 10, stowOpacity: 50, islandScale: 100, monitor: 'primary', monitors: [], posH: 'center', posV: 'top' };
 
   const fmtFocus = (v, unit) => unit === 'sound' ? t('snd_' + v) : unit === 'cycles' ? `${v} ${t('pomoEveryUnit')}`
     : unit === 'time' ? V.fmtMin(v) : unit === 'sec' ? (v < 60 ? `${v} s` : V.fmtMin(v / 60)) : unit === 'pct' ? `${v}%` : `${v} min`;

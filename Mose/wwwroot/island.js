@@ -850,6 +850,62 @@
   // Mose: a alça é o único jeito de mover a ilha. Apertou nela → o C# solta a ilha da borda e ela segue o mouse
   // até soltar o botão (encaixa na borda mais perto, em qualquer monitor).
   $('skinBtn').addEventListener('click', () => post({ type: 'cycleSkin' }));   // Mose: próximo tema
+  $('cfgBtn').addEventListener('click', () => post({ type: 'openSettings' }));   // Mose: abre as configurações
+
+  // Mose: tamanho da ilha aberta (75% a 130%). O painel é desenhado num tamanho só e ampliado/reduzido por igual
+  // (--open-scale); a largura da forma acompanha (--open-w). O C# salva quando a pessoa solta a alça.
+  const SCALE_MIN = .75, SCALE_MAX = 1.3;
+  let userScale = 1;
+  function applyScale(u) {
+    userScale = Math.min(SCALE_MAX, Math.max(SCALE_MIN, u));
+    const r = document.documentElement.style;
+    r.setProperty('--open-scale', String(+(0.85 * userScale).toFixed(4)));
+    r.setProperty('--open-w', Math.round(340 * userScale) + 'px');
+    reportHeight();
+    springTo();   // a forma (largura) acompanha com a mesma mola
+  }
+  window.__applyScale = applyScale;
+  let sizing = null;
+  const sizer = $('sizer');
+  sizer.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || mode !== 'open') return;
+    e.preventDefault(); e.stopPropagation();
+    const html = document.documentElement.classList;
+    const side = html.contains('side');
+    sizing = {
+      x: e.screenX, y: e.screenY, s0: userScale, raf: 0, s: userScale,
+      // para onde é "para fora": direita/baixo, ou o contrário na lateral direita / embaixo da tela
+      sx: html.contains('at-right') ? -1 : 1, sy: html.contains('at-bottom') ? -1 : 1,
+      // a ilha cresce dos dois lados a partir do centro (largura em cima/embaixo; altura nas laterais)
+      w: 340 * userScale / (side ? 1 : 2), h: Math.max(80, lastH) / (side ? 2 : 1),
+    };
+    sizer.classList.add('on');
+    sizer.setPointerCapture(e.pointerId);
+    post({ type: 'resizeStart' });
+  });
+  sizer.addEventListener('pointermove', (e) => {
+    if (!sizing) return;
+    const gx = sizing.sx * (e.screenX - sizing.x) / sizing.w, gy = sizing.sy * (e.screenY - sizing.y) / sizing.h;
+    sizing.s = Math.round(Math.min(SCALE_MAX, Math.max(SCALE_MIN, sizing.s0 * (1 + (gx + gy) / 2))) * 100) / 100;
+    if (sizing.raf) return;
+    sizing.raf = requestAnimationFrame(() => {
+      if (!sizing) return;
+      sizing.raf = 0;
+      applyScale(sizing.s);
+      post({ type: 'resize', s: sizing.s });
+    });
+  });
+  const endSize = () => {
+    if (!sizing) return;
+    cancelAnimationFrame(sizing.raf);
+    applyScale(sizing.s);
+    post({ type: 'resize', s: sizing.s, end: true });
+    sizing = null;
+    sizer.classList.remove('on');
+  };
+  sizer.addEventListener('pointerup', endSize);
+  sizer.addEventListener('pointercancel', endSize);
+  sizer.addEventListener('dblclick', (e) => { e.stopPropagation(); applyScale(1); post({ type: 'resize', s: 1, end: true }); });
 
   $('grip').addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || mode !== 'open') return;
@@ -864,7 +920,7 @@
   let drag = null;
   const rubber = (dx) => Math.sign(dx) * Math.min(60, Math.abs(dx) * 0.4);   // a página vem junto, mas "pesada"
   $('full').addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || mode !== 'open' || e.target.closest('button, .dots, .bar.seekable, .cover, .grip')) return;
+    if (e.button !== 0 || mode !== 'open' || e.target.closest('button, .dots, .bar.seekable, .cover, .grip, .sizer')) return;
     const cur = pages()[page];
     drag = { x: e.clientX, y: e.clientY, dx: 0, moved: false, cur };
     drag.hold = setTimeout(() => {   // segurou sem arrastar: abre o mixer
@@ -1101,6 +1157,7 @@
         document.documentElement.dataset.skin = m.skin || 'default';
         if (V.useSkin) V.useSkin(m.skin, m.customTheme, m.codeAllowed);   // carrega só o arquivo desse tema (ou monta o tema próprio)
         document.documentElement.style.setProperty('--stow-op', String(m.stowOpacity ?? .5));   // Mose: barrinha da ilha recolhida
+        if (!sizing && typeof m.scale === 'number' && m.scale !== userScale) applyScale(m.scale);   // Mose: tamanho da ilha aberta
         tabPos = null; tabKey = ''; setTimeout(showPages, 0);                   // tema (Configurações → Temas)           // embaixo (acima da barra de tarefas): cresce para cima
         pomoOn = m.pomodoro !== false;
         V.applyI18n(lang);

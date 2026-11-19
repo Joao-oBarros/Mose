@@ -30,7 +30,16 @@ sealed class IslandForm : Form
     // Precisam bater com o island.css (--closed-w, --tuck-w, --open-w, --ear...).
     const int Ear = 10;
     // Visual do Figma (10/11/2026): maior que antes, para os elementos respirarem. Precisa bater com o island.css.
-    const int ClosedW = 270, ClosedH = 50, IdleH = 58, TuckW = 130, TuckH = 6, OpenW = 340, NoticeW = 400, NoticeH = 50;
+    const int ClosedW = 270, ClosedH = 50, IdleH = 58, TuckW = 130, TuckH = 6, NoticeW = 400, NoticeH = 50;
+    // Mose: a ilha aberta pode ser maior ou menor (alça no canto ou Configurações → Ilha). Tudo cresce por igual
+    // (o painel inteiro é reduzido/ampliado no CSS), então os botões e textos nunca se desencaixam.
+    const int OpenBaseW = 340;
+    const double ScaleMin = .75, ScaleMax = 1.30;
+    double? _liveScale;      // enquanto a pessoa arrasta a alça
+    bool _resizing;
+    double UScale => _liveScale ?? Math.Clamp(AppSettings.Current.IslandScale, 75, 130) / 100.0;
+    int OpenW => (int)Math.Round(OpenBaseW * UScale);
+    int OpenMaxH => (int)Math.Round(400 * Math.Max(1, UScale));
     const int ActW = 330;              // largura da faixa de uma atividade (carregador, fone, microfone/câmera em uso)
     const int BubbleW = 50, BubbleGap = 8;   // bolha do Pomodoro ao lado da ilha fechada (o JS avisa quando ela aparece)
     const int FloatGap = 8;            // ilha flutuante: distância da borda de cima da tela
@@ -235,7 +244,8 @@ sealed class IslandForm : Form
         SetBounds(box.X, box.Y, box.Width, box.Height);
         // WebView do tamanho da maior ilha possível, sempre no mesmo lugar da tela: só a posição dele dentro da janela muda.
         // Embaixo, ele fica preso pela borda de baixo (a ilha cresce para cima).
-        int webW = (int)Math.Round((Math.Max(OpenW, NoticeW) + 2 * Ear) * k), webH = (int)Math.Round((400 + MoveSlack) * k);
+        // Mose: do tamanho da maior ilha que a alça permite, para nada ser cortado enquanto ela cresce
+        int webW = (int)Math.Round((Math.Max(OpenBaseW * ScaleMax, NoticeW) + 2 * Ear) * k), webH = (int)Math.Round((400 * ScaleMax + MoveSlack) * k);
         var web = IslandBox(webW, webH, k);
         if (AtBottom) web.Y = box.Bottom - webH;
         var wb = new Rectangle(web.X - box.X, web.Y - box.Y, webW, webH);
@@ -263,7 +273,7 @@ sealed class IslandForm : Form
             // espaço para a ilha aberta mais alta (400) crescer para cima e para baixo sem sair da tela
             var wa = scr.WorkingArea;
             int gap = (int)Math.Round(FloatGap * k), ear = (int)Math.Round(Ear * k);
-            int halfH = (int)Math.Round(200 * k) + gap;
+            int halfH = (int)Math.Round(OpenMaxH / 2f * k) + gap;
             int minCy = wa.Top + halfH, maxCy = wa.Bottom - halfH;
             int cy = _dragging ? _dragCy
                 : s.IslandPosY >= 0 ? wa.Top + (int)Math.Round(s.IslandPosY * wa.Height)
@@ -347,7 +357,7 @@ sealed class IslandForm : Form
         if (AtSide)
         {
             var wa = scr.WorkingArea;
-            int halfH = (int)Math.Round((200 + FloatGap) * k);
+            int halfH = (int)Math.Round((OpenMaxH / 2f + FloatGap) * k);
             int cy = Math.Clamp(_dragCy, wa.Top + halfH, Math.Max(wa.Top + halfH, wa.Bottom - halfH));
             s.IslandPosY = Math.Round((cy - wa.Top) / (double)wa.Height, 4);
         }
@@ -1416,7 +1426,7 @@ sealed class IslandForm : Form
     void PostSettings()
     {
         var s = AppSettings.Current;
-        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, side = AtLeft ? "left" : AtRight ? "right" : "", skin = s.Skin, customTheme = CustomThemes.ForSkin(s.Skin), codeAllowed = CodeGuard.Allowed, stowOpacity = s.IslandStowOpacity / 100.0 });
+        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, side = AtLeft ? "left" : AtRight ? "right" : "", skin = s.Skin, customTheme = CustomThemes.ForSkin(s.Skin), codeAllowed = CodeGuard.Allowed, stowOpacity = s.IslandStowOpacity / 100.0, scale = Math.Clamp(s.IslandScale, 75, 130) / 100.0 });
     }
 
     // Estado do Pomodoro: a ilha conta o tempo sozinha a partir de "leftMs" (nada vem do C# a cada segundo)
@@ -1490,8 +1500,35 @@ sealed class IslandForm : Form
                     break;
 
                 case "height":   // altura da ilha aberta (muda com a página e com a água)
-                    _openH = Math.Clamp((int)Math.Ceiling(root.GetProperty("h").GetDouble()), 80, 400);
-                    if (_mode == Mode.Open) MoveTo(Mode.Open);
+                    _openH = Math.Clamp((int)Math.Ceiling(root.GetProperty("h").GetDouble()), 60, (int)(400 * ScaleMax));
+                    if (_mode == Mode.Open && !_resizing) MoveTo(Mode.Open);
+                    break;
+
+                case "resizeStart":   // Mose: apertou a alça de tamanho: a janela fica do tamanho máximo até soltar (nada é cortado)
+                    if (_mode != Mode.Open) break;
+                    _resizing = true;
+                    _collapse.Stop();
+                    PlaceSize(new Size((int)Math.Ceiling(OpenBaseW * ScaleMax), (int)Math.Ceiling(400 * ScaleMax)), MoveSlack);
+                    break;
+
+                case "resize":   // Mose: novo tamanho (durante o arraste e ao soltar; clique duplo volta a 100%)
+                {
+                    double sc = Math.Clamp(root.GetProperty("s").GetDouble(), ScaleMin, ScaleMax);
+                    if (!(root.TryGetProperty("end", out var en) && en.GetBoolean())) { _liveScale = sc; break; }
+                    _liveScale = null;
+                    _resizing = false;
+                    AppSettings.Current.IslandScale = (int)Math.Round(sc * 100);
+                    AppSettings.Current.Save();
+                    if (_mode == Mode.Open) Place(Mode.Open);
+                    var bx = Bounds; bx.Inflate(4, 4);
+                    if (!bx.Contains(Cursor.Position)) { _hover = false; _collapse.Stop(); _collapse.Start(); }
+                    PostSettings();
+                    SettingsForm.IslandMoved();   // a página Ilha das configurações mostra o tamanho novo
+                    break;
+                }
+
+                case "openSettings":   // Mose: botão de engrenagem da ilha aberta
+                    SettingsForm.ShowWindow();
                     break;
 
                 case "dragStart":   // Mose: puxou a ilha aberta para cima/baixo → arrastar pelas bordas
@@ -1499,7 +1536,7 @@ sealed class IslandForm : Form
                     break;
 
                 case "hover":    // mouse entrou/saiu da ilha
-                    if (_dragging) break;   // arrastando, a ilha fica fechada mesmo com o mouse em cima
+                    if (_dragging || _resizing) break;   // arrastando (a ilha ou a alça de tamanho): ignora   // arrastando, a ilha fica fechada mesmo com o mouse em cima
                     _hover = root.GetProperty("on").GetBoolean();
                     if (_hover && !_notice) { _collapse.Stop(); SetMode(Mode.Open); }   // com aviso na tela, fica a faixa (os botões não saem do lugar)
                     else if (!_notice) { _collapse.Stop(); _collapse.Start(); }

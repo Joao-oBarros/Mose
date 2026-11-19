@@ -289,3 +289,17 @@ body.settings-page { font-size: 12.5px; background: var(--bg); }
 }
 .tip.show { opacity: 1; transform: none; }
 [data-scheme="light"] .tip { box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+
+/* ---------- Mose: lixeira nos "Meus temas" ----------
+   Canto de cima da prévia. Aparece ao passar o mouse no cartão; o primeiro clique deixa vermelha, o segundo apaga. */
+.skin-card.mine .skin-trash {
+  position: absolute; top: 6px; right: 6px; z-index: 2;
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
+  background: rgba(0, 0, 0, .55); color: #fff; opacity: 0; cursor: pointer;
+  transition: opacity .15s ease-out, background .15s ease-out, transform .15s ease-out;
+}
+.skin-card.mine .skin-trash svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.skin-card.mine:hover .skin-trash, .skin-card.mine .skin-trash:focus-visible, .skin-card.mine .skin-trash.armed { opacity: 1; }
+.skin-card.mine .skin-trash:hover { background: rgba(0, 0, 0, .8); }
+.skin-card.mine .skin-trash.armed { background: #e5484d; transform: scale(1.08); }
+@media (hover: none) { .skin-card.mine .skin-trash { opacity: .85; } }
