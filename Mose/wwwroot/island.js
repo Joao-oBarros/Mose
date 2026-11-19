@@ -1045,6 +1045,13 @@
     if (!dgP || still) { dgP = { h: dgGoal, t: dgGoal, a: dgGoal, b: dgGoal }; dgV = { h: 0, t: 0, a: 0, b: 0 }; dgDraw(); return; }
     if (!dgRaf) { dgT = performance.now(); dgRaf = requestAnimationFrame(dgStep); }
   }
+  // Mose: o painel mudou de forma (em pé na lateral, outra página mais alta): a gota acompanha o lugar das bolinhas
+  new ResizeObserver(() => {
+    if (!dgCount) return;
+    const dots = $('dots'), w = +dg.svg.getAttribute('width');
+    dg.svg.style.left = (dots.offsetLeft + dots.offsetWidth / 2 - w / 2) + 'px';
+    dg.svg.style.top = dots.offsetTop + 'px';
+  }).observe($('full'));
   // frente dura, trás mole, gotinhas mais moles ainda
   const DG_SPRINGS = { h: [520, 34], t: [200, 22], a: [130, 15], b: [90, 12] };
   function dgStep(now) {
@@ -1201,11 +1208,13 @@
   // em vez de pular: puxar rápido estica um pouquinho e assenta. O C# salva quando a mola para depois de soltar.
   const SCALE_MIN = .75, SCALE_MAX = 1.3;
   let userScale = 1, scaleGoal = 1, scaleVel = 0, scaleRaf = 0, scaleT = 0, scaleLive = false, scaleSave = false;
+  // Mose: nas laterais o painel aberto fica em pé (desenhado com 232 de largura em vez de 400; SidePanelW no Island.cs)
+  const panelW = () => document.documentElement.classList.contains('side') ? 232 : 400;
   function setScaleVars(u) {
     userScale = u;
     const k = 0.85 * u, r = document.documentElement.style;
     r.setProperty('--open-scale', String(+k.toFixed(4)));
-    r.setProperty('--open-w', (340 * u).toFixed(2) + 'px');
+    r.setProperty('--open-w', (panelW() * 0.85 * u).toFixed(2) + 'px');
     // altura calculada aqui (sem esperar o ResizeObserver): a forma acompanha no mesmo quadro
     const h = $('full').offsetHeight * k;
     island.style.setProperty('--open-h', h.toFixed(2) + 'px');
@@ -1254,7 +1263,7 @@
       // para onde é "para fora": direita/baixo, ou o contrário na lateral direita / embaixo da tela
       sx: html.contains('at-right') ? -1 : 1, sy: html.contains('at-bottom') ? -1 : 1,
       // a ilha cresce dos dois lados a partir do centro (largura em cima/embaixo; altura nas laterais)
-      w: 340 * scaleGoal / (side ? 1 : 2), h: Math.max(80, lastH) / (side ? 2 : 1),
+      w: panelW() * 0.85 * scaleGoal / (side ? 1 : 2), h: Math.max(80, lastH) / (side ? 2 : 1),
     };
     sizer.classList.add('on');
     sizer.setPointerCapture(e.pointerId);
@@ -1735,6 +1744,7 @@
         document.documentElement.classList.toggle('side', m.side === 'left' || m.side === 'right');
         document.documentElement.classList.toggle('at-left', m.side === 'left');
         document.documentElement.classList.toggle('at-right', m.side === 'right');
+        setScaleVars(userScale);   // em pé ou deitada: a largura da forma muda junto
         document.documentElement.classList.toggle('tuck-line', !!m.tuckLine);   // em cima das abas: tracinho que abre com clique
         document.documentElement.dataset.skin = m.skin || 'default';
         if (V.useSkin) V.useSkin(m.skin, m.customTheme, m.codeAllowed);   // carrega só o arquivo desse tema (ou monta o tema próprio)

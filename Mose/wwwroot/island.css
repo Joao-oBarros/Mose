@@ -1388,3 +1388,32 @@ html .island.open.sizing .full { transition: none !important; }
    Na lateral direita da tela a alça de tamanho vai para a esquerda, então o botão de monitor passa para a direita. */
 #gearBtn { display: none !important; }
 html.at-right .full-tools { left: auto; right: 14px; }
+
+/* =========================================================
+   Mose: ilha aberta EM PÉ nas laterais (19/11/2026)
+   Na borda esquerda/direita o painel sai alto e estreito (232 de largura no desenho, igual ao SidePanelW do
+   Island.cs), em vez do painel deitado de cima/baixo. Player: capa grande em cima, nome embaixo, tempo e controles.
+   As outras páginas empilham o cabeçalho (ícone, título e o que fica à direita) para caber na largura.
+   ========================================================= */
+html.side .full { width: 232px; padding: 30px 14px 12px; }
+html.side .page-arrow { top: 62px; margin-top: 0; }
+/* Player */
+html.side .track { flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+html.side .cover { width: 150px; height: 150px; border-radius: 18px; }
+html.side .cover svg { width: 40px; height: 40px; }
+html.side .meta { width: 100%; justify-items: center; }
+html.side .meta b, html.side .meta span { max-width: 100%; }
+html.side .track .wave { position: absolute; top: 4px; right: 4px; }
+html.side .progress { margin-top: 10px; gap: 8px; }
+html.side .controls { margin-top: 6px; }
+html.side .controls button { width: 34px; }
+html.side .controls { gap: 0; }
+html.side .controls .side { width: 32px; }
+/* Outras páginas: cabeçalho em coluna, centralizado */
+html.side .focus-head, html.side .todo-head, html.side .devs-head, html.side .agenda-head { flex-wrap: wrap; justify-content: center; text-align: center; }
+html.side .focus-text, html.side .todo-title, html.side .devs-title { flex-basis: 100%; justify-items: center; }
+html.side .focus-time { flex-basis: 100%; text-align: center; }
+html.side .dev-bar { width: 44px; }
+html.side .dev-ico { width: 24px; }
+html.side .progress { font-size: 11.5px; }
+html.side .devs-list, html.side .todo-list { overflow-x: hidden; }
