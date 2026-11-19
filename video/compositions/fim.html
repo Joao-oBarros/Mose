@@ -1,0 +1,47 @@
+<template>
+  <style>
+    @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+    @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Light.ttf"); font-weight: 300; }
+    #root { position: absolute; inset: 0; }
+    .fi-tela { position: absolute; left: 60px; top: 520px; width: 960px; height: 790px; border-radius: 44px; overflow: hidden; }
+    .fi-ilha { position: absolute; left: 0; top: 0; width: 960px; height: 408px; }
+    /* mascote do Mose: o mesmo desenho em pixel art do app (shared.js, MASCOT_PX) */
+    #fi-mascote { position: absolute; left: 380px; top: 690px; width: 320px; height: 220px; }
+    #fi-mascote svg { width: 320px; height: 220px; overflow: visible; }
+    #fi-marca { position: absolute; left: 60px; top: 950px; width: 960px; text-align: center; font: 700 168px/1 "Sora", sans-serif; letter-spacing: -0.05em; color: #fff; }
+    #fi-frase { position: absolute; left: 60px; top: 1140px; width: 960px; text-align: center; font: 300 46px/1.2 "Sora", sans-serif; color: rgba(255,255,255,.82); }
+    #fi-marca span { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="fim" data-width="1080" data-height="1920">
+    <div class="fi-tela">
+      <video id="fi-v1" class="clip fi-ilha" src="assets/clips/ilha-mascote.webm" muted playsinline data-start="0" data-duration="2.6" data-track-index="0"></video>
+      <video id="fi-v2" class="clip fi-ilha" src="assets/clips/ilha-fechada.webm" muted playsinline data-start="2.6" data-duration="3.9" data-track-index="0"></video>
+    </div>
+    <div id="fi-mascote" class="clip" data-start="0.9" data-duration="5.6" data-track-index="1" data-layout-allow-overflow>
+      <svg viewBox="0 -1 16 11" shape-rendering="crispEdges">
+        <g id="fi-corpo">
+          <rect x="2" y="0" width="12" height="1" fill="#f9f9f9"/><rect x="1" y="1" width="14" height="1" fill="#f9f9f9"/><rect x="0" y="2" width="16" height="1" fill="#f9f9f9"/><rect x="0" y="3" width="16" height="1" fill="#f9f9f9"/><rect x="0" y="4" width="16" height="1" fill="#f9f9f9"/><rect x="0" y="5" width="16" height="1" fill="#f9f9f9"/><rect x="0" y="6" width="16" height="1" fill="#f9f9f9"/><rect x="0" y="7" width="16" height="1" fill="#f9f9f9"/><rect x="0" y="8" width="1" height="1" fill="#c9ced6"/><rect x="1" y="8" width="14" height="1" fill="#f9f9f9"/><rect x="15" y="8" width="1" height="1" fill="#c9ced6"/><rect x="1" y="9" width="14" height="1" fill="#c9ced6"/>
+          <g id="fi-feliz"><rect x="3" y="3" width="2" height="1" fill="#002e5f"/><rect x="11" y="3" width="2" height="1" fill="#002e5f"/><rect x="2" y="4" width="1" height="1" fill="#002e5f"/><rect x="5" y="4" width="1" height="1" fill="#002e5f"/><rect x="10" y="4" width="1" height="1" fill="#002e5f"/><rect x="13" y="4" width="1" height="1" fill="#002e5f"/></g>
+          <g id="fi-aberto"><rect x="3" y="2" width="2" height="1" fill="#002e5f"/><rect x="11" y="2" width="2" height="1" fill="#002e5f"/><rect x="3" y="3" width="2" height="1" fill="#0d4077"/><rect x="11" y="3" width="2" height="1" fill="#0d4077"/><rect x="3" y="4" width="2" height="1" fill="#3d6a99"/><rect x="11" y="4" width="2" height="1" fill="#3d6a99"/><rect x="3" y="5" width="2" height="1" fill="#a9c0d9"/><rect x="11" y="5" width="2" height="1" fill="#a9c0d9"/></g>
+        </g>
+      </svg>
+    </div>
+    <h1 id="fi-marca" class="clip" data-start="1.5" data-duration="5" data-track-index="2"><span id="fi-m">Mose</span></h1>
+    <p id="fi-frase" class="clip" data-start="2" data-duration="4.5" data-track-index="3">Sua ilha no Windows.</p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // o mascote sai da ilha e pula para o centro, feliz; depois abre os olhos
+    tl.fromTo("#fi-mascote", { x: -228, y: -237, scale: 0.16, transformOrigin: "50% 50%" }, { x: 0, y: 0, scale: 1, duration: 0.7, ease: "back.out(1.6)" }, 0.9);
+    tl.set("#fi-corpo", { y: 0 }, 0);
+    tl.to("#fi-corpo", { y: -0.8, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1 }, 1.65);
+    tl.set("#fi-aberto", { opacity: 0 }, 0);
+    tl.set("#fi-feliz", { opacity: 1 }, 0);
+    tl.set("#fi-feliz", { opacity: 0 }, 2.6);
+    tl.set("#fi-aberto", { opacity: 1 }, 2.6);
+    tl.fromTo("#fi-m", { clipPath: "inset(0 100% 0 0)", y: 10 }, { clipPath: "inset(0 0% 0 0)", y: 0, duration: 0.6, ease: "power3.out" }, 1.5);
+    tl.fromTo("#fi-frase", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 2.0);
+    tl.to("#fi-corpo", { y: -0.6, duration: 0.15, ease: "power2.out", yoyo: true, repeat: 1 }, 4.2);
+    window.__timelines["fim"] = tl;
+  </script>
+</template>

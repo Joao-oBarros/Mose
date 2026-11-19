@@ -1,0 +1,51 @@
+<template>
+  <style>
+    @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+    @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Regular.ttf"); font-weight: 400; }
+    #root { position: absolute; inset: 0; }
+    .ia-tela { position: absolute; left: 60px; top: 520px; width: 960px; height: 790px; border-radius: 44px; overflow: hidden; }
+    #ia-zoom { position: absolute; left: 0; top: 0; width: 960px; height: 790px; }
+    .ia-ilha { position: absolute; left: 0; top: 0; width: 960px; height: 408px; }
+    #ia-titulo { position: absolute; left: 60px; top: 312px; width: 960px; text-align: center; font: 700 76px/1.04 "Sora", sans-serif; letter-spacing: -0.03em; color: #fff; }
+    #ia-titulo span { display: inline-block; }
+    .ia-tag {
+      position: absolute; top: 810px; height: 92px; padding: 0 30px; border-radius: 46px;
+      display: flex; align-items: center; gap: 16px; background: rgba(12, 10, 20, 0.82);
+      box-shadow: 0 0 0 1.5px rgba(255,255,255,.12), 0 18px 40px rgba(0,0,0,.4);
+      font: 400 34px/1 "Sora", sans-serif; color: #cfcbe0; white-space: nowrap;
+    }
+    .ia-tag b { font-weight: 700; color: #fff; font-size: 40px; }
+    #ia-tag-claude { left: 230px; }
+    #ia-tag-codex { left: 560px; top: 930px; }
+    .ia-linha { position: absolute; width: 3px; background: rgba(255,255,255,.55); border-radius: 2px; transform-origin: 50% 0; }
+  </style>
+  <div id="root" data-composition-id="ia" data-width="1080" data-height="1920">
+    <div class="ia-tela">
+      <div id="ia-zoom">
+        <video id="ia-fecha" class="clip ia-ilha" src="assets/clips/ilha-fecha.webm" muted playsinline data-start="0" data-duration="2" data-track-index="0"></video>
+        <video id="ia-fechada" class="clip ia-ilha" src="assets/clips/ilha-fechada.webm" muted playsinline data-start="2" data-media-start="0.4" data-duration="3.5" data-track-index="0"></video>
+      </div>
+    </div>
+    <div id="ia-tags" class="clip" data-start="2.6" data-duration="2.9" data-track-index="2">
+      <i class="ia-linha" id="ia-l1" style="left: 619px; top: 622px; height: 186px"></i>
+      <i class="ia-linha" id="ia-l2" style="left: 732px; top: 622px; height: 308px"></i>
+      <div class="ia-tag" id="ia-tag-claude"><span>Claude · sessão</span><b>46%</b></div>
+      <div class="ia-tag" id="ia-tag-codex"><span>Codex · sessão</span><b>18%</b></div>
+    </div>
+    <h1 id="ia-titulo" class="clip" data-start="0" data-duration="5.5" data-track-index="1">
+      <span id="ia-t1">Seu uso do Claude</span><br /><span id="ia-t2">e do Codex à vista.</span>
+    </h1>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(["#ia-t1", "#ia-t2"], { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out", stagger: 0.08 }, 0.05);
+    tl.to("#ia-titulo", { y: -30, opacity: 0, duration: 0.35, ease: "power2.in" }, 5.1);
+    // a ilha fecha e mostra os anéis; aproxima nos anéis (Claude e Codex)
+    tl.fromTo("#ia-zoom", { scale: 1, transformOrigin: "615px 60px" }, { scale: 1.75, duration: 0.6, ease: "power3.inOut" }, 2.05);
+    tl.fromTo(["#ia-l1", "#ia-l2"], { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "power2.out", stagger: 0.06 }, 2.6);
+    tl.fromTo(["#ia-tag-claude", "#ia-tag-codex"], { y: 30, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)", stagger: 0.08 }, 2.8);
+    tl.to("#ia-zoom", { scale: 1, duration: 0.45, ease: "power3.inOut" }, 5.0);
+    tl.to("#ia-tags", { opacity: 0, duration: 0.25 }, 5.0);
+    window.__timelines["ia"] = tl;
+  </script>
+</template>

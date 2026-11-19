@@ -1,0 +1,71 @@
+<template>
+  <style>
+    @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+    @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Regular.ttf"); font-weight: 400; }
+    #root { position: absolute; inset: 0; }
+    .te-tela { position: absolute; left: 60px; top: 520px; width: 960px; height: 790px; border-radius: 44px; overflow: hidden; }
+    /* papel de parede que acompanha cada tema */
+    .te-fundo { position: absolute; inset: 0; opacity: 0; }
+    #te-f1 { background: radial-gradient(80% 60% at 50% 100%, #2b4a8a, transparent 70%), linear-gradient(180deg, #0a1030, #13244f); }
+    #te-f2 { background: radial-gradient(70% 60% at 50% 100%, #ffb15e, transparent 70%), linear-gradient(180deg, #2a1d4a, #6e3a72 55%, #d9636a); }
+    #te-f3 { background: radial-gradient(70% 60% at 50% 100%, #ff6fa8, transparent 70%), linear-gradient(180deg, #2a2456, #5a3382 50%, #a8477f); }
+    #te-f4 { background: radial-gradient(70% 60% at 50% 100%, #e0283f, transparent 70%), linear-gradient(180deg, #2a0b14, #5c1226); }
+    #te-f5 { background: radial-gradient(70% 60% at 50% 100%, #7fb0ff, transparent 70%), linear-gradient(180deg, #1b2534, #3a4e6b); }
+    #te-f6 { background: radial-gradient(80% 60% at 50% 100%, #3a3f7a, transparent 70%), linear-gradient(180deg, #05060f, #151a3a); }
+    .te-ilha { position: absolute; left: 0; top: 0; width: 960px; height: 408px; }
+    #te-titulo { position: absolute; left: 60px; top: 312px; width: 960px; text-align: center; font: 700 76px/1.04 "Sora", sans-serif; letter-spacing: -0.03em; color: #fff; }
+    #te-titulo2 { position: absolute; left: 60px; top: 312px; width: 960px; text-align: center; font: 700 76px/1.04 "Sora", sans-serif; letter-spacing: -0.03em; color: #fff; }
+    #te-titulo span, #te-titulo2 span { display: inline-block; }
+    .te-nome {
+      position: absolute; left: 60px; top: 1010px; width: 960px; text-align: center;
+      font: 400 44px/1 "Sora", sans-serif; color: rgba(255,255,255,.92); letter-spacing: -0.01em;
+    }
+    .te-nome b { display: inline-block; padding: 22px 38px; border-radius: 60px; background: rgba(0,0,0,.38); box-shadow: 0 0 0 1.5px rgba(255,255,255,.14); font-weight: 400; }
+  </style>
+  <div id="root" data-composition-id="temas" data-width="1080" data-height="1920">
+    <div class="te-tela">
+      <div class="te-fundo" id="te-f1"></div><div class="te-fundo" id="te-f2"></div><div class="te-fundo" id="te-f3"></div>
+      <div class="te-fundo" id="te-f4"></div><div class="te-fundo" id="te-f5"></div><div class="te-fundo" id="te-f6"></div>
+      <video id="te-v1" class="clip te-ilha" src="assets/clips/tema-snowy.webm" muted playsinline data-start="0" data-media-start="0.1" data-duration="1.3" data-track-index="0"></video>
+      <video id="te-v2" class="clip te-ilha" src="assets/clips/tema-sunset.webm" muted playsinline data-start="1.3" data-media-start="0.1" data-duration="1.3" data-track-index="0"></video>
+      <video id="te-v3" class="clip te-ilha" src="assets/clips/tema-miami.webm" muted playsinline data-start="2.6" data-media-start="0.1" data-duration="1.3" data-track-index="0"></video>
+      <video id="te-v4" class="clip te-ilha" src="assets/clips/tema-candy.webm" muted playsinline data-start="3.9" data-media-start="0.1" data-duration="1.3" data-track-index="0"></video>
+      <video id="te-v5" class="clip te-ilha" src="assets/clips/tema-glass.webm" muted playsinline data-start="5.2" data-media-start="0.1" data-duration="1.3" data-track-index="0"></video>
+      <video id="te-v6" class="clip te-ilha" src="assets/clips/tema-sleigh.webm" muted playsinline data-start="6.5" data-media-start="0.1" data-duration="1.3" data-track-index="0"></video>
+      <video id="te-v7" class="clip te-ilha" src="assets/clips/ilha-aberta.webm" muted playsinline data-start="7.8" data-media-start="0.5" data-duration="2.7" data-track-index="0"></video>
+    </div>
+    <!-- nomes dos temas como aparecem nas configurações do Mose -->
+    <div id="te-n1" class="clip te-nome" data-start="0" data-duration="1.3" data-track-index="2"><b>Noite de neve</b></div>
+    <div id="te-n2" class="clip te-nome" data-start="1.3" data-duration="1.3" data-track-index="2"><b>Pôr do sol</b></div>
+    <div id="te-n3" class="clip te-nome" data-start="2.6" data-duration="1.3" data-track-index="2"><b>Miami</b></div>
+    <div id="te-n4" class="clip te-nome" data-start="3.9" data-duration="1.3" data-track-index="2"><b>Bengala</b></div>
+    <div id="te-n5" class="clip te-nome" data-start="5.2" data-duration="1.3" data-track-index="2"><b>Vidro</b></div>
+    <div id="te-n6" class="clip te-nome" data-start="6.5" data-duration="1.3" data-track-index="2"><b>Trenó</b></div>
+    <div id="te-n7" class="clip te-nome" data-start="7.8" data-duration="2.7" data-track-index="2"><b>Padrão</b></div>
+    <h1 id="te-titulo" class="clip" data-start="0" data-duration="7.8" data-track-index="1">
+      <span id="te-t1">Temas que</span><br /><span id="te-t2">se mexem.</span>
+    </h1>
+    <h1 id="te-titulo2" class="clip" data-start="7.8" data-duration="2.7" data-track-index="1">
+      <span id="te-t3">Ou crie o seu</span><br /><span id="te-t4">com qualquer IA.</span>
+    </h1>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(["#te-t1", "#te-t2"], { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out", stagger: 0.08 }, 0.05);
+    // cada tema entra com um pequeno impulso da ilha e o fundo muda junto
+    for (let i = 1; i <= 6; i++) {
+      const t = (i - 1) * 1.3;
+      tl.fromTo("#te-f" + i, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out" }, t);
+      if (i > 1) tl.to("#te-f" + (i - 1), { opacity: 0, duration: 0.25 }, t);
+      tl.fromTo("#te-v" + i, { scale: 0.94, transformOrigin: "480px 0px" }, { scale: 1, duration: 0.45, ease: "back.out(2.4)" }, t);
+      tl.fromTo("#te-n" + i + " b", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, t + 0.08);
+    }
+    tl.to("#te-f6", { opacity: 0, duration: 0.3 }, 7.8);
+    tl.fromTo("#te-v7", { scale: 0.94, transformOrigin: "480px 0px" }, { scale: 1, duration: 0.45, ease: "back.out(2.4)" }, 7.8);
+    tl.fromTo("#te-n7 b", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 7.88);
+    tl.to("#te-titulo", { y: -30, opacity: 0, duration: 0.25, ease: "power2.in" }, 7.55);
+    tl.fromTo(["#te-t3", "#te-t4"], { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out", stagger: 0.07 }, 7.8);
+    tl.to("#te-titulo2", { y: -30, opacity: 0, duration: 0.3, ease: "power2.in" }, 10.15);
+    window.__timelines["temas"] = tl;
+  </script>
+</template>
