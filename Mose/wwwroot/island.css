@@ -1387,7 +1387,6 @@ html .island.open.sizing .full { transition: none !important; }
    A engrenagem do Mose já fica no canto de cima (cfgBtn); a do Volum, embaixo, sai. Fica só o botão de trocar de monitor.
    Na lateral direita da tela a alça de tamanho vai para a esquerda, então o botão de monitor passa para a direita. */
 #gearBtn { display: none !important; }
-html.at-right .full-tools { left: auto; right: 14px; }
 
 /* =========================================================
    Mose: ilha aberta EM PÉ nas laterais (19/11/2026)
@@ -1417,3 +1416,52 @@ html.side .dev-bar { width: 44px; }
 html.side .dev-ico { width: 24px; }
 html.side .progress { font-size: 11.5px; }
 html.side .devs-list, html.side .todo-list { overflow-x: hidden; }
+
+/* =========================================================
+   Mose: ferramentas da ilha aberta juntas (19/11/2026)
+   Tema, configurações e (com 2 telas) monitor ficavam espalhados: tema em cima à esquerda, engrenagem em cima à direita
+   e monitor embaixo. Ações secundárias do mesmo tipo ficam num grupo só, no canto de cima à direita, com o mesmo
+   tamanho, a mesma cor e a mesma distância entre elas (lidas da direita: configurações, tema, monitor). A engrenagem
+   fica na ponta, onde é mais fácil de achar. O canto esquerdo fica livre e as bolinhas de câmera/microfone vão para lá.
+   ========================================================= */
+.skin-btn { left: auto; right: 38px; }
+.full-tools { top: 2px; bottom: auto; left: auto; right: 64px; gap: 0; z-index: 5; }
+:root[data-skin="glass"] .full-tools { bottom: auto; }
+:root[data-skin="glass"] .full .tabbar, :root[data-skin="glass"] .full:has(#monBtn:not([hidden])) .tabbar { padding-left: 4px; }
+.full-tools button { width: 24px; height: 24px; border-radius: 50%; color: var(--subtext, #999); opacity: .6; }
+.full-tools button:hover { opacity: 1; color: var(--text, #fff); }
+.full-tools svg { width: 15px; height: 15px; stroke-width: 1.8; }
+.full:has(.status.showing-vol) .full-tools { opacity: 0; pointer-events: none; }
+.status .privacy { right: auto; left: 16px; }
+
+/* ---------- Mose: ilha em pé (laterais), segunda rodada ----------
+   Abrir: o conteúdo é recortado pela forma (island.js, clipFull), então aparece logo e sem o atraso/encolhida de antes.
+   Controles: cinco colunas fixas, com o tocar/pausar sempre no meio (a de fora pode ficar vazia sem desalinhar). */
+html.side .full { transform: translateY(-50%) scale(var(--open-scale)); }
+html.side .island.open .full { transition: opacity .12s ease, filter .12s ease, transform 0s; }
+html.side .island:not(.open) .full { transition: opacity .1s ease .12s, filter .1s ease; }
+html.side .full { width: 224px; padding: 32px 16px 12px; }
+html.side .cover { width: 136px; height: 136px; }
+html.side .page-arrow { top: 57px; }
+html.side .controls { display: grid; grid-template-columns: 32px 1fr 1fr 1fr 32px; justify-items: center; gap: 0; }
+html.side .controls #muteBtn { grid-column: 1; }
+html.side .controls #prev { grid-column: 2; }
+html.side .controls #play { grid-column: 3; }
+html.side .controls #next { grid-column: 4; }
+html.side .controls #pomoQuick, html.side .controls #waterQuick { grid-column: 5; grid-row: 1; }
+html.side .controls .volpanel { grid-column: 1 / -1; grid-row: 1; }
+/* A coluna das páginas seguia a página mais larga (248 px) e empurrava o player para fora do centro: agora cabe no painel */
+html.side .pages { grid-template-columns: minmax(0, 1fr); }
+html.side .page { min-width: 0; }
+html.side .controls { grid-template-columns: 28px repeat(3, minmax(0, 1fr)) 28px; }
+html.side .controls > button { width: 100%; max-width: 36px; min-width: 0; padding: 0; }
+/* Painel estreito: as setas laterais comiam ~50 px de cada página e espremiam controles e listas. Em pé, quem troca de
+   página são as bolinhas (clique), o arrastar e a rodinha; as páginas usam a largura toda. */
+html.side .page-arrow { display: none; }
+html.side .page { padding: 0 2px; }
+html.side .devs-list li { gap: 6px; }
+html.side .dev-bar { width: 28px; }
+html.side .dev-pct { width: 34px; }
+html.side .dev-ico { width: 20px; }
+html.side .devs-list, html.side .todo-list, html.side .agenda-list { grid-template-columns: minmax(0, 1fr); }
+html.side .devs, html.side .todo, html.side .agenda { grid-template-columns: minmax(0, 1fr); }

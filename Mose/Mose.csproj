@@ -12,7 +12,7 @@
     <AssemblyName>Mose</AssemblyName>
     <Product>Mose</Product>
     <!-- VersÃ£o do app: suba a cada release (precisa bater com o -v do "vpk pack") -->
-    <Version>0.4.2</Version>
+    <Version>0.4.3</Version>
     <ApplicationIcon>Mose.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>

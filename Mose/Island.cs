@@ -38,7 +38,7 @@ sealed class IslandForm : Form
     double? _liveScale;      // enquanto a pessoa arrasta a alça
     bool _resizing;
     double UScale => _liveScale ?? Math.Clamp(AppSettings.Current.IslandScale, 75, 130) / 100.0;
-    const int SidePanelW = 197;   // Mose: nas laterais a ilha aberta fica em pé (232 × .85; island.js panelW)
+    const int SidePanelW = 190;   // Mose: nas laterais a ilha aberta fica em pé (224 × .85; island.js panelW)
     int OpenW => (int)Math.Round((AtSide ? SidePanelW : OpenBaseW) * UScale);
     int OpenMaxH => (int)Math.Round(400 * Math.Max(1, UScale));
     const int PomoH = 76;              // aviso do Pomodoro (fim do foco/da pausa): título grande e texto embaixo

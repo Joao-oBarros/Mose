@@ -1208,8 +1208,8 @@
   // em vez de pular: puxar rápido estica um pouquinho e assenta. O C# salva quando a mola para depois de soltar.
   const SCALE_MIN = .75, SCALE_MAX = 1.3;
   let userScale = 1, scaleGoal = 1, scaleVel = 0, scaleRaf = 0, scaleT = 0, scaleLive = false, scaleSave = false;
-  // Mose: nas laterais o painel aberto fica em pé (desenhado com 232 de largura em vez de 400; SidePanelW no Island.cs)
-  const panelW = () => document.documentElement.classList.contains('side') ? 232 : 400;
+  // Mose: nas laterais o painel aberto fica em pé (desenhado com 224 de largura em vez de 400; SidePanelW no Island.cs)
+  const panelW = () => document.documentElement.classList.contains('side') ? 224 : 400;
   function setScaleVars(u) {
     userScale = u;
     const k = 0.85 * u, r = document.documentElement.style;
@@ -1661,6 +1661,23 @@
     }
     shapePath.setAttribute('d', d);
     drawBlob();   // o pescoço da gota acompanha a borda da ilha
+    clipFull();
+  }
+
+  // Mose: nas laterais a ilha sai estreita (50 px) e fica 4× mais larga. Sem isto, o painel aparecia inteiro por cima
+  // da forma ainda estreita (vazava e parecia travado). Agora o conteúdo é recortado pela forma a cada quadro: ele
+  // se revela junto com ela, a partir da borda da tela, e some do mesmo jeito ao fechar.
+  function clipFull() {
+    const full = $('full'), html = document.documentElement.classList;
+    if (!html.contains('side') || !goal) { if (full.style.clipPath) full.style.clipPath = ''; return; }
+    const s = new DOMMatrixReadOnly(getComputedStyle(full).transform).a || 1;
+    const lw = full.offsetWidth, lh = full.offsetHeight;
+    const dx = Math.max(0, (lw * s - cur.w) / s), dy = Math.max(0, (lh * s - cur.h) / 2 / s);
+    if (dx < 0.5 && dy < 0.5) { if (full.style.clipPath) full.style.clipPath = ''; return; }
+    const rr = Math.max(0, cur.r / s).toFixed(1);
+    full.style.clipPath = html.contains('at-right')
+      ? `inset(${dy.toFixed(1)}px 0 ${dy.toFixed(1)}px ${dx.toFixed(1)}px round ${rr}px)`
+      : `inset(${dy.toFixed(1)}px ${dx.toFixed(1)}px ${dy.toFixed(1)}px 0 round ${rr}px)`;
   }
 
   // O C# só deixa a janela do tamanho exato quando a forma E a gota do Pomodoro pararam. Antes ia só pela forma:
