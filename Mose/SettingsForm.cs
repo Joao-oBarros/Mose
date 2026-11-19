@@ -82,7 +82,7 @@ sealed class SettingsForm : Form
     SettingsForm()
     {
         float k = DeviceDpi / 96f;
-        Text = $"Mose — {Strings.Get(_settings.Language, "settings")}";
+        Text = Strings.Get(_settings.Language, "settingsTitle");
         StartPosition = FormStartPosition.CenterScreen;
         Size = new Size((int)(780 * k), (int)(560 * k));
         MinimumSize = new Size((int)(620 * k), (int)(440 * k));
@@ -291,7 +291,7 @@ sealed class SettingsForm : Form
                 case "setLanguage":   // a ilha muda na hora; o menu da bandeja e o mixer leem na próxima vez que abrirem
                     _settings.Language = Strings.Normalize(root.GetProperty("lang").GetString());
                     _settings.Save();
-                    Text = $"Mose — {Strings.Get(_settings.Language, "settings")}";
+                    Text = Strings.Get(_settings.Language, "settingsTitle");
                     IslandForm.ApplyStyle();
                     break;
 

@@ -61,7 +61,7 @@
     root.lang = V.langTag(lang);
     selectSegment($('langSeg'), lang);
     V.applyI18n(lang);
-    document.title = `Mose — ${t('settings')}`;
+    document.title = t('settingsTitle');
     showHotkey();
     showWater();
     showFocus();
@@ -267,13 +267,13 @@
   const SKIN_GROUPS = [['classic', 'skinGroupClassic'], ['summer', 'skinGroupSummer'], ['winter', 'skinGroupWinter']];
   const SKINS = [
     { id: 'default', name: 'skinDefault', group: 'classic' },
-    { id: 'glass', name: 'skinGlass', tag: 'skinFree', group: 'classic' },
-    { id: 'miami', name: 'skinMiami', tag: 'skinFree', group: 'summer' },
-    { id: 'sunset', name: 'skinSunset', tag: 'skinFree', group: 'summer' },
-    { id: 'christmas', name: 'skinChristmas', tag: 'skinFree', group: 'winter' },
-    { id: 'snowy', name: 'skinSnowy', tag: 'skinFree', group: 'winter' },
-    { id: 'candy', name: 'skinCandy', tag: 'skinFree', group: 'winter' },
-    { id: 'sleigh', name: 'skinSleigh', tag: 'skinFree', group: 'winter' },
+    { id: 'glass', name: 'skinGlass', group: 'classic' },
+    { id: 'miami', name: 'skinMiami', group: 'summer' },
+    { id: 'sunset', name: 'skinSunset', group: 'summer' },
+    { id: 'christmas', name: 'skinChristmas', group: 'winter' },
+    { id: 'snowy', name: 'skinSnowy', group: 'winter' },
+    { id: 'candy', name: 'skinCandy', group: 'winter' },
+    { id: 'sleigh', name: 'skinSleigh', group: 'winter' },
   ];
   let skin = 'default';
   function showSkins() {
