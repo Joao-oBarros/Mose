@@ -1420,7 +1420,7 @@
   document.documentElement.addEventListener('mouseleave', () => post({ type: 'hover', on: false }));
   // Tracinho (opção): recolhida em cima das abas ela fica travada; só abre com o mouse parado em cima por 3 s
   // (pedido do Esdras, 18/11). Clique e passadas rápidas não abrem. O traço vai crescendo até a borda enquanto espera.
-  const TUCK_HOLD_MS = 3000;
+  const TUCK_HOLD_MS = 1500;   // Mose: metade do Volum (3 s demorava demais)
   let tuckHold = 0;
   const tuckLine = () => mode === 'tucked' && document.documentElement.classList.contains('tuck-line');
   function tuckArm(on) {

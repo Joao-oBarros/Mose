@@ -1381,7 +1381,7 @@ html .island.open.sizing .full { transition: none !important; }
 @keyframes tl-in { from { opacity: 0; } }
 .lite .tuck-line .island.tucked::after { animation: none; }
 /* Mouse parado em cima: o traço cresce até a borda em 3 s (o tempo que falta para abrir); saiu, volta na hora */
-.tuck-line .island.tucked.arming::after { width: 122px; background: #fff; transition: width 3s linear, background .3s ease; }
+.tuck-line .island.tucked.arming::after { width: 122px; background: #fff; transition: width 1.5s linear, background .3s ease; }   /* Mose: 1,5 s, igual ao TUCK_HOLD_MS */
 
 /* ---------- Mose: ferramentas da ilha aberta vindas do Volum 0.9.0 ----------
    A engrenagem do Mose já fica no canto de cima (cfgBtn); a do Volum, embaixo, sai. Fica só o botão de trocar de monitor.
