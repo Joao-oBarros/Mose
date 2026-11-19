@@ -1072,22 +1072,33 @@ html .island .dots { height: var(--dots-h); margin-top: var(--dots-gap); }
 :root.lite .cfg-btn:hover svg { animation: none; }
 
 /* ---------- Mose: alça de tamanho ----------
-   Cantinho de baixo à direita (embaixo da tela: em cima; na lateral direita: à esquerda). Arrastar para fora
-   aumenta, para dentro diminui (75% a 130%); a ilha inteira cresce por igual. */
+   Um arco no canto de baixo à direita, paralelo à curva da ilha (acompanha o arredondamento de cada tema e o
+   tamanho atual). Embaixo da tela fica no canto de cima; na lateral direita, no canto esquerdo. Arrastar para fora
+   aumenta, para dentro diminui (75% a 130%); a ilha inteira cresce por igual, com a mola do app. */
 .sizer {
+  --sr: calc(var(--r, 22px) * 1.15 / var(--open-scale, .85));   /* raio do canto, em medidas do painel (que é reduzido) */
   position: absolute; right: 0; bottom: 0; z-index: 6;
-  width: 22px; height: 22px; display: grid; place-items: center;
-  cursor: nwse-resize; touch-action: none; opacity: .3; transition: opacity .2s ease;
+  width: var(--sr); height: var(--sr);
+  cursor: nwse-resize; touch-action: none; color: var(--subtext, #888);
+  opacity: 0; transition: opacity .25s ease;
 }
 .sizer i {
-  width: 9px; height: 9px; border-right: 2px solid var(--subtext, #888); border-bottom: 2px solid var(--subtext, #888);
-  border-bottom-right-radius: 4px; transform: translate(-3px, -3px);
+  position: absolute; left: 0; top: 0;
+  width: calc(var(--sr) - 6px); height: calc(var(--sr) - 6px);
+  border-right: 3px solid currentColor; border-bottom: 3px solid currentColor;
+  border-bottom-right-radius: calc(var(--sr) - 6px);
+  /* só o meio do arco, com as pontas sumindo */
+  -webkit-mask-image: conic-gradient(from 90deg at 0 0, transparent 10deg, #000 26deg, #000 64deg, transparent 80deg);
+  mask-image: conic-gradient(from 90deg at 0 0, transparent 10deg, #000 26deg, #000 64deg, transparent 80deg);
+  transition: transform .3s var(--soft-spring, ease);
+  transform-origin: 0 0;
 }
-.island.open:hover .sizer { opacity: .55; }
-.sizer:hover, .sizer.on { opacity: 1 !important; }
-html.at-bottom .sizer { bottom: auto; top: 0; cursor: nesw-resize; }
-html.at-bottom .sizer i { border-bottom: 0; border-top: 2px solid var(--subtext, #888); border-radius: 0 4px 0 0; transform: translate(-3px, 3px); }
-html.at-right .sizer { right: auto; left: 0; cursor: nesw-resize; }
-html.at-right .sizer i { border-right: 0; border-left: 2px solid var(--subtext, #888); border-radius: 0 0 0 4px; transform: translate(3px, -3px); }
-html.at-bottom.at-right .sizer i { border-bottom: 0; border-top: 2px solid var(--subtext, #888); border-radius: 4px 0 0 0; transform: translate(3px, 3px); }
+.island.open:hover .sizer { opacity: .5; }
+.sizer:hover, .sizer.on { opacity: 1 !important; color: var(--text, #fff); }
+.sizer:hover i, .sizer.on i { transform: scale(1.04); }
+html.at-bottom .sizer { bottom: auto; top: 0; cursor: nesw-resize; transform: scaleY(-1); }
+html.at-right .sizer { right: auto; left: 0; cursor: nesw-resize; transform: scaleX(-1); }
+html.at-bottom.at-right .sizer { cursor: nwse-resize; transform: scale(-1, -1); }
 .full:has(.status.showing-vol) .sizer { opacity: 0; pointer-events: none; }
+/* Mudando de tamanho: o painel segue a mola do JS quadro a quadro (a transição do CSS atrasaria o conteúdo) */
+html .island.open.sizing .full { transition: none !important; }

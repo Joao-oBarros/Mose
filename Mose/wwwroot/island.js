@@ -853,18 +853,52 @@
   $('cfgBtn').addEventListener('click', () => post({ type: 'openSettings' }));   // Mose: abre as configurações
 
   // Mose: tamanho da ilha aberta (75% a 130%). O painel é desenhado num tamanho só e ampliado/reduzido por igual
-  // (--open-scale); a largura da forma acompanha (--open-w). O C# salva quando a pessoa solta a alça.
+  // (--open-scale); a largura (--open-w) e a altura (--open-h) da forma saem do MESMO número a cada quadro, então o
+  // fundo do tema, o conteúdo e o contorno andam juntos. Esse número segue o dedo com a mola do app (a mesma da forma),
+  // em vez de pular: puxar rápido estica um pouquinho e assenta. O C# salva quando a mola para depois de soltar.
   const SCALE_MIN = .75, SCALE_MAX = 1.3;
-  let userScale = 1;
-  function applyScale(u) {
-    userScale = Math.min(SCALE_MAX, Math.max(SCALE_MIN, u));
-    const r = document.documentElement.style;
-    r.setProperty('--open-scale', String(+(0.85 * userScale).toFixed(4)));
-    r.setProperty('--open-w', Math.round(340 * userScale) + 'px');
-    reportHeight();
-    springTo();   // a forma (largura) acompanha com a mesma mola
+  let userScale = 1, scaleGoal = 1, scaleVel = 0, scaleRaf = 0, scaleT = 0, scaleLive = false, scaleSave = false;
+  function setScaleVars(u) {
+    userScale = u;
+    const k = 0.85 * u, r = document.documentElement.style;
+    r.setProperty('--open-scale', String(+k.toFixed(4)));
+    r.setProperty('--open-w', (340 * u).toFixed(2) + 'px');
+    // altura calculada aqui (sem esperar o ResizeObserver): a forma acompanha no mesmo quadro
+    const h = $('full').offsetHeight * k;
+    island.style.setProperty('--open-h', h.toFixed(2) + 'px');
   }
-  window.__applyScale = applyScale;
+  function scaleStep(now) {
+    const dt = Math.min(0.032, (now - scaleT) / 1000);
+    scaleT = now;
+    const acc = -SPRING_K * (userScale - scaleGoal) - SPRING_C * scaleVel;
+    scaleVel += acc * dt;
+    let u = userScale + scaleVel * dt;
+    const done = !sizing && Math.abs(u - scaleGoal) < 0.0008 && Math.abs(scaleVel) < 0.01;
+    if (done) { u = scaleGoal; scaleVel = 0; }
+    setScaleVars(u);
+    if (!done) { scaleRaf = requestAnimationFrame(scaleStep); return; }
+    scaleRaf = 0;
+    scaleLive = false;
+    island.classList.remove('sizing');
+    springTo();
+    reportHeight();
+    if (scaleSave) { scaleSave = false; post({ type: 'resize', s: scaleGoal, end: true }); }
+  }
+  // Vai para um tamanho com a mola (salvar = avisar o C# quando parar)
+  function scaleTo(u, save) {
+    scaleGoal = Math.round(Math.min(SCALE_MAX, Math.max(SCALE_MIN, u)) * 100) / 100;
+    if (save) scaleSave = true;
+    const still = document.documentElement.classList.contains('lite') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || mode !== 'open') {   // fechada (ou sem animações): muda direto, sem mola
+      cancelAnimationFrame(scaleRaf); scaleRaf = 0; scaleVel = 0; scaleLive = false;
+      setScaleVars(scaleGoal); springTo(); reportHeight();
+      if (scaleSave) { scaleSave = false; post({ type: 'resize', s: scaleGoal, end: true }); }
+      return;
+    }
+    scaleLive = true;
+    island.classList.add('sizing');   // sem as transições do CSS: a mola daqui manda em tudo
+    if (!scaleRaf) { scaleT = performance.now(); scaleRaf = requestAnimationFrame(scaleStep); }
+  }
   let sizing = null;
   const sizer = $('sizer');
   sizer.addEventListener('pointerdown', (e) => {
@@ -873,11 +907,11 @@
     const html = document.documentElement.classList;
     const side = html.contains('side');
     sizing = {
-      x: e.screenX, y: e.screenY, s0: userScale, raf: 0, s: userScale,
+      x: e.screenX, y: e.screenY, s0: scaleGoal,
       // para onde é "para fora": direita/baixo, ou o contrário na lateral direita / embaixo da tela
       sx: html.contains('at-right') ? -1 : 1, sy: html.contains('at-bottom') ? -1 : 1,
       // a ilha cresce dos dois lados a partir do centro (largura em cima/embaixo; altura nas laterais)
-      w: 340 * userScale / (side ? 1 : 2), h: Math.max(80, lastH) / (side ? 2 : 1),
+      w: 340 * scaleGoal / (side ? 1 : 2), h: Math.max(80, lastH) / (side ? 2 : 1),
     };
     sizer.classList.add('on');
     sizer.setPointerCapture(e.pointerId);
@@ -886,26 +920,17 @@
   sizer.addEventListener('pointermove', (e) => {
     if (!sizing) return;
     const gx = sizing.sx * (e.screenX - sizing.x) / sizing.w, gy = sizing.sy * (e.screenY - sizing.y) / sizing.h;
-    sizing.s = Math.round(Math.min(SCALE_MAX, Math.max(SCALE_MIN, sizing.s0 * (1 + (gx + gy) / 2))) * 100) / 100;
-    if (sizing.raf) return;
-    sizing.raf = requestAnimationFrame(() => {
-      if (!sizing) return;
-      sizing.raf = 0;
-      applyScale(sizing.s);
-      post({ type: 'resize', s: sizing.s });
-    });
+    scaleTo(sizing.s0 * (1 + (gx + gy) / 2));
   });
   const endSize = () => {
     if (!sizing) return;
-    cancelAnimationFrame(sizing.raf);
-    applyScale(sizing.s);
-    post({ type: 'resize', s: sizing.s, end: true });
     sizing = null;
     sizer.classList.remove('on');
+    scaleTo(scaleGoal, true);   // a mola assenta e só então o C# salva e ajusta a janela
   };
   sizer.addEventListener('pointerup', endSize);
   sizer.addEventListener('pointercancel', endSize);
-  sizer.addEventListener('dblclick', (e) => { e.stopPropagation(); applyScale(1); post({ type: 'resize', s: 1, end: true }); });
+  sizer.addEventListener('dblclick', (e) => { e.stopPropagation(); post({ type: 'resizeStart' }); scaleTo(1, true); });
 
   $('grip').addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || mode !== 'open') return;
@@ -1058,6 +1083,7 @@
     // Altura que aparece na tela: o painel é reduzido por --open-scale (island.css, Mose: 15% menor)
     const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--open-scale')) || 1;
     const h = Math.ceil($('full').offsetHeight * scale);
+    if (scaleLive) return;   // Mose: tamanho mudando: a forma já recebe a altura a cada quadro; avisa o C# quando parar
     island.style.setProperty('--open-h', h + 'px');
     if (h && h !== lastH) { lastH = h; post({ type: 'height', h }); }
   }
@@ -1110,6 +1136,7 @@
 
   function springTo() {
     goal = readGoal();
+    if (scaleLive && cur && mode === 'open') { cur = { ...goal }; for (const k of KEYS) vel[k] = 0; drawShape(); return; }
     const still = document.documentElement.classList.contains('lite') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!cur || still) { cur = { ...goal }; drawShape(); post({ type: 'animDone', seq: modeSeq }); return; }
     if (!springRaf) { springT = performance.now(); springRaf = requestAnimationFrame(springStep); }
@@ -1157,7 +1184,7 @@
         document.documentElement.dataset.skin = m.skin || 'default';
         if (V.useSkin) V.useSkin(m.skin, m.customTheme, m.codeAllowed);   // carrega só o arquivo desse tema (ou monta o tema próprio)
         document.documentElement.style.setProperty('--stow-op', String(m.stowOpacity ?? .5));   // Mose: barrinha da ilha recolhida
-        if (!sizing && typeof m.scale === 'number' && m.scale !== userScale) applyScale(m.scale);   // Mose: tamanho da ilha aberta
+        if (!sizing && !scaleSave && typeof m.scale === 'number' && Math.abs(m.scale - scaleGoal) > .001) scaleTo(m.scale);   // Mose: tamanho da ilha aberta
         tabPos = null; tabKey = ''; setTimeout(showPages, 0);                   // tema (Configurações → Temas)           // embaixo (acima da barra de tarefas): cresce para cima
         pomoOn = m.pomodoro !== false;
         V.applyI18n(lang);
