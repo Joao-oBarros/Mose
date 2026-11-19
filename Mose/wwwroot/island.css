@@ -1097,7 +1097,7 @@ html .island .dots { height: var(--dots-h); margin-top: var(--dots-gap); }
    tamanho atual). Embaixo da tela fica no canto de cima; na lateral direita, no canto esquerdo. Arrastar para fora
    aumenta, para dentro diminui (75% a 130%); a ilha inteira cresce por igual, com a mola do app. */
 .sizer {
-  --sr: calc(var(--r, 22px) * 1.15 / var(--open-scale, .85));   /* raio do canto, em medidas do painel (que é reduzido) */
+  --sr: calc(var(--r, 22px) * 1.15 / .85);   /* em medidas do painel (que já é ampliado/reduzido junto): a alça cresce e encolhe na mesma proporção da ilha */   /* raio do canto, em medidas do painel (que é reduzido) */
   position: absolute; right: 0; bottom: 0; z-index: 6;
   width: var(--sr); height: var(--sr);
   cursor: nwse-resize; touch-action: none; color: var(--subtext, #888);

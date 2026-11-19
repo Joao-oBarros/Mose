@@ -1603,7 +1603,9 @@
     const cs = getComputedStyle(island);
     const n = (p) => parseFloat(cs.getPropertyValue(p)) || 0;
     const floating = document.documentElement.classList.contains('floating');
-    return { w: n('--w'), h: n('--h'), r: n('--r'), e: floating ? 0 : n('--ear-size') };
+    // Mose: aberta, o canto acompanha o tamanho escolhido (sem isso, menor a ilha vira cápsula e maior fica quadrada)
+    const ru = island.classList.contains('open') ? userScale : 1;
+    return { w: n('--w'), h: n('--h'), r: n('--r') * ru, e: floating ? 0 : n('--ear-size') };
   }
 
   // Canto contínuo (como os da Apple): a curva começa mais longe do canto e aperta no fim,
