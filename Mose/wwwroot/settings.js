@@ -241,12 +241,50 @@
     post({ type: 'setAppNotes', on: e.target.checked });
   });
 
+  /* ---------- Mudar de forma: carregando e botões ---------- */
+  // Texto de status com a forma que se transforma na frente (carregando)
+  function busyText(el, text) {
+    const sp = document.createElement('span');
+    sp.className = 'morph-spin';
+    el.replaceChildren(sp, document.createTextNode(text));
+  }
+  // Botão que vira círculo carregando (busy), depois ✓ (done) e volta a ser botão (idle). A largura é animada
+  // de um número para outro (auto não anima): mede antes, fixa, e solta quando volta.
+  function morphButton(btn) {
+    if (btn.classList.contains('morph')) return;
+    btn.classList.add('morph');
+    const label = document.createElement('span');
+    label.className = 'bm-label';
+    label.append(...btn.childNodes);
+    if (btn.dataset.i18n) { label.dataset.i18n = btn.dataset.i18n; delete btn.dataset.i18n; }   // a tradução vai para o texto de dentro
+    const spin = document.createElement('span'); spin.className = 'bm-icon bm-spin'; spin.innerHTML = '<span class="morph-spin"></span>';
+    const ok = document.createElement('span'); ok.className = 'bm-icon bm-ok'; ok.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+    btn.append(label, spin, ok);
+  }
+  function setMorph(btn, state) {
+    morphButton(btn);
+    clearTimeout(btn._morphT);
+    const h = btn.offsetHeight;
+    if (state === 'idle') {
+      if (!btn.style.width) return;
+      btn.style.width = btn._fullW + 'px';
+      btn.classList.remove('busy', 'done');
+      btn._morphT = setTimeout(() => { btn.style.width = ''; }, 450);
+      return;
+    }
+    if (!btn.style.width) { btn._fullW = btn.offsetWidth; btn.style.width = btn._fullW + 'px'; void btn.offsetWidth; }
+    btn.style.width = h + 'px';
+    btn.classList.toggle('busy', state === 'busy');
+    btn.classList.toggle('done', state === 'done');
+    if (state === 'done') btn._morphT = setTimeout(() => setMorph(btn, 'idle'), 1300);
+  }
+
   /* Agenda: salva o endereço iCal e o C# baixa para conferir */
   $('calSave').addEventListener('click', () => {
     const url = $('calUrl').value.trim();
     $('calSave').disabled = true;
     $('calStatus').classList.remove('bad');
-    $('calStatus').textContent = url ? t('calLoading') : '';
+    if (url) { busyText($('calStatus'), t('calLoading')); setMorph($('calSave'), 'busy'); } else $('calStatus').textContent = '';
     post({ type: 'setCalendar', url });
   });
   $('calUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('calSave').click(); });
@@ -256,7 +294,7 @@
     const city = $('wxCity').value.trim();
     $('wxSave').disabled = true;
     $('wxStatus').classList.remove('bad');
-    $('wxStatus').textContent = city ? t('wxLoading') : '';
+    if (city) { busyText($('wxStatus'), t('wxLoading')); setMorph($('wxSave'), 'busy'); } else $('wxStatus').textContent = '';
     post({ type: 'setWeather', city });
   });
   $('wxCity').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('wxSave').click(); });
@@ -507,7 +545,7 @@
     islandScale: [75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130],   // Mose: tamanho da ilha aberta (%)
     pomoSound: ['chime', 'drops', 'bell', 'none'],   // som do fim do Pomodoro (nomes no PomodoroSound do C#)
   };
-  let focus = { pomodoro: true, focusMin: 25, shortMin: 5, longMin: 15, every: 4, pomoSound: 'chime', osd: true, otherScreen: true, tuck: true, standUp: true, standMin: 60, autoHide: false, autoHideSec: 10, stowOpacity: 50, islandScale: 100, monitor: 'primary', monitors: [], posH: 'center', posV: 'top' };
+  let focus = { pomodoro: true, focusMin: 25, shortMin: 5, longMin: 15, every: 4, pomoSound: 'chime', osd: true, otherScreen: true, tuck: true, todo: true, standUp: true, standMin: 60, autoHide: false, autoHideSec: 10, stowOpacity: 50, islandScale: 100, monitor: 'primary', monitors: [], posH: 'center', posV: 'top' };
 
   const fmtFocus = (v, unit) => unit === 'sound' ? t('snd_' + v) : unit === 'cycles' ? `${v} ${t('pomoEveryUnit')}`
     : unit === 'time' ? V.fmtMin(v) : unit === 'sec' ? (v < 60 ? `${v} s` : V.fmtMin(v / 60)) : unit === 'pct' ? `${v}%` : `${v} min`;
@@ -518,6 +556,10 @@
     $('osdOn').checked = focus.osd !== false;
     $('otherScreenOn').checked = focus.otherScreen !== false;
     $('tuckOn').checked = focus.tuck !== false;
+    $('tuckLineOn').checked = !!focus.tuckLine;
+    $('tuckLineRow').hidden = focus.tuck === false;   // só faz sentido com a ilha saindo da frente
+    $('todoOn').checked = focus.todo !== false;
+    $('devicesOn').checked = focus.devices !== false;
     $('autoHideOn').checked = !!focus.autoHide;
     $('autoHideOptions').hidden = !focus.autoHide;
     showMonitors();
@@ -547,7 +589,10 @@
   $('standOn').addEventListener('change', (e) => { focus.standUp = e.target.checked; showFocus(); saveFocus(); });
   $('osdOn').addEventListener('change', (e) => { focus.osd = e.target.checked; saveFocus(); });
   $('otherScreenOn').addEventListener('change', (e) => { focus.otherScreen = e.target.checked; saveFocus(); });
-  $('tuckOn').addEventListener('change', (e) => { focus.tuck = e.target.checked; saveFocus(); });
+  $('tuckOn').addEventListener('change', (e) => { focus.tuck = e.target.checked; showFocus(); saveFocus(); });
+  $('tuckLineOn').addEventListener('change', (e) => { focus.tuckLine = e.target.checked; saveFocus(); });
+  $('todoOn').addEventListener('change', (e) => { focus.todo = e.target.checked; saveFocus(); });
+  $('devicesOn').addEventListener('change', (e) => { focus.devices = e.target.checked; saveFocus(); });
   $('autoHideOn').addEventListener('change', (e) => { focus.autoHide = e.target.checked; showFocus(); saveFocus(); });
   // Monitores: um botão para cada, da esquerda para a direita ("Principal", "Monitor 2", ...); o nome completo na dica
   let monitorSig = '';
@@ -704,12 +749,14 @@
         $('wxStatus').textContent = m.empty ? '' : m.place == null ? t(m.error === 'notFound' ? 'wxNotFound' : 'wxError')
           : t('wxOk').replace('{0}', m.place);
         $('wxStatus').classList.toggle('bad', !m.empty && m.place == null);
+        setMorph($('wxSave'), !m.empty && m.place != null ? 'done' : 'idle');
         break;
       case 'calendar':    // resposta do setCalendar: quantos compromissos hoje e amanhã, ou erro
         $('calSave').disabled = false;
         $('calStatus').textContent = m.empty ? '' : m.count < 0 ? t(m.error === 'notIcs' ? 'calNotIcs' : m.error === 'https' ? 'calHttps' : 'calError')
           : t('calOk').replace('{0}', m.count);
         $('calStatus').classList.toggle('bad', !m.empty && m.count < 0);
+        setMorph($('calSave'), !m.empty && m.count >= 0 ? 'done' : 'idle');
         break;
     }
   });

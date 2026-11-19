@@ -225,6 +225,9 @@ sealed class SettingsForm : Form
                 osd = _settings.IslandOsd,
                 otherScreen = _settings.IslandOtherScreen,
                 tuck = _settings.IslandTuck,
+                todo = _settings.TodoEnabled,
+                devices = _settings.DevicesEnabled,
+                tuckLine = _settings.IslandTuckLine,
                 autoHide = _settings.IslandAutoHide,
                 autoHideSec = _settings.IslandAutoHideSec,
                 stowOpacity = _settings.IslandStowOpacity,
@@ -420,6 +423,11 @@ sealed class SettingsForm : Form
                     if (root.TryGetProperty("osd", out var osd)) _settings.IslandOsd = osd.GetBoolean();
                     if (root.TryGetProperty("otherScreen", out var os)) _settings.IslandOtherScreen = os.GetBoolean();
                     if (root.TryGetProperty("tuck", out var tk)) _settings.IslandTuck = tk.GetBoolean();
+                    if (root.TryGetProperty("todo", out var td)) _settings.TodoEnabled = td.GetBoolean();
+                    bool devBefore = _settings.DevicesEnabled;
+                    if (root.TryGetProperty("devices", out var dv)) _settings.DevicesEnabled = dv.GetBoolean();
+                    bool lineBefore = _settings.IslandTuckLine;
+                    if (root.TryGetProperty("tuckLine", out var tl)) _settings.IslandTuckLine = tl.GetBoolean();
                     if (root.TryGetProperty("autoHide", out var ah)) _settings.IslandAutoHide = ah.GetBoolean();
                     _settings.IslandAutoHideSec = Get("autoHideSec", 10, 5, 300);
                     _settings.IslandStowOpacity = Get("stowOpacity", 50, 10, 100);
@@ -438,7 +446,10 @@ sealed class SettingsForm : Form
                     Pomodoro.Configure();
                     StandUp.Apply();
                     IslandForm.ApplyOsd();
+                    if (devBefore != _settings.DevicesEnabled) IslandForm.ApplyDevices();
+                    if (lineBefore != _settings.IslandTuckLine) IslandForm.ApplyTuckLine();
                     IslandForm.ApplyHideAndScreen();
+                    IslandForm.ApplyTodo();
                     IslandForm.SettingsChanged();
                     break;
 
