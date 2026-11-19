@@ -1222,7 +1222,9 @@
   function scaleStep(now) {
     const dt = Math.min(0.032, (now - scaleT) / 1000);
     scaleT = now;
-    const acc = -SPRING_K * (userScale - scaleGoal) - SPRING_C * scaleVel;
+    // Segurando a alça: mola mais firme (cola no dedo, ainda com o balanço); solta: a mola de sempre do app
+    const K = sizing ? 900 : SPRING_K, C = sizing ? 52 : SPRING_C;
+    const acc = -K * (userScale - scaleGoal) - C * scaleVel;
     scaleVel += acc * dt;
     let u = userScale + scaleVel * dt;
     const done = !sizing && Math.abs(u - scaleGoal) < 0.0008 && Math.abs(scaleVel) < 0.01;
@@ -1272,7 +1274,9 @@
   sizer.addEventListener('pointermove', (e) => {
     if (!sizing) return;
     const gx = sizing.sx * (e.screenX - sizing.x) / sizing.w, gy = sizing.sy * (e.screenY - sizing.y) / sizing.h;
-    scaleTo(sizing.s0 * (1 + (gx + gy) / 2));
+    // O canto segue o mouse no eixo em que ele mais andou (a média dos dois eixos fazia a alça andar só metade
+    // quando o arraste era quase reto, e ela se descolava do cursor)
+    scaleTo(sizing.s0 * (1 + (Math.abs(gx) >= Math.abs(gy) ? gx : gy)));
   });
   const endSize = () => {
     if (!sizing) return;
