@@ -1413,6 +1413,13 @@
     $('noticeBody').textContent = n.text || '';
     $('noticeAction').hidden = !n.action;
     $('noticeAction').textContent = n.action || '';
+    fitSideNotice();
+  }
+  // Mose: nas laterais o aviso vira um cartão em pé (ícone, título, texto e botão empilhados). A altura depende do
+  // texto: mede e manda para a forma (--notice-h), que cresce até ela com a mola.
+  function fitSideNotice() {
+    if (!document.documentElement.classList.contains('side')) { island.style.removeProperty('--notice-h'); return; }
+    requestAnimationFrame(() => { const h = $('notice').scrollHeight; if (h) island.style.setProperty('--notice-h', h + 'px'); });
   }
 
   $('noticeAction').addEventListener('click', () => post({ type: 'noticeAction' }));
@@ -1666,11 +1673,28 @@
     shapePath.setAttribute('d', d);
     drawBlob();   // o pescoço da gota acompanha a borda da ilha
     clipFull();
+    clipDeco(d, floating, r);
   }
 
   // Mose: nas laterais a ilha sai estreita (50 px) e fica 4× mais larga. Sem isto, o painel aparecia inteiro por cima
   // da forma ainda estreita (vazava e parecia travado). Agora o conteúdo é recortado pela forma a cada quadro: ele
   // se revela junto com ela, a partir da borda da tela, e some do mesmo jeito ao fechar.
+  // Mose: o enfeite/animação do tema (.deco) é recortado pela MESMA forma da ilha. Antes usava o canto do CSS
+  // (fixo e redondo): com a ilha maior/menor ou o canto contínuo, aparecia uma caixa de cantos quadrados por trás.
+  // Durante a alça, a animação de código (janelinha) é esticada por transform em vez de mudar de tamanho a cada
+  // quadro (mudar o tamanho de uma janelinha atrasa e ela ficava travada, como uma caixa, até soltar).
+  function clipDeco(d, floating, r) {
+    const deco = shapeBox.querySelector(':scope > .deco');
+    if (!deco) return;
+    if (floating) { deco.style.clipPath = "path('" + d + "')"; deco.style.borderRadius = '0'; }
+    else { deco.style.clipPath = ''; deco.style.borderRadius = '0 0 ' + (r * 1.15).toFixed(1) + 'px ' + (r * 1.15).toFixed(1) + 'px'; }
+    const fr = deco.querySelector(':scope > iframe');
+    if (!fr) return;
+    if (island.classList.contains('sizing')) {
+      if (!fr._w0) { fr._w0 = cur.w; fr._h0 = cur.h; fr.style.width = cur.w + 'px'; fr.style.height = cur.h + 'px'; fr.style.transformOrigin = '0 0'; }
+      fr.style.transform = 'scale(' + (cur.w / fr._w0).toFixed(4) + ',' + (cur.h / fr._h0).toFixed(4) + ')';
+    } else if (fr._w0) { fr._w0 = 0; fr.style.width = fr.style.height = fr.style.transform = ''; }
+  }
   function clipFull() {
     const full = $('full'), html = document.documentElement.classList;
     if (!html.contains('side') || !goal) { if (full.style.clipPath) full.style.clipPath = ''; return; }

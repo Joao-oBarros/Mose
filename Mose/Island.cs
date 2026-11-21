@@ -256,9 +256,11 @@ sealed class IslandForm : Form
         // Mose: nas laterais, a ilha fechada fica em pé (pílula vertical); aberta e avisos continuam deitados, colados na borda
         if (m == Mode.Stowed) return AtSide ? new Size(StowH, StowW) : new Size(StowW, StowH);   // barrinha: deitada ou em pé
         if (AtSide && m is Mode.Closed or Mode.Idle or Mode.Tucked) return new Size(SideW, SideH);
+        if (AtSide && m == Mode.Notice) return new Size(SideNoticeW, osd || greet ? 70 : 230);   // Mose: aviso em pé (cartão); a janela cobre a maior altura
         return new Size(w, h);
     }
 
+    const int SideNoticeW = 200;      // Mose: largura do aviso em pé nas laterais (island.css: html.side .island.alerting)
     const int StowW = 120, StowH = 6;    // Mose: barrinha da ilha recolhida; bate com o island.css (.island.stowed)
     const int SideW = 50, SideH = 200;   // ilha fechada em pé (laterais); bate com o island.css (html.side)
 
