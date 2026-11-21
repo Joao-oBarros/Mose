@@ -299,6 +299,10 @@ sealed class IslandForm : Form
 
     void PlaceSize(Size s, int slack)
     {
+        // Mose: segurando a alça de tamanho, a janela fica SEMPRE no tamanho máximo. Antes, qualquer outro aviso no meio
+        // do arraste (forma parou, gota do Pomodoro, conferência da tela) voltava a janela ao tamanho antigo, e a ilha
+        // crescia cortada por uma caixa até soltar.
+        if (_resizing) { s = new Size((int)Math.Ceiling(Math.Max(OpenBaseW * ScaleMax, NoticeW)), (int)Math.Ceiling(400 * ScaleMax)); slack = MoveSlack; }
         float k = DeviceDpi / 96f * _webScale;
         int w = (int)Math.Round((s.Width + 2 * Ear) * k);
         int h = (int)Math.Round((s.Height + slack) * k);

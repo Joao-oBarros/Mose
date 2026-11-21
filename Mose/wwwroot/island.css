@@ -1498,3 +1498,9 @@ html.side .noticebar[data-kind="osd"] .notice-text { width: auto; }
 /* Ilha fechada em pé: os itens novos (tarefas, aparelhos) também em coluna, dentro da pílula */
 html.side .mini-devs { flex-direction: column; gap: 6px; }
 html.side .mini-todo { flex-direction: column; margin: 0; gap: 1px; }
+/* Setas de volta na lateral (pedido do João, 21/11): em vez de ficarem dos lados das páginas (comiam a largura),
+   descem para a faixa das bolinhas, uma de cada lado. */
+html.side .page-arrow { display: grid; top: auto; bottom: -22px; margin-top: 0; width: 22px; height: 22px; }
+html.side .page-arrow.left { left: 18px; }
+html.side .page-arrow.right { right: 18px; }
+html.side .page-arrow[hidden] { display: none; }
