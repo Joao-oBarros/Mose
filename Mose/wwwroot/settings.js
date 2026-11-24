@@ -81,6 +81,7 @@
 
   $('autostart').addEventListener('change', (e) => post({ type: 'setAutostart', enabled: e.target.checked }));
   $('lite').addEventListener('change', (e) => post({ type: 'setLightMode', enabled: e.target.checked }));
+  $('taskbarPanel').addEventListener('change', (e) => post({ type: 'setTaskbarPanel', enabled: e.target.checked }));
 
   /* ---------------- Atalho para abrir ---------------- */
   // Quem registra o atalho no Windows é o C#; aqui só mostramos o atual e gravamos um novo.
@@ -713,6 +714,7 @@
     recording = false;
     $('autostart').checked = !!s.autostart;
     $('lite').checked = !!s.lite;
+    $('taskbarPanel').checked = !!s.taskbarPanel;
     $('islandOn').checked = islandOn = !!s.island;
     selectSegment($('islandStyleSeg'), s.islandStyle === 'float' ? 'float' : 'notch');
     appNotesSupported = !!s.appNotesSupported;

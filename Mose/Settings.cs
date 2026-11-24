@@ -16,6 +16,10 @@ sealed class AppSettings
     // Na primeira execução o app se registra para abrir junto com o Windows
     public bool FirstRunDone { get; set; }
 
+    // Mose: clique nos ícones de som, Wi-Fi e bateria da barra de tarefas abre o Mose no lugar das
+    // Configurações rápidas do Windows (TaskbarClick.cs). Desligado por padrão; Shift + clique vai para o Windows.
+    public bool TaskbarPanel { get; set; }
+
     // Modo leve: sem vidro (acrílico), sem animações e medidores mais lentos
     public bool LightMode { get; set; }
 

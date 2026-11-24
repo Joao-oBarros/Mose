@@ -87,6 +87,10 @@ sealed class TrayController : IDisposable
         GlobalHotkey.Set(hotkey.HotkeyMods, hotkey.HotkeyKey);
         GlobalHotkey.Pressed += () => Toggle(fromHotkey: true);
 
+        // Mose: clique no som / Wi-Fi / bateria da barra de tarefas abre o Mose (se ligado nas configurações)
+        TaskbarClick.Clicked += () => Toggle(fromTaskbar: true);
+        TaskbarClick.Apply(AppSettings.Current.TaskbarPanel);
+
         // Lembrete de água (só liga o timer se estiver ativado nas configurações)
         Water.Start();
 
@@ -154,9 +158,9 @@ sealed class TrayController : IDisposable
         return _form;
     }
 
-    void Toggle(bool fromHotkey = false, bool fromLaunch = false)
+    void Toggle(bool fromHotkey = false, bool fromLaunch = false, bool fromTaskbar = false)
     {
-        DevLog.Write($"{(fromHotkey ? "atalho" : fromLaunch ? "aberto de novo (dock/atalho)" : "clique na bandeja")} (form={(_form == null || _form.IsDisposed ? "nenhum" : _form.IsOpen ? "aberto" : "escondido")})");
+        DevLog.Write($"{(fromTaskbar ? "ícone da barra de tarefas" : fromHotkey ? "atalho" : fromLaunch ? "aberto de novo (dock/atalho)" : "clique na bandeja")} (form={(_form == null || _form.IsDisposed ? "nenhum" : _form.IsOpen ? "aberto" : "escondido")})");
         if (_form != null && !_form.IsDisposed)
         {
             if (_form.IsOpen)
@@ -170,7 +174,7 @@ sealed class TrayController : IDisposable
             // Pelo dock o aviso chega mais tarde (a outra cópia leva um tempo para abrir e sair).
             if ((DateTime.UtcNow - _form.LastHiddenUtc).TotalMilliseconds < (fromLaunch ? 1500 : 300)) return;
         }
-        EnsureForm().Open(fromHotkey);
+        EnsureForm().Open(fromHotkey, fromTaskbar);
     }
 
     public void Dispose()

@@ -195,6 +195,7 @@ sealed class SettingsForm : Form
             language = Strings.Normalize(_settings.Language),
             autostart = AutoStart.IsEnabled,
             lite = _settings.LightMode,
+            taskbarPanel = _settings.TaskbarPanel,
             skin = _settings.Skin,
             customThemes = CustomThemes.List().Select(t => new { id = t.Id, theme = t.Theme }).ToList(),   // Mose: "Meus temas"
             allowCode = _settings.AllowCodeThemes,
@@ -330,6 +331,12 @@ sealed class SettingsForm : Form
 
                 case "setSkin":   // Temas: a ilha e o mixer mudam na hora
                     if (root.TryGetProperty("skin", out var sk) && sk.GetString() is string skinId) SetSkin(skinId);
+                    break;
+
+                case "setTaskbarPanel":   // Mose: clique na barra de tarefas abre o Mose no lugar do painel do Windows
+                    _settings.TaskbarPanel = root.GetProperty("enabled").GetBoolean();
+                    _settings.Save();
+                    TaskbarClick.Apply(_settings.TaskbarPanel);
                     break;
 
                 case "setLightMode":

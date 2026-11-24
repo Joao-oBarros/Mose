@@ -328,6 +328,7 @@
     if (V.useSkin) V.useSkin(s.skin, s.customTheme, s.codeAllowed);               // carrega só o arquivo desse tema (ou monta o tema próprio)
     if (s.water) water = s.water;                   // lembrete de água: o contador de hoje
     showWater();
+    setPanelMode(!!s.panel);                        // Mose: modo painel (ligado nas configurações)
     setMicListOpen(false);                          // sempre abre com a lista de microfones fechada
     forceResize = true;                             // o C# espera um "resize" para mostrar a janela
   }
@@ -354,8 +355,67 @@
       case 'open':     replay('enter'); clearTimeout(sceneOff); if (V.codeScene) V.codeScene.visible('mixer', true); break;
       case 'close':    replay('leave'); sceneOff = setTimeout(() => { if (V.codeScene) V.codeScene.visible('mixer', false); }, 400); break;   // Mose: para a animação com código quando o mixer some
       case 'water':    water = m.water; showWater(); break;   // contador mudou por fora ("Bebi um copo" no aviso)
+      case 'media':    showMedia(m.media); break;            // Mose, modo painel
+      case 'brightness': showBrightness(m.value); break;      // Mose, modo painel (null = tela sem brilho ajustável)
     }
   });
+
+  /* ---------------- Mose: modo painel (no lugar das Configurações rápidas do Windows) ---------------- */
+
+  const qsMedia = $('qsMedia');
+  const qsBright = $('qsBright');
+  const qsFooter = $('qsFooter');
+  let panelMode = false;
+
+  function setPanelMode(on) {
+    panelMode = on;
+    card.classList.toggle('panel-mode', on);
+    qsFooter.hidden = !on;
+    if (!on) { qsMedia.hidden = true; qsBright.hidden = true; }
+  }
+
+  function showMedia(info) {
+    qsMedia.hidden = !panelMode || !info;
+    if (!info) return;
+    $('qsTitle').textContent = info.title || '';
+    $('qsArtist').textContent = info.artist || '';
+    $('qsApp').textContent = info.app || '';
+    const cover = $('qsCover');
+    if (info.cover) { cover.src = info.cover; cover.hidden = false; } else { cover.removeAttribute('src'); cover.hidden = true; }
+    qsMedia.classList.toggle('playing', !!info.playing);
+    $('qsPrev').disabled = !info.canPrev;
+    $('qsNext').disabled = !info.canNext;
+  }
+
+  // Brilho: mesma linha dos volumes (ícone | slider | %), sem botão no fim
+  const bright = {
+    sliderBox: qsBright.querySelector('.slider'),
+    slider: qsBright.querySelector('.slider-input'),
+    pct: qsBright.querySelector('.row-pct'),
+    dragging: false,
+  };
+  let brightSentAt = 0;
+  function showBrightness(v) {
+    qsBright.hidden = !panelMode || v === null || v === undefined;
+    if (qsBright.hidden || bright.dragging || performance.now() - brightSentAt < 1500) return;   // não briga com o dedo
+    bright.slider.value = v;
+    setFill(bright, v);
+  }
+  bright.slider.addEventListener('pointerdown', () => { bright.dragging = true; qsBright.classList.add('dragging'); });
+  window.addEventListener('pointerup', () => { if (bright.dragging) { bright.dragging = false; qsBright.classList.remove('dragging'); } });
+  bright.slider.addEventListener('input', () => {
+    const v = Number(bright.slider.value);
+    setFill(bright, v);
+    brightSentAt = performance.now();
+    post({ type: 'setBrightness', value: v });
+  });
+
+  $('qsPlay').addEventListener('click', () => post({ type: 'mediaPlayPause' }));
+  $('qsPrev').addEventListener('click', () => post({ type: 'mediaPrev' }));
+  $('qsNext').addEventListener('click', () => post({ type: 'mediaNext' }));
+  $('qsMediaInfo').addEventListener('click', () => post({ type: 'mediaSource' }));
+  $('qsSoundSettings').addEventListener('click', () => post({ type: 'openSoundSettings' }));
+  $('qsNative').addEventListener('click', () => post({ type: 'openNativePanel' }));
 
   /* ---------------- Tema e idioma (escolhidos na janela de configurações) ---------------- */
 

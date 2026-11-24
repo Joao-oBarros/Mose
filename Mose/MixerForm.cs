@@ -253,8 +253,9 @@ sealed class MixerForm : Form
         if (!_shown && !_wantOpen && !IsDisposed) await SleepAsync();
     }
 
-    public async void Open(bool fromHotkey = false)
+    public async void Open(bool fromHotkey = false, bool fromTaskbar = false)
     {
+        _fromTaskbar = fromTaskbar;
         if (IsDisposed) return;
         _idle.Stop();
         Wake();
@@ -279,6 +280,7 @@ sealed class MixerForm : Form
     }
 
     Screen? _targetScreen;
+    bool _fromTaskbar;
 
     [DllImport("user32.dll")]
     static extern IntPtr GetForegroundWindow();
@@ -298,6 +300,8 @@ sealed class MixerForm : Form
         DevLog.Write("janela visível (vazia)");
         Show();
         Activate();
+        // Mose: o clique engolido na barra de tarefas não dá ao Mose o direito de ficar na frente
+        if (_fromTaskbar) TaskbarClick.ForceForeground(Handle);
     }
 
     async Task InitWebViewAsync()
@@ -423,6 +427,7 @@ sealed class MixerForm : Form
         _pendingPresent = true;
         PostSettings();
         PushState();
+        PushPanel();
         _sync.Start();
         _meter.Interval = _settings.LightMode ? MeterLiteMs : MeterMs;   // o modo leve pode ter mudado na janela de configurações
         _meter.Start();
@@ -564,7 +569,31 @@ sealed class MixerForm : Form
             systemDark = WindowsIsDark(),
             hotkey = new { mods = _settings.HotkeyMods, key = _settings.HotkeyKey },
             version = AppInfo.Version,
-            water = WaterDto()
+            water = WaterDto(),
+            panel = _settings.TaskbarPanel   // Mose: modo painel (mídia, brilho e rodapé, como as Configurações rápidas)
+        });
+    }
+
+    // ---------- Mose: modo painel (substitui as Configurações rápidas do Windows) ----------
+
+    MediaService? _media;
+
+    /// <summary>Manda o que só o modo painel mostra: música tocando e brilho. Lido fora da thread da interface.</summary>
+    void PushPanel()
+    {
+        if (!_settings.TaskbarPanel) return;
+        _ = Task.Run(() =>
+        {
+            int? b = Brightness.Get();
+            try { BeginInvoke(new Action(() => Post(new { type = "brightness", value = b }))); } catch { }
+        });
+        if (_media != null) { _ = _media.RefreshAsync(); return; }
+        _ = Task.Run(async () =>
+        {
+            var m = await MediaService.CreateAsync();
+            m.Changed += info => { try { BeginInvoke(new Action(() => Post(new { type = "media", media = info }))); } catch { } };
+            try { BeginInvoke(new Action(() => { if (IsDisposed) m.Dispose(); else { _media = m; _ = m.RefreshAsync(); } })); }
+            catch { m.Dispose(); }
         });
     }
 
@@ -707,6 +736,21 @@ sealed class MixerForm : Form
                 case "tick":   // som sutil ao mudar um volume
                     TickSound.Play();
                     break;
+
+                // Mose: modo painel
+                case "mediaPlayPause": _media?.PlayPause(); break;
+                case "mediaNext": _media?.Next(); break;
+                case "mediaPrev": _media?.Previous(); break;
+                case "mediaSource": _media?.ShowSource(); _ = CloseAnimatedAsync(); break;
+                case "setBrightness": Brightness.Set(root.GetProperty("value").GetInt32()); break;
+                case "openSoundSettings":   // Configurações → Sistema → Som
+                    try { Process.Start(new ProcessStartInfo("ms-settings:sound") { UseShellExecute = true }); } catch { }
+                    _ = CloseAnimatedAsync();
+                    break;
+                case "openNativePanel":   // o painel original do Windows, sempre a um clique
+                    _ = CloseAnimatedAsync();
+                    TaskbarClick.OpenNative();
+                    break;
             }
         }
         catch (Exception ex) { Debug.WriteLine(ex); }
@@ -725,6 +769,8 @@ sealed class MixerForm : Form
             _reloadDebounce?.Dispose();
             _audio?.Dispose();
             _audio = null;
+            _media?.Dispose();
+            _media = null;
         }
         base.Dispose(disposing);
     }
