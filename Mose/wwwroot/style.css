@@ -1550,9 +1550,9 @@ svg[data-anim] { transform-origin: 50% 50%; overflow: visible; }
 .qs-tile-btns button:hover { background: var(--ink-hover); }
 .qs-tile-btns svg { width: 18px; height: 18px; }
 .qs-tile-more svg { width: 14px; height: 14px; }
-.qs-tile.on .qs-tile-btns { background: var(--accent); border-color: transparent; color: var(--bg); }
-.qs-tile.on .qs-tile-more { border-left-color: color-mix(in srgb, var(--bg) 25%, transparent) !important; }
-.qs-tile.on .qs-tile-btns button:hover { background: color-mix(in srgb, var(--bg) 12%, transparent); }
+.qs-tile.on .qs-tile-btns { background: var(--qs-on, var(--accent)); border-color: transparent; color: var(--qs-on-fg, var(--on-accent, var(--bg))); }
+.qs-tile.on .qs-tile-more { border-left-color: color-mix(in srgb, var(--qs-on-fg, #000) 25%, transparent) !important; }
+.qs-tile.on .qs-tile-btns button:hover { background: color-mix(in srgb, var(--qs-on-fg, #000) 12%, transparent); }
 .qs-tile.disabled { opacity: .45; pointer-events: none; }
 .qs-tile-name, .qs-tile-sub { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
 .qs-tile-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 3px; font-size: 11px; line-height: 13px; color: var(--text); white-space: normal; }
@@ -1607,10 +1607,10 @@ svg[data-anim] { transform-origin: 50% 50%; overflow: visible; }
 .sub-row:hover { background: var(--ink-hover); }
 .sub-switch { position: relative; width: 30px; height: 16px; flex: none; border: 1px solid var(--ink-faint); border-radius: 8px; transition: background .18s ease, border-color .18s ease; }
 .sub-switch i { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 5px; background: var(--ink-soft); transition: transform .22s var(--spring), background .18s ease; }
-.sub-row.on .sub-switch { background: var(--accent); border-color: transparent; }
-.sub-row.on .sub-switch i { transform: translateX(14px); background: var(--bg); }
+.sub-row.on .sub-switch { background: var(--qs-on, var(--accent)); border-color: transparent; }
+.sub-row.on .sub-switch i { transform: translateX(14px); background: var(--qs-on-fg, var(--bg)); }
 .sub-open { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--ink-dim); }
 .sub-open svg { width: 12px; height: 12px; }
 .sub-check { width: 10px; height: 10px; flex: none; border: 1px solid var(--ink-faint); border-radius: 5px; }
-.sub-row.on .sub-check { border: 0; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.sub-row.on .sub-check { border: 0; background: var(--qs-on, var(--accent)); box-shadow: 0 0 0 3px var(--accent-ring); }
 .qs-more { margin: 4px 12px 10px 14px; }

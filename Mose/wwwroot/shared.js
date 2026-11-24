@@ -454,7 +454,14 @@ window.Mose = (() => {
     const bgs = [firstColor(c.bg), lastColor(c.bg), firstColor(c.bgMixer), lastColor(c.bgMixer)];
     const ratio = Math.min(...bgs.map((b) => contrast(c.text, b)));
     if (ratio < 4.5) warnings.push(['themeWarnContrast', ratio.toFixed(1)]);
-    if (contrast(c.onAccent, firstColor(c.accent)) < 3) warnings.push(['themeWarnAccent', '']);
+    // Regra de todos os temas: o que fica "ligado" (destaque com texto_no_destaque por cima) precisa ser lido.
+    // Abaixo de 4,5:1 o Mose não só avisa: troca o texto_no_destaque por preto ou branco, o que ler melhor.
+    if (contrast(c.onAccent, firstColor(c.accent)) < 4.5 || contrast(c.onAccent, lastColor(c.accent)) < 4.5) {
+      warnings.push(['themeWarnAccent', '']);
+      const acc = [firstColor(c.accent), lastColor(c.accent)];
+      const worst = (fg) => Math.min(...acc.map((x) => contrast(fg, x)));
+      c.onAccent = worst('#111111') >= worst('#ffffff') ? '#111111' : '#ffffff';
+    }
     // Animação com código (JS/GSAP + CSS): só roda dentro da caixa fechada (codeScene), se a pessoa permitir
     let code = null;
     if (raw.animacao_codigo != null) {
@@ -504,7 +511,7 @@ window.Mose = (() => {
     const motion = theme.motion === 'calmo' ? '--bounce: var(--spring); --soft-spring: var(--spring);'
       : theme.motion === 'elastico' ? '--bounce: cubic-bezier(.34, 1.9, .64, 1); --soft-spring: cubic-bezier(.34, 1.5, .64, 1);' : '';
     return `
-${S} { --text: ${c.text}; --subtext: ${c.subtext}; --ink: ${c.text}; --ink-soft: ${c.subtext}; --ink-dim: ${c.subtext};
+${S} { --accent: ${firstColor(c.accent)}; --on-accent: ${c.onAccent}; --text: ${c.text}; --subtext: ${c.subtext}; --ink: ${c.text}; --ink-soft: ${c.subtext}; --ink-dim: ${c.subtext};
   --ink-faint: ${c.track}; --track: ${c.track}; --meter-bg: ${c.track}; --thumb: ${c.text}; --stow-color: ${c.stow};
   --meter-a: ${firstColor(c.accent)}; --meter-b: ${lastColor(c.accent)};
   --surface: color-mix(in srgb, ${t1} 5%, transparent); --surface-hover: color-mix(in srgb, ${t1} 9%, transparent);

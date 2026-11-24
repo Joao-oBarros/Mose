@@ -77,7 +77,7 @@ REGRAS (o Mose confere e descarta o que não seguir)
 3. "brilho" é um número de 0 (sem brilho) a 1 (brilho forte).
 4. "movimento" é "calmo", "mola" ou "elastico" (o jeito como a ilha abre e fecha).
 5. Não invente outros campos: tamanho, posição, fonte, textos e botões NÃO mudam. Código só no campo "animacao_codigo", dentro das regras dele.
-6. Legibilidade: o texto precisa contrastar bem com o fundo (pelo menos 4.5:1, nas duas pontas do degradê) e o texto_no_destaque com o destaque.
+6. Legibilidade: o texto precisa contrastar bem com o fundo (pelo menos 4.5:1, nas duas pontas do degradê) e o texto_no_destaque com o destaque (também pelo menos 4.5:1). Tudo que fica "ligado" no painel (atalho aceso, chave, opção marcada) usa o destaque de fundo e o texto_no_destaque por cima, então o destaque precisa se destacar do fundo do mixer e o texto_no_destaque precisa ser lido sobre ele. Se não der, o Mose troca sozinho por preto ou branco.
 7. A ilha fica no topo da tela, por cima de tudo: fundos escuros ou bem saturados funcionam melhor que branco puro.
 
 Interprete as referências com bom gosto: tire a paleta principal, escolha um destaque marcante e deixe o resto equilibrado. Se for uma marca ou um time, use as cores oficiais. Depois do JSON, não escreva mais nada.
@@ -159,7 +159,7 @@ RULES (Mose checks them and drops anything that does not follow)
 3. "brilho" is a number from 0 (no glow) to 1 (strong glow).
 4. "movimento" is "calmo" (calm), "mola" (springy) or "elastico" (bouncy): how the island opens and closes.
 5. Do not invent other fields: size, position, font, texts and buttons do NOT change. Code only in the "animacao_codigo" field, within its rules.
-6. Readability: text must contrast well with the background (at least 4.5:1, at both ends of a gradient), and texto_no_destaque with destaque.
+6. Readability: text must contrast well with the background (at least 4.5:1, at both ends of a gradient), and texto_no_destaque with destaque (also at least 4.5:1). Everything that is "on" in the panel (a lit tile, a switch, a selected option) uses destaque as background with texto_no_destaque on top, so destaque must stand out from the mixer background and texto_no_destaque must be readable on it. If not, Mose swaps it for black or white by itself.
 7. The island sits at the top of the screen over everything: dark or rich backgrounds work better than pure white.
 
 Interpret the references with good taste: pull the main palette, pick a striking accent and keep the rest balanced. For a brand or a team, use the official colors. Write nothing after the JSON.

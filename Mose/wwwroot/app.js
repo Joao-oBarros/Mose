@@ -350,6 +350,7 @@
         document.documentElement.classList.toggle('acrylic', !!m.acrylic);
         document.documentElement.dataset.skin = m.skin || 'default';
         if (V.useSkin) V.useSkin(m.skin, m.customTheme, m.codeAllowed);
+        contrastKey = ''; setTimeout(ensureOnContrast, 400);   // Mose: o tema novo pode trazer outro destaque
         break;
       case 'systemTheme': systemDark = m.dark; applyScheme(); break;   // trocou o tema do Windows
       case 'state':    applyState(m);    break;
@@ -577,6 +578,7 @@
     $('subTitle').textContent = v === 'sound' ? t('qsSound') : v === 'a11y' ? t('qsA11y') : v === 'project' ? t('qsProject') : '';
     card.dataset.view = v;
     if (sub && v !== 'sound') renderSub();
+    ensureOnContrast();
     replayView();
   }
   function replayView() {
@@ -596,7 +598,59 @@
     showView(on ? 'qs' : 'sound');
   }
 
-  function applyQs(m) { qs = m; renderQs(); }
+  function applyQs(m) { qs = m; renderQs(); ensureOnContrast(); }
+
+  /* REGRA DE TEMAS (vale para todos, inclusive os que ainda vão ser criados): tudo que fica "ligado"
+     (atalho aceso, chave, opção marcada) usa --qs-on de fundo e --qs-on-fg de texto/ícone, e os dois
+     são calculados aqui com contraste garantido (pelo menos 4,5:1). O tema pode sugerir as cores por
+     --accent / --on-accent; se a sugestão não for legível, o Mose troca o texto por preto ou branco.
+     Se o destaque do tema quase some no fundo do cartão, o "ligado" usa a cor do texto do tema. */
+  const probe = document.createElement('i');
+  probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none';
+  function cssColor(value) {
+    probe.style.color = '';
+    probe.style.color = value;
+    if (!probe.isConnected) card.appendChild(probe);
+    return parseRgb(getComputedStyle(probe).color);
+  }
+  function parseRgb(str) {
+    const n = (str.match(/[\d.]+/g) || []).map(Number);
+    if (str.startsWith('color(srgb')) return { r: n[0] * 255, g: n[1] * 255, b: n[2] * 255, a: n.length > 3 ? n[3] : 1 };
+    if (n.length < 3) return null;
+    return { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 };
+  }
+  const lum = (c) => {
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const hex = (c) => '#' + [c.r, c.g, c.b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  let contrastKey = '';
+  function ensureOnContrast() {
+    const cs = getComputedStyle(card);
+    const accentRaw = cs.getPropertyValue('--accent').trim();
+    const onRaw = cs.getPropertyValue('--on-accent').trim();
+    const inkRaw = cs.getPropertyValue('--ink').trim() || cs.getPropertyValue('--text').trim();
+    const bgRaw = cs.backgroundColor;
+    const key = [accentRaw, onRaw, inkRaw, bgRaw, root.dataset.skin, root.dataset.scheme].join('|');
+    if (key === contrastKey) return;            // nada mudou desde a última conta
+    contrastKey = key;
+    // fundo do cartão: a cor sólida ou, nos temas com degradê, a primeira cor do degradê
+    let cardBg = parseRgb(bgRaw);
+    if (!cardBg || cardBg.a < 0.5) {
+      const m = (cs.backgroundImage || '').match(/rgba?\([^)]*\)|color\(srgb[^)]*\)/);
+      cardBg = m ? parseRgb(m[0]) : null;
+    }
+    let on = accentRaw ? cssColor(accentRaw) : null;
+    const ink = inkRaw ? cssColor(inkRaw) : null;
+    // destaque inválido, transparente ou sumindo no fundo do cartão: usa a cor do texto do tema
+    if (!on || on.a < 0.6 || (cardBg && cardBg.a > 0.5 && ratio(on, cardBg) < 1.6)) on = ink || { r: 255, g: 255, b: 255, a: 1 };
+    const BLACK = { r: 17, g: 17, b: 17, a: 1 }, WHITE = { r: 255, g: 255, b: 255, a: 1 };
+    let fg = onRaw ? cssColor(onRaw) : null;
+    if (!fg || fg.a < 0.9 || ratio(fg, on) < 4.5) fg = ratio(BLACK, on) >= ratio(WHITE, on) ? BLACK : WHITE;
+    card.style.setProperty('--qs-on', hex(on));
+    card.style.setProperty('--qs-on-fg', hex(fg));
+  }
 
   function showMedia(info) {
     qsMedia.hidden = !panelMode || !info;
