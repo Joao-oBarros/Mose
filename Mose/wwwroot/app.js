@@ -666,6 +666,8 @@
     else if (wifi.state === 'denied') {
       note('wifiDenied', 'wifiAllow', () => post({ type: 'qsOpen', uri: 'ms-settings:privacy-location' }));
       note('wifiDeniedAgain', 'wifiRetry', wifiOpen);
+    } else if (wifi.state === 'blocked') {
+      note('wifiBlocked', 'wifiRetry', wifiOpen);
     } else if (wifi.state === 'noadapter' || wifi.state === 'error') note(wifi.state === 'noadapter' ? 'wifiNoAdapter' : 'wifiError', 'wifiRetry', wifiOpen);
     if (wifi.state === 'scanning' && !wifi.networks.length) note('wifiScanning');
 

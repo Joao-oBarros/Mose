@@ -29,6 +29,9 @@ static class WifiPanel
     {
         try
         {
+            // Regra do sistema desligando a localização (programas de "privacidade" costumam ligar): a tela de
+            // Configurações fica cinza ("gerenciada pela organização"), então não adianta mandar a pessoa para lá.
+            if (LocationBlockedByPolicy()) return ("blocked", new());
             var access = await WiFiAdapter.RequestAccessAsync();
             if (access != WiFiAccessStatus.Allowed) return ("denied", new());
             if (_adapter == null)
@@ -55,6 +58,16 @@ static class WifiPanel
         }
         catch (UnauthorizedAccessException) { return ("denied", new()); }
         catch (Exception ex) { Debug.WriteLine(ex); return ("error", new()); }
+    }
+
+    static bool LocationBlockedByPolicy()
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors");
+            return k?.GetValue("DisableLocation") is int v && v == 1;
+        }
+        catch { return false; }
     }
 
     static bool IsSecure(WiFiAvailableNetwork n)
