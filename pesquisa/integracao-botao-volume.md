@@ -38,17 +38,41 @@ Legenda: **[visto]** = conferido nesta máquina ou no código-fonte; **[fonte]**
 ### O painel
 - [visto] Estão rodando `ShellExperienceHost.exe` e `ShellHost.exe`. O `ShellHost.exe` mantém uma
   janela XAML escondida (`Windows.UI.Core.CoreWindow`, título `DesktopWindowXamlSource`).
-- [inferência, falta confirmar] No 24H2 e no 25H2, o painel de Configurações rápidas é mostrado pelo
-  `ShellHost.exe`. Em versões anteriores, era o `ShellExperienceHost.exe` ("Control Center").
-- **Pendente:** registrar a árvore do painel aberto (sliders, seletor de saída, mídia, brilho,
-  AutomationIds). Para isso o painel precisa estar aberto na tela. Ver o "próximo passo" no fim.
+- [visto, 24/11 13:52] Abri o painel pelo comando de acessibilidade do próprio botão (Invoke no
+  `OmniButtonCenter`), com o ok do João, registrei e fechei. Quem mostra o painel é o **ShellHost.exe**,
+  numa janela de classe `ControlCenterWindow` com o nome "Configurações rápidas". Ela vira a janela em
+  primeiro plano, colada na borda direita e com a altura toda da área útil (1536,0 · 384×1032 numa tela
+  de 1920×1080). O conteúdo fica embaixo. Em versões anteriores ao 24H2, o painel era do
+  `ShellExperienceHost.exe` [fonte geral].
+- [visto] O leitor de acessibilidade do .NET (o usado pelo PowerShell) **não enxerga nada dentro do
+  painel** (0 elementos). O leitor COM nativo (`CUIAutomation8`, o mesmo pacote que o Mose já usa em
+  `Obstruction.cs`) enxerga tudo. Árvore completa salva em `painel-nativo-25H2.txt` nesta pasta.
+
+#### O que há dentro do painel (25H2)
+| Área | Controle | AutomationId | Padrão | Função |
+|---|---|---|---|---|
+| Mídia (`MediaTransportControls`) | Cartão do app | `MediaTransportControlsButton` | — | abre o app que toca (ex.: Spotify) |
+| | Título / artista / app | `TitleText`, `SubtitleText`, `AppNameText` | Texto | o que está tocando |
+| | Anterior / tocar / avançar | `PreviousButton`, `PlayPauseButton`, `NextButton` | Invoke | controle de mídia |
+| Ações rápidas (`ControlCenterRegion` › `RootGridView`, 2 páginas) | Wi-Fi, Bluetooth, Modo avião, Acessibilidade, Economia de energia, Legendas ao vivo, Luz noturna, Hotspot, Compartilhamento por proximidade, Transmitir, Projetar | `Microsoft.QuickAction.*` | Toggle / Invoke | ligar e desligar recursos; Wi-Fi e Bluetooth têm a seta `SplitL2Button` |
+| | Paginador | `QuickActionsPager` | Invoke | troca a página |
+| Barras (`RootGridView` de baixo) | **Brilho** | (sem id) `Slider` | RangeValue 0–100 | brilho da tela |
+| | **Mudo** | `Microsoft.QuickAction.VolumeNoTimer` | Toggle | liga e desliga o mudo |
+| | **Volume ("Saída de som")** | (sem id) `Slider` | RangeValue 0–100 | volume geral |
+| | **Escolher saída** | `VolumeL2Button` | Invoke | abre a lista de aparelhos de som (e o mixer, dentro dela) |
+| Rodapé (`FooterGrid`) | Bateria | `Microsoft.QuickAction.Battery` | Invoke | abre Energia nas Configurações |
+| | App do fabricante | `OEMButton` | Invoke | Lenovo Vantage (varia por PC) |
+| | Todas as configurações | `Microsoft.QuickAction.AllSettings` | Invoke | abre Configurações |
+
+Os sliders de brilho e volume não têm AutomationId; para achá-los é preciso usar o nome ("Brilho",
+"Saída de som"), que muda com o idioma.
 
 ### Mudanças entre versões do Windows 11
 | Versão | Bandeja | Painel |
 |---|---|---|
 | 21H2 | Bandeja Win32 antiga (`TrayNotifyWnd`) | ShellExperienceHost [fonte geral] |
 | 22H2 / 23H2 | Bandeja XAML em `Taskbar.View.dll` | ShellExperienceHost |
-| 24H2 / 25H2 | XAML; desde o pacote 2604 os tipos ficam em `SystemTray.dll` [fonte] | ShellHost.exe [inferência] |
+| 24H2 / 25H2 | XAML; desde o pacote 2604 os tipos ficam em `SystemTray.dll` [fonte] | ShellHost.exe, janela `ControlCenterWindow` [visto no 25H2] |
 
 ---
 
@@ -99,7 +123,7 @@ O que as referências fazem de fato:
 | Mídia | `GlobalSystemMediaTransportControlsSessionManager` | **Sim**: `Media.cs` (tocar, pular, voltar, buscar) |
 | Configurações de som | abrir `ms-settings:sound` | **Não** (é só um link; fácil de pôr) |
 | Microfone | `IAudioEndpointVolume` (captura) | **Sim** |
-| Brilho (notebook) | WMI `WmiMonitorBrightnessMethods` | **Não**: fica fora da prioridade, avaliar depois |
+| Brilho (notebook) | WMI `WmiMonitorBrightnessMethods` | **Não**: o painel nativo tem esse slider neste notebook; fica fora da prioridade, avaliar depois |
 
 Para não haver alterações duplicadas: o painel nativo nem abre, então só o Mose mexe no volume. O áudio
 não depende do mixer aberto, porque quem mexe no volume é o próprio Windows.
