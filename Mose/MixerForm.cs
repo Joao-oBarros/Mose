@@ -837,6 +837,10 @@ sealed class MixerForm : Form
                     _ = CloseAnimatedAsync();
                     break;
 
+                case "qsNear":   // Compartilhar por perto: 0 desligado, 1 meus aparelhos, 2 todos
+                    _ = QuickActions.SetNearShareAsync(root.GetProperty("mode").GetInt32());
+                    break;
+
                 case "qsProject":   // Projetar: só PC / duplicar / estender / só segunda tela
                     QuickActions.Project(root.GetProperty("mode").GetString()!);
                     break;

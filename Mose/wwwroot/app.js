@@ -411,7 +411,7 @@
     { id: 'captions', icon: 'captions', key: 'qsCaptions', kind: 'toggle' },
     { id: 'night', icon: 'night', key: 'qsNight', kind: 'open', uri: 'ms-settings:nightlight' },
     { id: 'hotspot', icon: 'hotspot', key: 'qsHotspot', kind: 'toggle', uri: 'ms-settings:network-mobilehotspot', more: 'ms-settings:network-mobilehotspot' },
-    { id: 'near', icon: 'near', key: 'qsNear', kind: 'open', uri: 'ms-settings:crossdevice' },
+    { id: 'near', icon: 'near', key: 'qsNear', kind: 'toggle', more: 'sub' },
     { id: 'cast', icon: 'cast', key: 'qsCast', kind: 'cast' },
     { id: 'project', icon: 'project', key: 'qsProject', kind: 'sub' },
   ];
@@ -438,7 +438,7 @@
       main.addEventListener('click', () => tileClick(d));
       const more = el.querySelector('.qs-tile-more');
       // Wi-Fi: a seta abre a lista de redes do próprio Mose; os outros ainda abrem as Configurações
-      if (more) more.addEventListener('click', () => (d.id === 'wifi' || d.id === 'bt' ? showView(d.id) : post({ type: 'qsOpen', uri: d.more })));
+      if (more) more.addEventListener('click', () => (d.id === 'wifi' || d.id === 'bt' || d.id === 'near' ? showView(d.id) : post({ type: 'qsOpen', uri: d.more })));
       grid.appendChild(el);
       tiles.set(d.id, { el, sub: el.querySelector('.qs-tile-sub') });
     }
@@ -521,7 +521,7 @@
       $('qsBatText').textContent = qs.battery.pct + '%' + (qs.battery.charging ? ' ⚡' : '');
       $('qsBatFill').setAttribute('width', String(Math.max(1, Math.round(13 * qs.battery.pct / 100))));
     }
-    if (view === 'a11y' || view === 'project') renderSub();
+    if (view === 'a11y' || view === 'project' || view === 'near') renderSub();
     if (view === 'wifi') syncWifiSwitch();
     if (view === 'bt') syncBtSwitch();
   }
@@ -568,6 +568,16 @@
         subBody.appendChild(row);
       }
       subBody.appendChild(moreLink('qsProjMore', 'ms-settings:display'));
+    } else if (view === 'near') {
+      // Compartilhar por perto: as três opções do Windows (NearShare.cs aplica na hora)
+      for (const [mode, key] of [[0, 'qsOff'], [1, 'qsNearMine'], [2, 'qsNearAll']]) {
+        const row = document.createElement('button');
+        row.className = 'sub-row option' + (qs && qs.nearShare === mode ? ' on' : '');
+        row.innerHTML = '<span class="sub-name">' + t(key) + '</span><span class="sub-check"></span>';
+        row.addEventListener('click', () => { post({ type: 'qsNear', mode }); if (qs) { qs.nearShare = mode; renderSub(); renderQs(); } });
+        subBody.appendChild(row);
+      }
+      subBody.appendChild(moreLink('qsNearMore', 'ms-settings:crossdevice'));
     }
   }
 
@@ -586,12 +596,12 @@
     qsView.hidden = v !== 'qs';
     soundView.hidden = v !== 'sound';
     subHead.hidden = !sub;
-    subBody.hidden = !(v === 'a11y' || v === 'project' || v === 'wifi' || v === 'bt');
+    subBody.hidden = !(v === 'a11y' || v === 'project' || v === 'wifi' || v === 'bt' || v === 'near');
     $('subToggle').hidden = v !== 'wifi' && v !== 'bt';
     clearInterval(btTimer);
     qsFooter.hidden = !panelMode || v !== 'qs';
     $('qsSoundSettings').hidden = !panelMode;
-    $('subTitle').textContent = v === 'sound' ? t('qsSound') : v === 'a11y' ? t('qsA11y') : v === 'project' ? t('qsProject') : v === 'wifi' ? t('qsWifi') : v === 'bt' ? t('qsBt') : '';
+    $('subTitle').textContent = v === 'sound' ? t('qsSound') : v === 'a11y' ? t('qsA11y') : v === 'project' ? t('qsProject') : v === 'wifi' ? t('qsWifi') : v === 'bt' ? t('qsBt') : v === 'near' ? t('qsNear') : '';
     card.dataset.view = v;
     if (v === 'wifi') { wifiOpen(); }
     else if (v === 'bt') { btOpen(); }

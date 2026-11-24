@@ -129,6 +129,7 @@ static class QuickActions
                 case "sticky": StickyKeys = on; break;
                 case "plane": SetAirplaneMode(on); break;
                 case "hotspot": await SetHotspotAsync(on); break;
+                case "near": await SetNearShareAsync(on ? _lastNear : 0); break;
             }
         }
         catch (Exception ex) { Debug.WriteLine(ex); }
@@ -222,6 +223,17 @@ static class QuickActions
         if (m == null) return;
         var r = on ? await m.StartTetheringAsync() : await m.StopTetheringAsync();
         if (r.Status != TetheringOperationStatus.Success) Debug.WriteLine("hotspot: " + r.Status + " " + r.AdditionalErrorMessage);
+    }
+
+    // ---------- Compartilhar por perto (NearShare.cs, por processo auxiliar) ----------
+
+    static int _lastNear = 1;   // o atalho liga no último nível usado (começa em "meus aparelhos")
+
+    public static async Task SetNearShareAsync(int mode)
+    {
+        if (mode > 0) _lastNear = mode;
+        if (!await NearShare.SetModeAsync(mode)) Open("ms-settings:crossdevice");   // não deu: a tela do Windows
+        Changed?.Invoke();
     }
 
     // ---------- Teclas de aderência (oficial) ----------

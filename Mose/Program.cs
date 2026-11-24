@@ -25,6 +25,14 @@ static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        // Mose: processo auxiliar do "Compartilhar por perto" (NearShare.cs). Roda e sai, antes de tudo:
+        // não abre janela nem conta como segunda cópia do Mose.
+        if (args.Length == 2 && args[0] == "--nearshare" && int.TryParse(args[1], out int nsMode))
+        {
+            Environment.Exit(NearShare.RunHelper(nsMode));
+            return;
+        }
+
         DevMode = args.Contains("--dev", StringComparer.OrdinalIgnoreCase);
         TestGreeting = args.Contains("--test-greet", StringComparer.OrdinalIgnoreCase);
         // --settings=ai : abre as configurações já numa seção (para testar o visual)
