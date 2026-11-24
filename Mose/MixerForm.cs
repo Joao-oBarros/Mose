@@ -84,7 +84,7 @@ sealed class MixerForm : Form
         Water.Changed += OnWaterChanged;
         if (_settings.LightMode) _meter.Interval = MeterLiteMs;
 
-        _sync.Tick += (_, _) => PushState();
+        _sync.Tick += (_, _) => { PushState(); PushQs(); };
         _meter.Tick += (_, _) => PushPeaks();
         _idle.Tick += (_, _) =>
         {
@@ -577,11 +577,31 @@ sealed class MixerForm : Form
     // ---------- Mose: modo painel (substitui as Configurações rápidas do Windows) ----------
 
     MediaService? _media;
+    bool _qsSubscribed;
+
+    void OnQuickActionsChanged()
+    {
+        try { if (!IsDisposed) BeginInvoke(new Action(PushQs)); } catch { }
+    }
+
+    /// <summary>Estado dos atalhos (Wi-Fi, Bluetooth, acessibilidade...). Vai junto com o estado do som, a cada segundo.</summary>
+    void PushQs()
+    {
+        if (!_settings.TaskbarPanel || !_shown) return;
+        try { Post(QuickActions.Snapshot()); } catch (Exception ex) { Debug.WriteLine(ex); }
+    }
 
     /// <summary>Manda o que só o modo painel mostra: música tocando e brilho. Lido fora da thread da interface.</summary>
     void PushPanel()
     {
         if (!_settings.TaskbarPanel) return;
+        if (!_qsSubscribed)
+        {
+            _qsSubscribed = true;
+            QuickActions.Changed += OnQuickActionsChanged;
+        }
+        _ = QuickActions.InitRadiosAsync();
+        PushQs();
         _ = Task.Run(() =>
         {
             int? b = Brightness.Get();
@@ -747,6 +767,21 @@ sealed class MixerForm : Form
                     try { Process.Start(new ProcessStartInfo("ms-settings:sound") { UseShellExecute = true }); } catch { }
                     _ = CloseAnimatedAsync();
                     break;
+                case "qsToggle":   // atalho que alterna de verdade (Wi-Fi, Bluetooth, Lupa...)
+                    _ = QuickActions.ToggleAsync(root.GetProperty("id").GetString()!, root.GetProperty("on").GetBoolean());
+                    break;
+                case "qsOpen":   // atalho sem caminho oficial: abre a página certa das Configurações
+                    QuickActions.Open(root.GetProperty("uri").GetString()!);
+                    _ = CloseAnimatedAsync();
+                    break;
+                case "qsCast":   // Transmitir: tela nativa de conexão (Win+K)
+                    _ = CloseAnimatedAsync();
+                    QuickActions.Cast();
+                    break;
+                case "qsProject":   // Projetar: só PC / duplicar / estender / só segunda tela
+                    QuickActions.Project(root.GetProperty("mode").GetString()!);
+                    break;
+
                 case "openNativePanel":   // o painel original do Windows, sempre a um clique
                     _ = CloseAnimatedAsync();
                     TaskbarClick.OpenNative();
@@ -762,6 +797,7 @@ sealed class MixerForm : Form
         {
             Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             Water.Changed -= OnWaterChanged;
+            QuickActions.Changed -= OnQuickActionsChanged;
             _sync.Dispose();
             _meter.Dispose();
             _idle.Dispose();

@@ -197,6 +197,7 @@
       masterEl.appendChild(master.el);
     }
     updateRow(master, { volume: s.master.volume, muted: s.master.muted }, false);
+    if (panelMode) updateQsVolume(s.master, s.output && s.output.device);   // Mose: volume da tela principal do painel
 
     // Microfone padrão do Windows (o slider é o ganho). Sem microfone, a linha some.
     let mic = rows.get(MIC);
@@ -329,6 +330,7 @@
     if (s.water) water = s.water;                   // lembrete de água: o contador de hoje
     showWater();
     setPanelMode(!!s.panel);                        // Mose: modo painel (ligado nas configurações)
+    if (panelMode) buildTiles();                    // nomes dos atalhos no idioma escolhido
     setMicListOpen(false);                          // sempre abre com a lista de microfones fechada
     forceResize = true;                             // o C# espera um "resize" para mostrar a janela
   }
@@ -352,27 +354,249 @@
       case 'systemTheme': systemDark = m.dark; applyScheme(); break;   // trocou o tema do Windows
       case 'state':    applyState(m);    break;
       case 'peaks':    applyPeaks(m);    break;
-      case 'open':     replay('enter'); clearTimeout(sceneOff); if (V.codeScene) V.codeScene.visible('mixer', true); break;
+      case 'open':     if (panelMode) showView('qs'); replay('enter'); clearTimeout(sceneOff); if (V.codeScene) V.codeScene.visible('mixer', true); break;
       case 'close':    replay('leave'); sceneOff = setTimeout(() => { if (V.codeScene) V.codeScene.visible('mixer', false); }, 400); break;   // Mose: para a animação com código quando o mixer some
       case 'water':    water = m.water; showWater(); break;   // contador mudou por fora ("Bebi um copo" no aviso)
+      case 'qs':       applyQs(m); break;                    // Mose, modo painel: estado dos atalhos
       case 'media':    showMedia(m.media); break;            // Mose, modo painel
       case 'brightness': showBrightness(m.value); break;      // Mose, modo painel (null = tela sem brilho ajustável)
     }
   });
 
-  /* ---------------- Mose: modo painel (no lugar das Configurações rápidas do Windows) ---------------- */
+  /* ---------------- Mose: modo painel (no lugar das Configurações rápidas do Windows) ----------------
+     Tela principal (#qsView): mídia, atalhos em páginas, brilho e volume, rodapé.
+     Subpainéis: Som (o mixer de sempre, #soundView), Acessibilidade e Projetar (#subBody).
+     Cada atalho diz o que sabe fazer (pesquisa em reports/Substituir Configurações rápidas do Windows.md):
+       toggle = liga/desliga de verdade | open = mostra o estado e abre as Configurações | sub = abre um subpainel */
 
+  const qsView = $('qsView');
   const qsMedia = $('qsMedia');
   const qsBright = $('qsBright');
   const qsFooter = $('qsFooter');
+  const soundView = $('soundView');
+  const subHead = $('subHead');
+  const subBody = $('subBody');
   let panelMode = false;
+  let view = 'sound';          // 'qs' | 'sound' | 'a11y' | 'project'
+  let qs = null;               // último estado dos atalhos (QuickActions.Snapshot)
+
+  const tileSvg = (body) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
+  const TI = {
+    wifi: tileSvg('<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.5h.01" stroke-width="2.6"/>'),
+    bt: tileSvg('<path d="m7 7 10 10-5 4.5V2.5l5 4.5L7 17"/>'),
+    plane: tileSvg('<path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5v5l-2.5 2v1.5l4-1 4 1V20l-2.5-2v-5z"/>'),
+    a11y: tileSvg('<circle cx="12" cy="4.5" r="1.5"/><path d="M4.5 8.5 12 10l7.5-1.5M12 10v4.5M12 14.5 9 21M12 14.5l3 6.5"/>'),
+    saver: tileSvg('<rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3M8 15c0-3 2-5 6-5-1 3-3 5-6 5z"/>'),
+    captions: tileSvg('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M6.5 11h3M11.5 11h6M6.5 14.5h7M15.5 14.5h2"/>'),
+    night: tileSvg('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'),
+    hotspot: tileSvg('<circle cx="12" cy="12" r="1.8"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 18.6a9.3 9.3 0 0 1 0-13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>'),
+    near: tileSvg('<path d="M4 12a8 8 0 0 1 8-8M20 12a8 8 0 0 1-8 8"/><path d="m9 15 6-6M10 9h5v5"/>'),
+    cast: tileSvg('<path d="M2.5 16.5a4 4 0 0 1 4 4M2.5 12.5a8 8 0 0 1 8 8M2.5 8V6a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/><path d="M2.5 20.5h.01" stroke-width="2.6"/>'),
+    project: tileSvg('<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'),
+    chevron: tileSvg('<path d="m9 6 6 6-6 6"/>'),
+  };
+
+  // id, ícone, nome, tipo, e (para os "open") a página das Configurações
+  const QS_TILES = [
+    { id: 'wifi', icon: 'wifi', key: 'qsWifi', kind: 'toggle', more: 'ms-settings:network-wifi' },
+    { id: 'bt', icon: 'bt', key: 'qsBt', kind: 'toggle', more: 'ms-settings:bluetooth' },
+    { id: 'plane', icon: 'plane', key: 'qsPlane', kind: 'open', uri: 'ms-settings:network-airplanemode' },
+    { id: 'a11y', icon: 'a11y', key: 'qsA11y', kind: 'sub' },
+    { id: 'saver', icon: 'saver', key: 'qsSaver', kind: 'open', uri: 'ms-settings:batterysaver' },
+    { id: 'captions', icon: 'captions', key: 'qsCaptions', kind: 'toggle' },
+    { id: 'night', icon: 'night', key: 'qsNight', kind: 'open', uri: 'ms-settings:nightlight' },
+    { id: 'hotspot', icon: 'hotspot', key: 'qsHotspot', kind: 'open', uri: 'ms-settings:network-mobilehotspot' },
+    { id: 'near', icon: 'near', key: 'qsNear', kind: 'open', uri: 'ms-settings:crossdevice' },
+    { id: 'cast', icon: 'cast', key: 'qsCast', kind: 'cast' },
+    { id: 'project', icon: 'project', key: 'qsProject', kind: 'sub' },
+  ];
+  const PER_PAGE = 6;
+  let qsPage = 0;
+  const tiles = new Map();     // id -> { el, btn, sub }
+
+  function buildTiles() {
+    const grid = $('qsTiles');
+    grid.textContent = '';
+    tiles.clear();
+    for (const d of QS_TILES) {
+      const el = document.createElement('div');
+      el.className = 'qs-tile ' + d.kind + (d.more ? ' split' : '');
+      el.dataset.id = d.id;
+      el.innerHTML =
+        '<div class="qs-tile-btns">' +
+          '<button class="qs-tile-main">' + TI[d.icon] + '</button>' +
+          (d.more ? '<button class="qs-tile-more" title="' + t('qsMore') + '">' + TI.chevron + '</button>' : '') +
+        '</div>' +
+        '<span class="qs-tile-name">' + t(d.key) + '</span>' +
+        '<span class="qs-tile-sub"></span>';
+      const main = el.querySelector('.qs-tile-main');
+      main.addEventListener('click', () => tileClick(d));
+      const more = el.querySelector('.qs-tile-more');
+      if (more) more.addEventListener('click', () => post({ type: 'qsOpen', uri: d.more }));
+      grid.appendChild(el);
+      tiles.set(d.id, { el, sub: el.querySelector('.qs-tile-sub') });
+    }
+    const pages = Math.ceil(QS_TILES.length / PER_PAGE);
+    const pager = $('qsPager');
+    pager.textContent = '';
+    for (let i = 0; i < pages; i++) {
+      const dot = document.createElement('button');
+      dot.className = 'qs-dot';
+      dot.title = t('qsPage') + ' ' + (i + 1);
+      dot.addEventListener('click', () => setPage(i));
+      pager.appendChild(dot);
+    }
+    pager.hidden = pages < 2;
+    setPage(Math.min(qsPage, pages - 1));
+    renderQs();
+  }
+
+  function setPage(i) {
+    qsPage = i;
+    [...$('qsTiles').children].forEach((el, k) => { el.hidden = Math.floor(k / PER_PAGE) !== i; });
+    [...$('qsPager').children].forEach((d, k) => d.classList.toggle('on', k === i));
+  }
+  // Roda do mouse sobre os atalhos troca de página, como no original
+  $('qsTiles').parentElement.addEventListener('wheel', (e) => {
+    const pages = Math.ceil(QS_TILES.length / PER_PAGE);
+    const next = Math.max(0, Math.min(pages - 1, qsPage + (e.deltaY > 0 ? 1 : -1)));
+    if (next !== qsPage) { e.preventDefault(); setPage(next); }
+  }, { passive: false });
+
+  function tileClick(d) {
+    if (d.kind === 'toggle') {
+      const on = !tileOn(d.id);
+      setTile(d.id, on, null);                     // responde na hora; o estado real chega em seguida
+      post({ type: 'qsToggle', id: d.id, on });
+    } else if (d.kind === 'open') post({ type: 'qsOpen', uri: d.uri });
+    else if (d.kind === 'cast') post({ type: 'qsCast' });
+    else if (d.kind === 'sub') showView(d.id === 'a11y' ? 'a11y' : 'project');
+  }
+
+  function tileOn(id) {
+    if (!qs) return false;
+    switch (id) {
+      case 'wifi': return !!(qs.wifi && qs.wifi.on);
+      case 'bt': return !!(qs.bt && qs.bt.on);
+      case 'saver': return qs.saver === 'on';
+      case 'captions': return !!qs.captions;
+      case 'near': return qs.nearShare > 0;
+      default: return false;
+    }
+  }
+
+  function setTile(id, on, sub) {
+    const tl = tiles.get(id);
+    if (!tl) return;
+    tl.el.classList.toggle('on', !!on);
+    if (sub !== null) tl.sub.textContent = sub || '';
+  }
+
+  function renderQs() {
+    if (!qs) return;
+    setTile('wifi', tileOn('wifi'), !qs.wifi ? t('qsUnavailable') : qs.wifi.on ? (qs.wifi.net || t('qsOn')) : t('qsOff'));
+    setTile('bt', tileOn('bt'), !qs.bt ? t('qsUnavailable') : qs.bt.on ? t('qsOn') : t('qsOff'));
+    setTile('saver', tileOn('saver'), qs.saver === 'disabled' ? t('qsCharging') : '');
+    setTile('captions', tileOn('captions'), '');
+    setTile('near', tileOn('near'), qs.nearShare === 1 ? t('qsNearMine') : qs.nearShare === 2 ? t('qsNearAll') : '');
+    for (const id of ['wifi', 'bt']) { const tl = tiles.get(id); if (tl) tl.el.classList.toggle('disabled', !qs[id]); }
+
+    // Rodapé: bateria
+    const bat = $('qsBattery');
+    bat.hidden = !qs.battery;
+    if (qs.battery) {
+      $('qsBatText').textContent = qs.battery.pct + '%' + (qs.battery.charging ? ' ⚡' : '');
+      $('qsBatFill').setAttribute('width', String(Math.max(1, Math.round(13 * qs.battery.pct / 100))));
+    }
+    if (view === 'a11y' || view === 'project') renderSub();
+  }
+
+  /* ---- Subpainéis ---- */
+
+  // Acessibilidade: as seis chaves do original (as que o Windows não deixa mudar por fora abrem as Configurações)
+  const A11Y = [
+    { id: 'magnifier', key: 'qsMagnifier', kind: 'toggle' },
+    { id: 'colorFilter', key: 'qsColorFilter', kind: 'open', uri: 'ms-settings:easeofaccess-colorfilter' },
+    { id: 'narrator', key: 'qsNarrator', kind: 'toggle' },
+    { id: 'mono', key: 'qsMono', kind: 'open', uri: 'ms-settings:easeofaccess-audio' },
+    { id: 'captions', key: 'qsCaptions', kind: 'toggle' },
+    { id: 'sticky', key: 'qsSticky', kind: 'toggle' },
+  ];
+  const PROJECT = [
+    { id: 'pc', key: 'qsProjPc' }, { id: 'clone', key: 'qsProjClone' },
+    { id: 'extend', key: 'qsProjExtend' }, { id: 'external', key: 'qsProjExternal' },
+  ];
+
+  function renderSub() {
+    subBody.textContent = '';
+    if (view === 'a11y') {
+      for (const d of A11Y) {
+        const on = !!(qs && qs[d.id]);
+        const row = document.createElement('button');
+        row.className = 'sub-row' + (on ? ' on' : '');
+        row.innerHTML = '<span class="sub-name">' + t(d.key) + '</span>' +
+          (d.kind === 'toggle' ? '<span class="sub-switch"><i></i></span>'
+            : '<span class="sub-open">' + (on ? t('qsOn') : t('qsOff')) + ' ' + TI.chevron + '</span>');
+        row.addEventListener('click', () => {
+          if (d.kind === 'toggle') { post({ type: 'qsToggle', id: d.id, on: !on }); if (qs) { qs[d.id] = !on; renderSub(); } }
+          else post({ type: 'qsOpen', uri: d.uri });
+        });
+        subBody.appendChild(row);
+      }
+      subBody.appendChild(moreLink('qsA11yMore', 'ms-settings:easeofaccess'));
+    } else if (view === 'project') {
+      for (const d of PROJECT) {
+        const row = document.createElement('button');
+        row.className = 'sub-row option' + (qs && qs.project === d.id ? ' on' : '');
+        row.innerHTML = '<span class="sub-name">' + t(d.key) + '</span><span class="sub-check"></span>';
+        row.addEventListener('click', () => { post({ type: 'qsProject', mode: d.id }); if (qs) { qs.project = d.id; renderSub(); } });
+        subBody.appendChild(row);
+      }
+      subBody.appendChild(moreLink('qsProjMore', 'ms-settings:display'));
+    }
+  }
+
+  function moreLink(key, uri) {
+    const b = document.createElement('button');
+    b.className = 'qs-link qs-more';
+    b.innerHTML = '<span>' + t(key) + '</span>';
+    b.addEventListener('click', () => post({ type: 'qsOpen', uri }));
+    return b;
+  }
+
+  function showView(v) {
+    if (!panelMode) v = 'sound';
+    view = v;
+    const sub = panelMode && v !== 'qs';
+    qsView.hidden = v !== 'qs';
+    soundView.hidden = v !== 'sound';
+    subHead.hidden = !sub;
+    subBody.hidden = !(v === 'a11y' || v === 'project');
+    qsFooter.hidden = !panelMode || v !== 'qs';
+    $('qsSoundSettings').hidden = !panelMode;
+    $('subTitle').textContent = v === 'sound' ? t('qsSound') : v === 'a11y' ? t('qsA11y') : v === 'project' ? t('qsProject') : '';
+    card.dataset.view = v;
+    if (sub && v !== 'sound') renderSub();
+    replayView();
+  }
+  function replayView() {
+    card.classList.remove('view-in');
+    void card.offsetWidth;
+    card.classList.add('view-in');
+  }
+  $('subBack').addEventListener('click', () => showView('qs'));
+  $('qsVolMore').addEventListener('click', () => showView('sound'));
 
   function setPanelMode(on) {
+    const changed = on !== panelMode;
     panelMode = on;
     card.classList.toggle('panel-mode', on);
-    qsFooter.hidden = !on;
     if (!on) { qsMedia.hidden = true; qsBright.hidden = true; }
+    if (changed && on) buildTiles();
+    showView(on ? 'qs' : 'sound');
   }
+
+  function applyQs(m) { qs = m; renderQs(); }
 
   function showMedia(info) {
     qsMedia.hidden = !panelMode || !info;
@@ -387,27 +611,58 @@
     $('qsNext').disabled = !info.canNext;
   }
 
-  // Brilho: mesma linha dos volumes (ícone | slider | %), sem botão no fim
-  const bright = {
-    sliderBox: qsBright.querySelector('.slider'),
-    slider: qsBright.querySelector('.slider-input'),
-    pct: qsBright.querySelector('.row-pct'),
-    dragging: false,
-  };
-  let brightSentAt = 0;
+  // Brilho e volume da tela principal: mesma linha dos volumes (ícone | slider | %)
+  function sliderRow(rowEl) {
+    return {
+      el: rowEl,
+      sliderBox: rowEl.querySelector('.slider'),
+      slider: rowEl.querySelector('.slider-input'),
+      pct: rowEl.querySelector('.row-pct'),
+      dragging: false,
+      sentAt: 0,
+    };
+  }
+  const bright = sliderRow(qsBright);
+  const qsVol = sliderRow($('qsVol'));
+  for (const r of [bright, qsVol]) {
+    r.slider.addEventListener('pointerdown', () => { r.dragging = true; r.el.classList.add('dragging'); });
+    window.addEventListener('pointerup', () => { if (r.dragging) { r.dragging = false; r.el.classList.remove('dragging'); } });
+  }
   function showBrightness(v) {
     qsBright.hidden = !panelMode || v === null || v === undefined;
-    if (qsBright.hidden || bright.dragging || performance.now() - brightSentAt < 1500) return;   // não briga com o dedo
+    if (qsBright.hidden || bright.dragging || performance.now() - bright.sentAt < 1500) return;   // não briga com o dedo
     bright.slider.value = v;
     setFill(bright, v);
   }
-  bright.slider.addEventListener('pointerdown', () => { bright.dragging = true; qsBright.classList.add('dragging'); });
-  window.addEventListener('pointerup', () => { if (bright.dragging) { bright.dragging = false; qsBright.classList.remove('dragging'); } });
   bright.slider.addEventListener('input', () => {
     const v = Number(bright.slider.value);
     setFill(bright, v);
-    brightSentAt = performance.now();
+    bright.sentAt = performance.now();
     post({ type: 'setBrightness', value: v });
+  });
+  let qsMuted = false;
+  function updateQsVolume(master, deviceName) {
+    $('qsVolName').textContent = deviceName || t('master');
+    qsMuted = !!master.muted;
+    $('qsVol').classList.toggle('muted', qsMuted);
+    $('qsVolMute').innerHTML = qsMuted ? ICON_MUTE : ICON_VOL;
+    if (qsVol.dragging || performance.now() - qsVol.sentAt < 800) return;
+    const v = Math.round(master.volume * 100);
+    qsVol.slider.value = v;
+    setFill(qsVol, v);
+  }
+  qsVol.slider.addEventListener('input', () => {
+    const v = Number(qsVol.slider.value);
+    setFill(qsVol, v);
+    qsVol.sentAt = performance.now();
+    post({ type: 'setVolume', id: MASTER, value: v / 100 });
+    if (qsMuted && v > 0) { qsMuted = false; post({ type: 'setMute', id: MASTER, muted: false }); }
+  });
+  $('qsVolMute').addEventListener('click', () => {
+    qsMuted = !qsMuted;
+    $('qsVol').classList.toggle('muted', qsMuted);
+    $('qsVolMute').innerHTML = qsMuted ? ICON_MUTE : ICON_VOL;
+    post({ type: 'setMute', id: MASTER, muted: qsMuted });
   });
 
   $('qsPlay').addEventListener('click', () => post({ type: 'mediaPlayPause' }));
@@ -416,6 +671,8 @@
   $('qsMediaInfo').addEventListener('click', () => post({ type: 'mediaSource' }));
   $('qsSoundSettings').addEventListener('click', () => post({ type: 'openSoundSettings' }));
   $('qsNative').addEventListener('click', () => post({ type: 'openNativePanel' }));
+  $('qsAllSettings').addEventListener('click', () => post({ type: 'qsOpen', uri: 'ms-settings:' }));
+  $('qsBattery').addEventListener('click', () => post({ type: 'qsOpen', uri: 'ms-settings:batterysaver' }));
 
   /* ---------------- Tema e idioma (escolhidos na janela de configurações) ---------------- */
 
