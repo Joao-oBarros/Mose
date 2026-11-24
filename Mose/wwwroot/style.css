@@ -1614,3 +1614,39 @@ svg[data-anim] { transform-origin: 50% 50%; overflow: visible; }
 .sub-check { width: 10px; height: 10px; flex: none; border: 1px solid var(--ink-faint); border-radius: 5px; }
 .sub-row.on .sub-check { border: 0; background: var(--qs-on, var(--accent)); box-shadow: 0 0 0 3px var(--accent-ring); }
 .qs-more { margin: 4px 12px 10px 14px; }
+
+/* ---------- Mose: subpainel de Wi-Fi ---------- */
+.sub-head { position: relative; }
+.sub-toggle { position: relative; width: 34px; height: 18px; margin-left: auto; padding: 0; border: 1px solid var(--ink-faint); border-radius: 9px; background: transparent; cursor: pointer; transition: background .18s ease, border-color .18s ease; }
+.sub-toggle[hidden] { display: none; }
+.sub-toggle i { position: absolute; top: 3px; left: 3px; width: 10px; height: 10px; border-radius: 5px; background: var(--ink-soft); transition: transform .22s var(--spring), background .18s ease; }
+.sub-toggle.on { background: var(--qs-on, var(--accent)); border-color: transparent; }
+.sub-toggle.on i { transform: translateX(16px); background: var(--qs-on-fg, var(--bg)); }
+.sub-toggle:disabled { opacity: .4; pointer-events: none; }
+.sub-body { max-height: 420px; overflow-y: auto; }
+.sub-note { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 20px; font-size: 11.5px; line-height: 16px; color: var(--ink-dim); }
+.sub-note .qs-link { margin-left: -8px; color: var(--text); }
+.sub-foot { display: flex; justify-content: space-between; align-items: center; padding: 4px 12px 8px 12px; }
+.sub-foot .qs-more { margin: 0; }
+.sub-foot .qs-link:disabled { opacity: .5; pointer-events: none; }
+.wifi-net { border-radius: 0; }
+.wifi-net.open { background: var(--ink-hover); }
+.wifi-head { justify-content: flex-start; gap: 12px; }
+.wifi-ico { position: relative; display: grid; place-items: center; width: 20px; height: 20px; flex: none; color: var(--ink-soft); }
+.wifi-ico svg { width: 18px; height: 18px; }
+.wifi-lock { position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 11px; height: 11px; }
+.wifi-lock svg { width: 10px; height: 10px; stroke-width: 2.4; }
+.wifi-text { display: flex; flex-direction: column; min-width: 0; }
+.wifi-text .sub-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wifi-status { font-size: 10.5px; color: var(--ink-dim); }
+.wifi-net.connected .wifi-ico, .wifi-net.connected .wifi-status { color: var(--text); }
+.wifi-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 18px 12px 52px; }
+.wifi-pw { flex: 1 1 100%; height: 30px; padding: 0 10px; border: 1px solid var(--ink-faint); border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: 12px; outline: none; }
+.wifi-pw:focus { border-color: var(--ink-soft); }
+.wifi-auto { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; font-size: 11px; color: var(--ink-dim); cursor: pointer; }
+.wifi-auto input { accent-color: var(--qs-on, var(--accent)); margin: 0; }
+.qs-btn { height: 28px; padding: 0 14px; border: 1px solid var(--ink-faint); border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: 11.5px; cursor: pointer; transition: background .15s ease; }
+.qs-btn:hover { background: var(--ink-hover); }
+.qs-btn.primary { border-color: transparent; background: var(--qs-on, var(--accent)); color: var(--qs-on-fg, var(--bg)); }
+.qs-btn.primary:hover { filter: brightness(1.08); }
+.wifi-msg { flex: 1 1 100%; margin: 0; font-size: 11px; color: var(--danger); }

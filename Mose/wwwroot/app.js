@@ -358,7 +358,9 @@
       case 'open':     if (panelMode) showView('qs'); replay('enter'); clearTimeout(sceneOff); if (V.codeScene) V.codeScene.visible('mixer', true); break;
       case 'close':    replay('leave'); sceneOff = setTimeout(() => { if (V.codeScene) V.codeScene.visible('mixer', false); }, 400); break;   // Mose: para a animação com código quando o mixer some
       case 'water':    water = m.water; showWater(); break;   // contador mudou por fora ("Bebi um copo" no aviso)
-      case 'qs':       applyQs(m); break;                    // Mose, modo painel: estado dos atalhos
+      case 'qs':       applyQs(m); break;
+      case 'wifi':     applyWifi(m); break;                  // Mose, subpainel de Wi-Fi
+      case 'wifiResult': applyWifiResult(m); break;                    // Mose, modo painel: estado dos atalhos
       case 'media':    showMedia(m.media); break;            // Mose, modo painel
       case 'brightness': showBrightness(m.value); break;      // Mose, modo painel (null = tela sem brilho ajustável)
     }
@@ -433,7 +435,8 @@
       const main = el.querySelector('.qs-tile-main');
       main.addEventListener('click', () => tileClick(d));
       const more = el.querySelector('.qs-tile-more');
-      if (more) more.addEventListener('click', () => post({ type: 'qsOpen', uri: d.more }));
+      // Wi-Fi: a seta abre a lista de redes do próprio Mose; os outros ainda abrem as Configurações
+      if (more) more.addEventListener('click', () => (d.id === 'wifi' ? showView('wifi') : post({ type: 'qsOpen', uri: d.more })));
       grid.appendChild(el);
       tiles.set(d.id, { el, sub: el.querySelector('.qs-tile-sub') });
     }
@@ -510,6 +513,7 @@
       $('qsBatFill').setAttribute('width', String(Math.max(1, Math.round(13 * qs.battery.pct / 100))));
     }
     if (view === 'a11y' || view === 'project') renderSub();
+    if (view === 'wifi') syncWifiSwitch();
   }
 
   /* ---- Subpainéis ---- */
@@ -572,12 +576,14 @@
     qsView.hidden = v !== 'qs';
     soundView.hidden = v !== 'sound';
     subHead.hidden = !sub;
-    subBody.hidden = !(v === 'a11y' || v === 'project');
+    subBody.hidden = !(v === 'a11y' || v === 'project' || v === 'wifi');
+    $('subToggle').hidden = v !== 'wifi';
     qsFooter.hidden = !panelMode || v !== 'qs';
     $('qsSoundSettings').hidden = !panelMode;
-    $('subTitle').textContent = v === 'sound' ? t('qsSound') : v === 'a11y' ? t('qsA11y') : v === 'project' ? t('qsProject') : '';
+    $('subTitle').textContent = v === 'sound' ? t('qsSound') : v === 'a11y' ? t('qsA11y') : v === 'project' ? t('qsProject') : v === 'wifi' ? t('qsWifi') : '';
     card.dataset.view = v;
-    if (sub && v !== 'sound') renderSub();
+    if (v === 'wifi') { wifiOpen(); }
+    else if (sub && v !== 'sound') renderSub();
     ensureOnContrast();
     replayView();
   }
@@ -599,6 +605,161 @@
   }
 
   function applyQs(m) { qs = m; renderQs(); ensureOnContrast(); }
+
+  /* ---- Subpainel de Wi-Fi (WifiPanel.cs): lista de redes, conectar com senha, desconectar ---- */
+
+  let wifi = { state: 'scanning', networks: [] };
+  let wifiOpenSsid = null;       // rede com as opções abertas
+  let wifiAsk = null;            // rede pedindo senha
+  let wifiBusy = null;           // rede conectando agora
+  let wifiMsg = null;            // { ssid, key } aviso embaixo da rede (senha errada, falhou)
+  const BARS = (n) => tileSvg(
+    [['M2.5 9a14 14 0 0 1 19 0', 4], ['M5.5 12.5a9.5 9.5 0 0 1 13 0', 3], ['M8.5 16a5 5 0 0 1 7 0', 2]]
+      .map(([d, min]) => '<path d="' + d + '"' + (n >= min ? '' : ' opacity=".25"') + '/>').join('') +
+    '<path d="M12 19.5h.01" stroke-width="2.6"/>');
+  const LOCK = tileSvg('<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>');
+
+  function wifiOpen() {
+    wifiOpenSsid = null; wifiAsk = null; wifiMsg = null;
+    syncWifiSwitch();
+    if (qs && qs.wifi && !qs.wifi.on) { wifi = { state: 'off', networks: [] }; renderWifi(); return; }
+    wifi = { state: 'scanning', networks: wifi.networks || [] };
+    renderWifi();
+    post({ type: 'wifiScan' });
+  }
+
+  function syncWifiSwitch() {
+    const sw = $('subToggle');
+    const on = !!(qs && qs.wifi && qs.wifi.on);
+    sw.classList.toggle('on', on);
+    sw.setAttribute('aria-checked', String(on));
+    sw.disabled = !(qs && qs.wifi);
+    if (view === 'wifi' && !on && wifi.state !== 'off') { wifi = { state: 'off', networks: [] }; renderWifi(); }
+    if (view === 'wifi' && on && wifi.state === 'off') wifiOpen();
+  }
+  $('subToggle').addEventListener('click', () => {
+    if (view !== 'wifi' || !qs || !qs.wifi) return;
+    const on = !qs.wifi.on;
+    qs.wifi.on = on;
+    post({ type: 'qsToggle', id: 'wifi', on });
+    syncWifiSwitch();
+    renderQs();
+    if (on) setTimeout(wifiOpen, 2500);         // o adaptador leva uns segundos para voltar
+  });
+
+  function renderWifi() {
+    if (view !== 'wifi') return;
+    subBody.textContent = '';
+    const note = (key, btnKey, onClick) => {
+      const p = document.createElement('div');
+      p.className = 'sub-note';
+      p.innerHTML = '<span>' + t(key) + '</span>';
+      if (btnKey) {
+        const b = document.createElement('button');
+        b.className = 'qs-link'; b.textContent = t(btnKey);
+        b.addEventListener('click', onClick);
+        p.appendChild(b);
+      }
+      subBody.appendChild(p);
+    };
+    if (wifi.state === 'off') note('wifiOff');
+    else if (wifi.state === 'denied') {
+      note('wifiDenied', 'wifiAllow', () => post({ type: 'qsOpen', uri: 'ms-settings:privacy-location' }));
+      note('wifiDeniedAgain', 'wifiRetry', wifiOpen);
+    } else if (wifi.state === 'noadapter' || wifi.state === 'error') note(wifi.state === 'noadapter' ? 'wifiNoAdapter' : 'wifiError', 'wifiRetry', wifiOpen);
+    if (wifi.state === 'scanning' && !wifi.networks.length) note('wifiScanning');
+
+    if (wifi.state === 'ok' || wifi.state === 'scanning') {
+      for (const n of wifi.networks) subBody.appendChild(wifiRow(n));
+      if (wifi.state === 'ok' && !wifi.networks.length) note('wifiNone');
+    }
+    const foot = document.createElement('div');
+    foot.className = 'sub-foot';
+    const again = document.createElement('button');
+    again.className = 'qs-link'; again.textContent = wifi.state === 'scanning' ? t('wifiScanning') : t('wifiRefresh');
+    again.disabled = wifi.state === 'scanning' || wifi.state === 'off';
+    again.addEventListener('click', wifiOpen);
+    foot.appendChild(again);
+    foot.appendChild(moreLink('wifiMore', 'ms-settings:network-wifi'));
+    subBody.appendChild(foot);
+  }
+
+  function wifiRow(n) {
+    const box = document.createElement('div');
+    box.className = 'wifi-net' + (n.connected ? ' connected' : '') + (wifiOpenSsid === n.ssid ? ' open' : '');
+    const head = document.createElement('button');
+    head.className = 'sub-row wifi-head';
+    const status = wifiBusy === n.ssid ? t('wifiConnecting') : n.connected ? t('wifiConnected') : n.secure ? t('wifiSecured') : t('wifiOpenNet');
+    head.innerHTML = '<span class="wifi-ico">' + BARS(n.bars) + (n.secure ? '<i class="wifi-lock">' + LOCK + '</i>' : '') + '</span>' +
+      '<span class="wifi-text"><span class="sub-name"></span><span class="wifi-status">' + status + '</span></span>';
+    head.querySelector('.sub-name').textContent = n.ssid;   // nome da rede vem de fora: só como texto
+    head.addEventListener('click', () => {
+      wifiOpenSsid = wifiOpenSsid === n.ssid ? null : n.ssid;
+      if (wifiAsk !== wifiOpenSsid) wifiAsk = null;
+      wifiMsg = null;
+      renderWifi();
+    });
+    box.appendChild(head);
+    if (wifiOpenSsid !== n.ssid) return box;
+
+    const panel = document.createElement('div');
+    panel.className = 'wifi-actions';
+    if (n.connected) {
+      panel.appendChild(button('wifiDisconnect', 'qs-btn', () => { wifiBusy = null; post({ type: 'wifiDisconnect' }); wifi.state = 'scanning'; renderWifi(); }));
+    } else if (wifiAsk === n.ssid) {
+      const pw = document.createElement('input');
+      pw.type = 'password'; pw.className = 'wifi-pw'; pw.placeholder = t('wifiPassword'); pw.autocomplete = 'off';
+      const auto = document.createElement('label');
+      auto.className = 'wifi-auto';
+      auto.innerHTML = '<input type="checkbox" checked> <span>' + t('wifiAuto') + '</span>';
+      const go = button('wifiConnect', 'qs-btn primary', () => {
+        if (!pw.value) { pw.focus(); return; }
+        wifiBusy = n.ssid; wifiMsg = null;
+        post({ type: 'wifiConnect', ssid: n.ssid, password: pw.value, auto: auto.querySelector('input').checked });
+        pw.value = '';
+        renderWifi();
+      });
+      pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') go.click(); if (e.key === 'Escape') { wifiAsk = null; renderWifi(); } });
+      panel.append(pw, auto, go);
+      setTimeout(() => pw.focus(), 30);
+    } else {
+      const auto = document.createElement('label');
+      auto.className = 'wifi-auto';
+      auto.innerHTML = '<input type="checkbox" checked> <span>' + t('wifiAuto') + '</span>';
+      panel.append(auto, button('wifiConnect', 'qs-btn primary', () => {
+        wifiBusy = n.ssid; wifiMsg = null;
+        post({ type: 'wifiConnect', ssid: n.ssid, auto: auto.querySelector('input').checked });
+        renderWifi();
+      }));
+    }
+    if (wifiMsg && wifiMsg.ssid === n.ssid) {
+      const m = document.createElement('p');
+      m.className = 'wifi-msg'; m.textContent = t(wifiMsg.key);
+      panel.appendChild(m);
+    }
+    box.appendChild(panel);
+    return box;
+  }
+
+  function button(key, cls, onClick) {
+    const b = document.createElement('button');
+    b.className = cls; b.textContent = t(key);
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function applyWifi(m) {
+    wifi = { state: m.state, networks: m.networks || [] };
+    if (wifiBusy && wifi.networks.some((n) => n.ssid === wifiBusy && n.connected)) wifiBusy = null;
+    renderWifi();
+  }
+  function applyWifiResult(m) {
+    if (wifiBusy === m.ssid) wifiBusy = null;
+    if (m.status === 'connected') { wifiOpenSsid = null; wifiAsk = null; }
+    else if (m.status === 'needPassword') { wifiAsk = m.ssid; wifiOpenSsid = m.ssid; }
+    else { wifiAsk = m.status === 'badPassword' ? m.ssid : wifiAsk; wifiMsg = { ssid: m.ssid, key: m.status === 'badPassword' ? 'wifiBadPassword' : 'wifiFailed' }; }
+    renderWifi();
+  }
 
   /* REGRA DE TEMAS (vale para todos, inclusive os que ainda vão ser criados): tudo que fica "ligado"
      (atalho aceso, chave, opção marcada) usa --qs-on de fundo e --qs-on-fg de texto/ícone, e os dois

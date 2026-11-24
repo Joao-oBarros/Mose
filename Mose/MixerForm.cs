@@ -579,6 +579,20 @@ sealed class MixerForm : Form
     MediaService? _media;
     bool _qsSubscribed;
 
+    async Task WifiScanAsync()
+    {
+        var (state, nets) = await WifiPanel.ScanAsync();
+        if (!IsDisposed) Post(new { type = "wifi", state, networks = nets });
+    }
+
+    async Task WifiConnectAsync(string ssid, string? password, bool auto)
+    {
+        string status = await WifiPanel.ConnectAsync(ssid, password, auto);
+        if (IsDisposed) return;
+        Post(new { type = "wifiResult", ssid, status });
+        if (status == "connected") await WifiScanAsync();
+    }
+
     void OnQuickActionsChanged()
     {
         try { if (!IsDisposed) BeginInvoke(new Action(PushQs)); } catch { }
@@ -778,6 +792,22 @@ sealed class MixerForm : Form
                     _ = CloseAnimatedAsync();
                     QuickActions.Cast();
                     break;
+                case "wifiScan":   // subpainel de Wi-Fi: procura redes (pede a localização na 1ª vez)
+                    _ = WifiScanAsync();
+                    break;
+                case "wifiConnect":
+                {
+                    string ssid = root.GetProperty("ssid").GetString()!;
+                    string? pw = root.TryGetProperty("password", out var pwEl) ? pwEl.GetString() : null;
+                    bool auto = !root.TryGetProperty("auto", out var au) || au.GetBoolean();
+                    _ = WifiConnectAsync(ssid, pw, auto);
+                    break;
+                }
+                case "wifiDisconnect":
+                    WifiPanel.Disconnect();
+                    _ = WifiScanAsync();
+                    break;
+
                 case "qsProject":   // Projetar: só PC / duplicar / estender / só segunda tela
                     QuickActions.Project(root.GetProperty("mode").GetString()!);
                     break;
