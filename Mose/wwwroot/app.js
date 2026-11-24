@@ -405,12 +405,12 @@
   const QS_TILES = [
     { id: 'wifi', icon: 'wifi', key: 'qsWifi', kind: 'toggle', more: 'ms-settings:network-wifi' },
     { id: 'bt', icon: 'bt', key: 'qsBt', kind: 'toggle', more: 'ms-settings:bluetooth' },
-    { id: 'plane', icon: 'plane', key: 'qsPlane', kind: 'open', uri: 'ms-settings:network-airplanemode' },
+    { id: 'plane', icon: 'plane', key: 'qsPlane', kind: 'toggle', uri: 'ms-settings:network-airplanemode' },
     { id: 'a11y', icon: 'a11y', key: 'qsA11y', kind: 'sub' },
     { id: 'saver', icon: 'saver', key: 'qsSaver', kind: 'open', uri: 'ms-settings:batterysaver' },
     { id: 'captions', icon: 'captions', key: 'qsCaptions', kind: 'toggle' },
     { id: 'night', icon: 'night', key: 'qsNight', kind: 'open', uri: 'ms-settings:nightlight' },
-    { id: 'hotspot', icon: 'hotspot', key: 'qsHotspot', kind: 'open', uri: 'ms-settings:network-mobilehotspot' },
+    { id: 'hotspot', icon: 'hotspot', key: 'qsHotspot', kind: 'toggle', uri: 'ms-settings:network-mobilehotspot', more: 'ms-settings:network-mobilehotspot' },
     { id: 'near', icon: 'near', key: 'qsNear', kind: 'open', uri: 'ms-settings:crossdevice' },
     { id: 'cast', icon: 'cast', key: 'qsCast', kind: 'cast' },
     { id: 'project', icon: 'project', key: 'qsProject', kind: 'sub' },
@@ -470,6 +470,8 @@
   }, { passive: false });
 
   function tileClick(d) {
+    // Modo avião e hotspot: se o Windows não respondeu (null), o atalho vira "abrir as Configurações"
+    if (d.kind === 'toggle' && d.uri && qs && qs[d.id] == null) { post({ type: 'qsOpen', uri: d.uri }); return; }
     if (d.kind === 'toggle') {
       const on = !tileOn(d.id);
       setTile(d.id, on, null);                     // responde na hora; o estado real chega em seguida
@@ -486,6 +488,8 @@
       case 'bt': return !!(qs.bt && qs.bt.on);
       case 'saver': return qs.saver === 'on';
       case 'captions': return !!qs.captions;
+      case 'plane': return qs.plane === true;
+      case 'hotspot': return !!(qs.hotspot && qs.hotspot.on);
       case 'near': return qs.nearShare > 0;
       default: return false;
     }
@@ -504,6 +508,9 @@
     setTile('bt', tileOn('bt'), !qs.bt ? t('qsUnavailable') : qs.bt.on ? t('qsOn') : t('qsOff'));
     setTile('saver', tileOn('saver'), qs.saver === 'disabled' ? t('qsCharging') : '');
     setTile('captions', tileOn('captions'), '');
+    setTile('plane', tileOn('plane'), '');
+    const hs = qs.hotspot;
+    setTile('hotspot', tileOn('hotspot'), !hs ? t('qsHotspotNoNet') : hs.busy ? t('qsWait') : hs.on ? (hs.clients ? hs.clients + ' ' + t(hs.clients === 1 ? 'qsClient' : 'qsClients') : hs.name) : '');
     setTile('near', tileOn('near'), qs.nearShare === 1 ? t('qsNearMine') : qs.nearShare === 2 ? t('qsNearAll') : '');
     for (const id of ['wifi', 'bt']) { const tl = tiles.get(id); if (tl) tl.el.classList.toggle('disabled', !qs[id]); }
 

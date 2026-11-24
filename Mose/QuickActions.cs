@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Win32;
 using Windows.Devices.Radios;
 using Windows.Networking.Connectivity;
+using Windows.Networking.NetworkOperators;
 using Windows.System.Power;
 
 namespace Mose;
@@ -89,6 +90,8 @@ static class QuickActions
             mono = RegInt(@"Software\Microsoft\Multimedia\Audio", "AccessibilityMonoMixState") == 1,
             nearShare = RegInt(@"Software\Microsoft\Windows\CurrentVersion\CDP", "NearShareChannelUserAuthzPolicy"),
             project = ProjectMode(),
+            plane = AirplaneMode(),
+            hotspot = HotspotState(),
         };
     }
 
@@ -124,6 +127,8 @@ static class QuickActions
                     else Keys(VK_LWIN, VK_CONTROL, VK_RETURN);   // o próprio atalho do Narrador desliga com calma
                     break;
                 case "sticky": StickyKeys = on; break;
+                case "plane": SetAirplaneMode(on); break;
+                case "hotspot": await SetHotspotAsync(on); break;
             }
         }
         catch (Exception ex) { Debug.WriteLine(ex); }
@@ -154,6 +159,70 @@ static class QuickActions
 
     /// <summary>Transmitir: não há API para espelhar a tela; abre a tela nativa de conexão (Win+K).</summary>
     public static void Cast() => Keys(VK_LWIN, 0x4B);
+
+    // ---------- Modo avião (não documentado: Radio Management API do Windows, a mesma do botão nativo) ----------
+    // IRadioManager (RadioMgr / serviço RmSvc). GetSystemRadioState devolve "rádios do sistema ligados":
+    // 1 = modo avião DESLIGADO (conferido nesta máquina em 24/11/2026). Se falhar, o atalho abre as Configurações.
+
+    static bool? AirplaneMode()
+    {
+        try
+        {
+            var rm = (IRadioManager)Activator.CreateInstance(Type.GetTypeFromCLSID(CLSID_RadioManagementAPI)!)!;
+            try { return rm.GetSystemRadioState(out int enabled, out _, out _) == 0 ? enabled == 0 : null; }
+            finally { Marshal.ReleaseComObject(rm); }
+        }
+        catch { return null; }
+    }
+
+    static void SetAirplaneMode(bool on)
+    {
+        var rm = (IRadioManager)Activator.CreateInstance(Type.GetTypeFromCLSID(CLSID_RadioManagementAPI)!)!;
+        try { Marshal.ThrowExceptionForHR(rm.SetSystemRadioState(on ? 0 : 1)); }
+        finally { Marshal.ReleaseComObject(rm); }
+    }
+
+    static readonly Guid CLSID_RadioManagementAPI = new("581333F6-28DB-41BE-BC7A-FF201F12F3F6");
+
+    [ComImport, Guid("DB3AFBFB-08E6-46C6-AA70-BF9A34C30AB7"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IRadioManager
+    {
+        [PreserveSig] int IsRMSupported(out uint supported);
+        [PreserveSig] int GetUIRadioInstances(out IntPtr instances);
+        [PreserveSig] int GetSystemRadioState(out int enabled, out int policyEnabled, out int changeReason);
+        [PreserveSig] int SetSystemRadioState(int enabled);
+        [PreserveSig] int Refresh();
+        [PreserveSig] int OnHardwareSliderChange(int a, int b);
+    }
+
+    // ---------- Hotspot móvel (oficial: NetworkOperatorTetheringManager; ligar/desligar testado sem admin) ----------
+
+    static NetworkOperatorTetheringManager? Tethering()
+    {
+        var p = NetworkInformation.GetInternetConnectionProfile();
+        if (p == null || NetworkOperatorTetheringManager.GetTetheringCapabilityFromConnectionProfile(p) != TetheringCapability.Enabled) return null;
+        return NetworkOperatorTetheringManager.CreateFromConnectionProfile(p);
+    }
+
+    static object? HotspotState()
+    {
+        try
+        {
+            var m = Tethering();
+            if (m == null) return null;   // sem internet para compartilhar (ou o adaptador não deixa)
+            var st = m.TetheringOperationalState;
+            return new { on = st == TetheringOperationalState.On, busy = st == TetheringOperationalState.InTransition, clients = (int)m.ClientCount, name = m.GetCurrentAccessPointConfiguration().Ssid };
+        }
+        catch { return null; }
+    }
+
+    static async Task SetHotspotAsync(bool on)
+    {
+        var m = Tethering();
+        if (m == null) return;
+        var r = on ? await m.StartTetheringAsync() : await m.StopTetheringAsync();
+        if (r.Status != TetheringOperationStatus.Success) Debug.WriteLine("hotspot: " + r.Status + " " + r.AdditionalErrorMessage);
+    }
 
     // ---------- Teclas de aderência (oficial) ----------
 
