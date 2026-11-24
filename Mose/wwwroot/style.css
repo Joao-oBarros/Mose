@@ -1650,3 +1650,12 @@ svg[data-anim] { transform-origin: 50% 50%; overflow: visible; }
 .qs-btn.primary { border-color: transparent; background: var(--qs-on, var(--accent)); color: var(--qs-on-fg, var(--bg)); }
 .qs-btn.primary:hover { filter: brightness(1.08); }
 .wifi-msg { flex: 1 1 100%; margin: 0; font-size: 11px; color: var(--danger); }
+
+/* ---------- Mose: subpainel de Bluetooth ---------- */
+.bt-dev { justify-content: flex-start; gap: 12px; }
+.bt-dev .wifi-text { flex: 1; }
+.bt-dev.static { cursor: default; }
+.bt-dev.static:hover { background: transparent; }
+.bt-dev.connected .wifi-ico, .bt-dev.connected .wifi-status { color: var(--text); }
+.bt-action { flex: none; padding: 4px 10px; border: 1px solid var(--ink-faint); border-radius: 8px; font-size: 11px; color: var(--ink-soft); transition: background .15s ease; }
+.bt-dev:hover .bt-action { background: var(--ink-hover); color: var(--text); }

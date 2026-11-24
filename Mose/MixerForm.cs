@@ -593,6 +593,24 @@ sealed class MixerForm : Form
         if (status == "connected") await WifiScanAsync();
     }
 
+    async Task BtListAsync()
+    {
+        List<BluetoothPanel.Dev> devices;
+        try { devices = await BluetoothPanel.ListAsync(); }
+        catch (Exception ex) { Debug.WriteLine(ex); devices = new(); }
+        if (!IsDisposed) Post(new { type = "bt", devices });
+    }
+
+    async Task BtConnectAsync(string id, bool connect)
+    {
+        bool ok = await BluetoothPanel.SetConnectedAsync(id, connect);
+        if (IsDisposed) return;
+        Post(new { type = "btResult", id, ok, connect });
+        // a conexão de verdade leva alguns segundos: confere duas vezes
+        await Task.Delay(3000); if (!IsDisposed) await BtListAsync();
+        await Task.Delay(4000); if (!IsDisposed) await BtListAsync();
+    }
+
     void OnQuickActionsChanged()
     {
         try { if (!IsDisposed) BeginInvoke(new Action(PushQs)); } catch { }
@@ -806,6 +824,17 @@ sealed class MixerForm : Form
                 case "wifiDisconnect":
                     WifiPanel.Disconnect();
                     _ = WifiScanAsync();
+                    break;
+
+                case "btList":   // subpainel de Bluetooth: aparelhos pareados
+                    _ = BtListAsync();
+                    break;
+                case "btConnect":   // fone/caixa: conectar ou desconectar (driver de áudio Bluetooth)
+                    _ = BtConnectAsync(root.GetProperty("id").GetString()!, root.GetProperty("connect").GetBoolean());
+                    break;
+                case "btAdd":   // parear um aparelho novo: tela do Windows
+                    QuickActions.Open("ms-settings:bluetooth");
+                    _ = CloseAnimatedAsync();
                     break;
 
                 case "qsProject":   // Projetar: só PC / duplicar / estender / só segunda tela

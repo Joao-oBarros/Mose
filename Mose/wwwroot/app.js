@@ -360,7 +360,9 @@
       case 'water':    water = m.water; showWater(); break;   // contador mudou por fora ("Bebi um copo" no aviso)
       case 'qs':       applyQs(m); break;
       case 'wifi':     applyWifi(m); break;                  // Mose, subpainel de Wi-Fi
-      case 'wifiResult': applyWifiResult(m); break;                    // Mose, modo painel: estado dos atalhos
+      case 'wifiResult': applyWifiResult(m); break;
+      case 'bt':       applyBt(m); break;                    // Mose, subpainel de Bluetooth
+      case 'btResult': applyBtResult(m); break;                    // Mose, modo painel: estado dos atalhos
       case 'media':    showMedia(m.media); break;            // Mose, modo painel
       case 'brightness': showBrightness(m.value); break;      // Mose, modo painel (null = tela sem brilho ajustável)
     }
@@ -436,7 +438,7 @@
       main.addEventListener('click', () => tileClick(d));
       const more = el.querySelector('.qs-tile-more');
       // Wi-Fi: a seta abre a lista de redes do próprio Mose; os outros ainda abrem as Configurações
-      if (more) more.addEventListener('click', () => (d.id === 'wifi' ? showView('wifi') : post({ type: 'qsOpen', uri: d.more })));
+      if (more) more.addEventListener('click', () => (d.id === 'wifi' || d.id === 'bt' ? showView(d.id) : post({ type: 'qsOpen', uri: d.more })));
       grid.appendChild(el);
       tiles.set(d.id, { el, sub: el.querySelector('.qs-tile-sub') });
     }
@@ -514,6 +516,7 @@
     }
     if (view === 'a11y' || view === 'project') renderSub();
     if (view === 'wifi') syncWifiSwitch();
+    if (view === 'bt') syncBtSwitch();
   }
 
   /* ---- Subpainéis ---- */
@@ -576,13 +579,15 @@
     qsView.hidden = v !== 'qs';
     soundView.hidden = v !== 'sound';
     subHead.hidden = !sub;
-    subBody.hidden = !(v === 'a11y' || v === 'project' || v === 'wifi');
-    $('subToggle').hidden = v !== 'wifi';
+    subBody.hidden = !(v === 'a11y' || v === 'project' || v === 'wifi' || v === 'bt');
+    $('subToggle').hidden = v !== 'wifi' && v !== 'bt';
+    clearInterval(btTimer);
     qsFooter.hidden = !panelMode || v !== 'qs';
     $('qsSoundSettings').hidden = !panelMode;
-    $('subTitle').textContent = v === 'sound' ? t('qsSound') : v === 'a11y' ? t('qsA11y') : v === 'project' ? t('qsProject') : v === 'wifi' ? t('qsWifi') : '';
+    $('subTitle').textContent = v === 'sound' ? t('qsSound') : v === 'a11y' ? t('qsA11y') : v === 'project' ? t('qsProject') : v === 'wifi' ? t('qsWifi') : v === 'bt' ? t('qsBt') : '';
     card.dataset.view = v;
     if (v === 'wifi') { wifiOpen(); }
+    else if (v === 'bt') { btOpen(); }
     else if (sub && v !== 'sound') renderSub();
     ensureOnContrast();
     replayView();
@@ -638,6 +643,7 @@
     if (view === 'wifi' && on && wifi.state === 'off') wifiOpen();
   }
   $('subToggle').addEventListener('click', () => {
+    if (view === 'bt') { btToggle(); return; }
     if (view !== 'wifi' || !qs || !qs.wifi) return;
     const on = !qs.wifi.on;
     qs.wifi.on = on;
@@ -741,6 +747,109 @@
     }
     box.appendChild(panel);
     return box;
+  }
+
+  /* ---- Subpainel de Bluetooth (BluetoothPanel.cs): aparelhos pareados, bateria, conectar fones ---- */
+
+  let bt = null;                 // lista (null = carregando)
+  let btBusy = {};               // id -> 'connect' | 'disconnect' enquanto o driver trabalha
+  let btFail = null;             // id que não conectou
+  let btTimer = 0;
+  const BT_ICONS = {
+    audio: tileSvg('<path d="M3.5 17v-5a8.5 8.5 0 0 1 17 0v5"/><path d="M20.5 18a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3.5 18a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-3z"/>'),
+    input: tileSvg('<rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 7v3"/>'),
+    phone: tileSvg('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+    computer: tileSvg('<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M2 19.5h20"/>'),
+    other: TI.bt,
+  };
+
+  function btOpen() {
+    btFail = null;
+    btShownOn = !!(qs && qs.bt && qs.bt.on);   // a lista é pedida logo abaixo (uma vez só)
+    syncBtSwitch();
+    renderBt();
+    if (qs && qs.bt && qs.bt.on) post({ type: 'btList' });
+    clearInterval(btTimer);
+    btTimer = setInterval(() => { if (view === 'bt' && qs && qs.bt && qs.bt.on) post({ type: 'btList' }); }, 5000);
+  }
+
+  function syncBtSwitch() {
+    const sw = $('subToggle');
+    const on = !!(qs && qs.bt && qs.bt.on);
+    sw.classList.toggle('on', on);
+    sw.setAttribute('aria-checked', String(on));
+    sw.disabled = !(qs && qs.bt);
+    if (view === 'bt') renderBtIfOffChanged(on);
+  }
+  let btShownOn = null;
+  function renderBtIfOffChanged(on) {
+    if (btShownOn === on) return;
+    btShownOn = on;
+    renderBt();
+    if (on) post({ type: 'btList' });
+  }
+  function btToggle() {
+    if (!qs || !qs.bt) return;
+    const on = !qs.bt.on;
+    qs.bt.on = on;
+    post({ type: 'qsToggle', id: 'bt', on });
+    syncBtSwitch();
+    renderQs();
+  }
+
+  function renderBt() {
+    if (view !== 'bt') return;
+    subBody.textContent = '';
+    const on = !!(qs && qs.bt && qs.bt.on);
+    btShownOn = on;
+    const note = (key) => { const p = document.createElement('div'); p.className = 'sub-note'; p.textContent = t(key); subBody.appendChild(p); };
+    if (!on) note('btOff');
+    else if (!bt) note('btLoading');
+    else if (!bt.length) note('btNone');
+    else for (const d of bt) subBody.appendChild(btRow(d));
+    const foot = document.createElement('div');
+    foot.className = 'sub-foot';
+    const add = document.createElement('button');
+    add.className = 'qs-link'; add.textContent = t('btAdd');
+    add.addEventListener('click', () => post({ type: 'btAdd' }));
+    foot.append(add, moreLink('btMore', 'ms-settings:bluetooth'));
+    subBody.appendChild(foot);
+  }
+
+  function btRow(d) {
+    const row = document.createElement('button');
+    row.className = 'sub-row bt-dev' + (d.connected ? ' connected' : '') + (d.canConnect ? '' : ' static');
+    const busy = btBusy[d.id];
+    let status = busy === 'connect' ? t('btConnecting') : busy === 'disconnect' ? t('btDisconnecting')
+      : d.connected ? t('wifiConnected') : t('btPaired');
+    if (d.connected && d.battery != null) status += ' · ' + d.battery + '%';
+    if (btFail === d.id && !busy) status = t('btFailed');
+    row.innerHTML = '<span class="wifi-ico">' + (BT_ICONS[d.kind] || BT_ICONS.other) + '</span>' +
+      '<span class="wifi-text"><span class="sub-name"></span><span class="wifi-status">' + status + '</span></span>' +
+      (d.canConnect ? '<span class="bt-action">' + (d.connected ? t('wifiDisconnect') : t('wifiConnect')) + '</span>' : '');
+    row.querySelector('.sub-name').textContent = d.name;   // nome vem do aparelho: só como texto
+    if (d.canConnect) row.addEventListener('click', () => {
+      if (btBusy[d.id]) return;
+      btFail = null;
+      btBusy[d.id] = d.connected ? 'disconnect' : 'connect';
+      post({ type: 'btConnect', id: d.id, connect: !d.connected });
+      renderBt();
+    });
+    return row;
+  }
+
+  function applyBt(m) {
+    bt = m.devices || [];
+    for (const d of bt) {
+      const b = btBusy[d.id];
+      if ((b === 'connect' && d.connected) || (b === 'disconnect' && !d.connected)) delete btBusy[d.id];
+    }
+    renderBt();
+  }
+  function applyBtResult(m) {
+    if (!m.ok) { delete btBusy[m.id]; btFail = m.id; renderBt(); return; }
+    // o pedido foi aceito: o estado real chega pelas próximas listas; se nada mudar em 8 s, libera o botão
+    setTimeout(() => { if (btBusy[m.id]) { delete btBusy[m.id]; renderBt(); } }, 8000);
   }
 
   function button(key, cls, onClick) {
