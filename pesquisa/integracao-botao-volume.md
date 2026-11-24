@@ -131,9 +131,7 @@ não depende do mixer aberto, porque quem mexe no volume é o próprio Windows.
 ---
 
 ## Próximo passo (precisa do João)
-1. Abrir o painel nativo uma vez, com o clique normal no ícone de som, para eu registrar a árvore dele
-   (Etapa 1, parte pendente). Eu deixo um leitor esperando e ele captura sozinho.
-2. Aprovar a prova de conceito A+ (Etapa 4).
+Aprovar a prova de conceito A+ (Etapa 4). A Etapa 1 está completa.
 
 ## Fontes
 - FluentFlyout: https://github.com/unchihugo/FluentFlyout (`FluentFlyoutWPF/Windows/VolumeMixerWindow.xaml.cs`, `MainWindow.xaml.cs`, `Classes/NativeMethods.cs`)
