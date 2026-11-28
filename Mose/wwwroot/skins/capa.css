@@ -1,0 +1,53 @@
+/* Mose — tema "capa" (Capa da música). Feito à mão; a mesma parte da prévia está no fim do skins.css.
+   O fundo da ilha e do mixer é a capa da música tocando (--capa, posta pelo shared.js), ampliada, desfocada e
+   escurecida para o texto branco ser lido com qualquer capa (≥ 4,5:1 até numa capa branca). O destaque usa a cor
+   mais viva da capa (--capa-tint). Sem música: um escuro quente parado. Nada anima o tempo todo: só a troca de capa
+   faz uma transição curta. */
+html:root[data-skin="capa"][data-skin] { --cap-tint: var(--capa-tint, #f2f2f2); --cap-on: #121214;
+  --accent: var(--cap-tint); --on-accent: var(--cap-on); --text: #fff; --subtext: rgba(255, 255, 255, .72);
+  --ink: #fff; --ink-soft: rgba(255, 255, 255, .72); --ink-dim: rgba(255, 255, 255, .6); --ink-faint: rgba(255, 255, 255, .16);
+  --track: rgba(255, 255, 255, .16); --meter-bg: rgba(255, 255, 255, .16); --thumb: #fff;
+  --meter-a: var(--cap-tint); --meter-b: var(--cap-tint);
+  --surface: rgba(255, 255, 255, .06); --surface-hover: rgba(255, 255, 255, .1); --border: rgba(255, 255, 255, .1);
+  --seg-bg: rgba(255, 255, 255, .05); --seg-active: rgba(255, 255, 255, .13); }
+
+/* Camada da capa: usa o .deco que a ilha e o mixer já têm (recortado pela forma da ilha) */
+[data-skin="capa"] .deco { display: block; position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(120% 90% at 20% 0%, #2a2230, #141217 70%); }
+[data-skin="capa"] .deco > i { display: none !important; }
+[data-skin="capa"] .deco::before { content: ''; position: absolute; inset: -40px; opacity: 0;
+  background: var(--capa, none) center / cover no-repeat; filter: blur(26px) saturate(1.5); transform: scale(1.15);
+  transition: opacity .5s ease, background-image .6s ease; }
+:root.has-capa[data-skin="capa"] .deco::before { opacity: 1; }
+/* Escurece por igual e um pouco mais embaixo, onde ficam os botões */
+[data-skin="capa"] .deco::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 14, .6), rgba(10, 10, 14, .7)); }
+
+/* Ilha */
+:root[data-skin="capa"] .shape-svg path { fill: #141217; stroke: rgba(255, 255, 255, .12); stroke-width: 1; }
+:root[data-skin="capa"] :is(.mini, .full, .noticebar), :root[data-skin="capa"] .clock, :root[data-skin="capa"] #time { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+:root[data-skin="capa"] .progress .bar span, :root[data-skin="capa"].island .progress .bar span,
+:root[data-skin="capa"] .noticebar[data-kind="osd"] .osd-bar i { background: var(--tint, var(--cap-tint)); }
+:root[data-skin="capa"] .controls .play, :root[data-skin="capa"] .focus-buttons .main,
+:root[data-skin="capa"] .noticebar:not([data-kind="drop"]) .notice-action { background: var(--tint, var(--cap-tint)); color: var(--cap-on); text-shadow: none; box-shadow: none; }
+:root[data-skin="capa"] .controls .play { border-radius: 50%; }
+:root[data-skin="capa"] .controls .play:hover { filter: brightness(1.06); }
+:root[data-skin="capa"] .ring-fg { stroke: var(--tint, var(--cap-tint)); }
+:root[data-skin="capa"] .pomo-bubble { background: #141217; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+/* A capa pequena ganha uma borda fina para não sumir no próprio fundo */
+:root[data-skin="capa"] :is(.cover, #miniCover) { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 4px 14px rgba(0, 0, 0, .35); }
+
+/* Mixer */
+:root[data-skin="capa"] .card, :root[data-skin="capa"][data-scheme="dark"] .card, :root[data-skin="capa"][data-scheme="light"] .card { background: #141217; color: #fff; }
+:root[data-skin="capa"] .card::before { background: rgba(255, 255, 255, .12); }
+:root[data-skin="capa"] .brand { color: #fff; }
+:root[data-skin="capa"] .section-label { color: var(--cap-tint); }
+:root[data-skin="capa"] .header .icon-btn { color: rgba(255, 255, 255, .72); }
+:root[data-skin="capa"] .header .icon-btn:hover { color: #fff; background: rgba(255, 255, 255, .12); }
+:root[data-skin="capa"] .slider-track, :root[data-skin="capa"] .slider:hover .slider-track { background: rgba(255, 255, 255, .16); }
+:root[data-skin="capa"] .slider-fill, :root[data-skin="capa"].glass .slider-fill { background: var(--cap-tint); box-shadow: none; }
+:root[data-skin="capa"] .slider-thumb, :root[data-skin="capa"] .row.dragging .slider-thumb { background: #fff; }
+
+/* Modo leve: a capa continua, só sem a transição */
+:root.lite[data-skin="capa"] .deco::before { transition: none; }
+@media (prefers-reduced-motion: reduce) { [data-skin="capa"] .deco::before { transition: none; } }

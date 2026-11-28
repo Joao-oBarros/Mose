@@ -49,7 +49,7 @@ window.Mose = (() => {
       
       
       pageIsland: 'Ilha', islandToggle: 'Mostrar a ilha na tela',
-      pageThemes: 'Temas', themesHint: 'Mudam o visual da ilha e do mixer.', skinDefault: 'Padrão', skinChristmas: 'Natal', skinSnowy: 'Noite de neve', skinCandy: 'Bengala', skinSleigh: 'Trenó', skinGlass: 'Vidro', skinMiami: 'Miami', skinSunset: 'Pôr do sol', skinGroupClassic: 'Clássicos', skinGroupSummer: 'Verão Vice', skinGroupWinter: 'Inverno', skinFree: 'Grátis', 
+      pageThemes: 'Temas', themesHint: 'Mudam o visual da ilha e do mixer.', skinDefault: 'Padrão', skinChristmas: 'Natal', skinSnowy: 'Noite de neve', skinCandy: 'Bengala', skinSleigh: 'Trenó', skinGlass: 'Vidro', skinMiami: 'Miami', skinSunset: 'Pôr do sol', skinCover: 'Capa da música', skinGroupClassic: 'Clássicos', skinGroupSummer: 'Verão Vice', skinGroupWinter: 'Inverno', skinFree: 'Grátis', 
       pageFocus: 'Foco', needsIsland: 'Isto aparece na ilha: ligue a ilha em Configurações → Ilha.', calField: 'Endereço da agenda (iCal)', wxField: 'Sua cidade',
       islandHint: 'Música, água e avisos do Mose no topo da tela',
       islandStyle: 'Formato', islandNotch: 'Grudada no topo', islandFloat: 'Flutuante',
@@ -124,7 +124,7 @@ window.Mose = (() => {
       
       
       pageIsland: 'Island', islandToggle: 'Show the island on screen',
-      pageThemes: 'Themes', themesHint: 'They change how the island and the mixer look.', skinDefault: 'Default', skinChristmas: 'Christmas', skinSnowy: 'Snowy night', skinCandy: 'Candy cane', skinSleigh: 'Sleigh ride', skinGlass: 'Glass', skinMiami: 'Miami', skinSunset: 'Sunset', skinGroupClassic: 'Classics', skinGroupSummer: 'Vice summer', skinGroupWinter: 'Winter', skinFree: 'Free', 
+      pageThemes: 'Themes', themesHint: 'They change how the island and the mixer look.', skinDefault: 'Default', skinChristmas: 'Christmas', skinSnowy: 'Snowy night', skinCandy: 'Candy cane', skinSleigh: 'Sleigh ride', skinGlass: 'Glass', skinMiami: 'Miami', skinSunset: 'Sunset', skinCover: 'Album cover', skinGroupClassic: 'Classics', skinGroupSummer: 'Vice summer', skinGroupWinter: 'Winter', skinFree: 'Free', 
       pageFocus: 'Focus', needsIsland: 'This shows up on the island: turn the island on in Settings → Island.', calField: 'Calendar address (iCal)', wxField: 'Your city',
       islandHint: 'Music, water and Mose alerts at the top of the screen',
       islandStyle: 'Shape', islandNotch: 'Attached to the top', islandFloat: 'Floating',
@@ -187,7 +187,7 @@ window.Mose = (() => {
       
       
       pageIsland: 'Isla', islandToggle: 'Mostrar la isla en la pantalla',
-      pageThemes: 'Temas', themesHint: 'Cambian el aspecto de la isla y del mezclador.', skinDefault: 'Predeterminado', skinChristmas: 'Navidad', skinSnowy: 'Noche de nieve', skinCandy: 'Bastón de caramelo', skinSleigh: 'Trineo', skinGlass: 'Cristal', skinMiami: 'Miami', skinSunset: 'Atardecer', skinGroupClassic: 'Clásicos', skinGroupSummer: 'Verano Vice', skinGroupWinter: 'Invierno', skinFree: 'Gratis', 
+      pageThemes: 'Temas', themesHint: 'Cambian el aspecto de la isla y del mezclador.', skinDefault: 'Predeterminado', skinChristmas: 'Navidad', skinSnowy: 'Noche de nieve', skinCandy: 'Bastón de caramelo', skinSleigh: 'Trineo', skinGlass: 'Cristal', skinMiami: 'Miami', skinSunset: 'Atardecer', skinCover: 'Portada del álbum', skinGroupClassic: 'Clásicos', skinGroupSummer: 'Verano Vice', skinGroupWinter: 'Invierno', skinFree: 'Gratis', 
       pageFocus: 'Enfoque', needsIsland: 'Esto aparece en la isla: activa la isla en Configuración → Isla.', calField: 'Dirección de la agenda (iCal)', wxField: 'Tu ciudad',
       islandHint: 'Música, agua y avisos de Mose arriba de la pantalla',
       islandStyle: 'Forma', islandNotch: 'Pegada arriba', islandFloat: 'Flotante',
@@ -317,6 +317,7 @@ window.Mose = (() => {
   function useSkin(id, theme, codeAllowed) {
     const custom = typeof id === 'string' && id.startsWith('custom:');
     applyCustomSkin(custom ? theme : null, !!codeAllowed);
+    coverOn = id === 'capa'; applyCover();
     if (custom) document.documentElement.dataset.skin = 'custom';
     const base = document.getElementById('skinBase');
     if (!base) return;
@@ -325,6 +326,49 @@ window.Mose = (() => {
     const href = base.getAttribute('href').replace(/base\.css$/, id + '.css');
     if (!link) { link = document.createElement('link'); link.rel = 'stylesheet'; link.id = 'skinCss'; base.after(link); }
     if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+  }
+
+  /* ---------------- Tema "Capa da música" ----------------
+     O fundo da ilha e do mixer vira a capa da música tocando, ampliada e desfocada (skins/capa.css), e o destaque
+     ganha a cor mais viva da capa. A capa só muda quando a música muda: é uma imagem parada, sem animação contínua.
+     Fora desse tema guarda só o endereço, sem pintar nada. */
+  let coverSrc = '', coverShown = null, coverOn = false;
+  function coverBg(src) { coverSrc = src || ''; applyCover(); }
+  function applyCover() {
+    const root = document.documentElement, want = coverOn ? coverSrc : '';
+    if (want === coverShown) return;
+    coverShown = want;
+    if (!want) { root.style.removeProperty('--capa'); root.style.removeProperty('--capa-tint'); root.classList.remove('has-capa'); return; }
+    root.style.setProperty('--capa', 'url("' + want + '")');
+    root.classList.add('has-capa');
+    const img = new Image();
+    img.onload = () => {
+      if (coverShown !== want) return;
+      try {
+        const c = document.createElement('canvas');
+        c.width = c.height = 12;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(img, 0, 0, 12, 12);
+        const d = g.getImageData(0, 0, 12, 12).data;
+        let best = null, bestScore = 0.12;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255;
+          const max = Math.max(r, gg, b), min = Math.min(r, gg, b), l = (max + min) / 2, dd = max - min;
+          if (!dd) continue;
+          const s = l > 0.5 ? dd / (2 - max - min) : dd / (max + min);
+          const score = s * (1 - Math.abs(l - 0.5) * 1.6);   // vivo e nem muito escuro nem muito claro
+          if (score > bestScore) {
+            bestScore = score;
+            const h = max === r ? (gg - b) / dd + (gg < b ? 6 : 0) : max === gg ? (b - r) / dd + 2 : (r - gg) / dd + 4;
+            best = [h / 6, s];
+          }
+        }
+        // Clara (68%) para o texto escuro do botão e a barra aparecerem sobre o fundo escurecido
+        if (best) root.style.setProperty('--capa-tint', `hsl(${Math.round(best[0] * 360)} ${Math.round(Math.max(0.55, best[1]) * 100)}% 68%)`);
+        else root.style.removeProperty('--capa-tint');
+      } catch { root.style.removeProperty('--capa-tint'); }
+    };
+    img.src = want;
   }
 
   /* ---------------- Mose: "Meus temas" (receita feita por qualquer IA) ----------------
@@ -755,7 +799,7 @@ ${safe(k.css, 'style')}</style></head><body><div id="cena"></div>
     return t(lang, w.id === 'week' ? 'aiWeek' : 'aiSession');
   }
 
-  return { I18N, t, langTag, applyI18n, fmtMl, fmtMin, pixels, MASCOT_PX, useSkin, aiIcon, aiWindowLabel,
+  return { I18N, t, langTag, applyI18n, fmtMl, fmtMin, pixels, MASCOT_PX, useSkin, coverBg, aiIcon, aiWindowLabel,
     parseThemeText, cleanTheme, themeShareCode, themeToRaw, themePreviewStyle, applyCustomSkin, codeScene,
     MASCOT_PARTS: { pal: M_PAL, face: M_FACE, eyes: M_EYES } };   // o site monta o mascote interativo com estas peças
 })();

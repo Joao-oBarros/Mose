@@ -48,7 +48,7 @@ sealed class SettingsForm : Form
 
     // ---------- Mose: temas ----------
     // Na mesma ordem dos cartões da página Temas (settings.js → SKINS)
-    static readonly string[] SkinOrder = { "default", "glass", "miami", "sunset", "christmas", "snowy", "candy", "sleigh" };
+    static readonly string[] SkinOrder = { "default", "glass", "capa", "miami", "sunset", "christmas", "snowy", "candy", "sleigh" };
 
     /// <summary>Troca o tema e aplica em tudo na hora: ilha, mixer e a própria janela de configurações (se aberta).</summary>
     public static void SetSkin(string skin)

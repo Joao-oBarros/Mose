@@ -942,6 +942,7 @@
   }
 
   function showMedia(info) {
+    if (V.coverBg) V.coverBg(info && info.cover);   // tema "Capa da música"
     qsMedia.hidden = !panelMode || !info;
     if (!info) return;
     $('qsTitle').textContent = info.title || '';

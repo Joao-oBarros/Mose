@@ -540,6 +540,7 @@ sealed class MixerForm : Form
         if (f == null || f.IsDisposed || !f._ready) return;
         f.ApplyBackdrop();
         f.Post(new { type = "skin", skin = f._settings.Skin, customTheme = CustomThemes.ForSkin(f._settings.Skin), codeAllowed = CodeGuard.Allowed, acrylic = f.UseGlass });
+        if (f._settings.Skin == "capa") f.PushMedia();
     }
 
     void Post(object message)
@@ -626,7 +627,7 @@ sealed class MixerForm : Form
     /// <summary>Manda o que só o modo painel mostra: música tocando e brilho. Lido fora da thread da interface.</summary>
     void PushPanel()
     {
-        if (!_settings.TaskbarPanel) return;
+        if (!_settings.TaskbarPanel) { if (_settings.Skin == "capa") PushMedia(); return; }   // tema Capa: o fundo é a capa da música
         if (!_qsSubscribed)
         {
             _qsSubscribed = true;
@@ -639,6 +640,12 @@ sealed class MixerForm : Form
             int? b = Brightness.Get();
             try { BeginInvoke(new Action(() => Post(new { type = "brightness", value = b }))); } catch { }
         });
+        PushMedia();
+    }
+
+    /// <summary>Música tocando (nome, capa): o modo painel mostra; o tema Capa usa a capa de fundo.</summary>
+    void PushMedia()
+    {
         if (_media != null) { _ = _media.RefreshAsync(); return; }
         _ = Task.Run(async () =>
         {

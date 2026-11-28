@@ -582,6 +582,7 @@
       img.hidden = !(has && media.cover);
       if (has && media.cover && img.src !== media.cover) img.src = media.cover;
     }
+    if (V.coverBg) V.coverBg(has ? media.cover : '');   // tema "Capa da música"
     if (has && media.cover) tintFromCover(media.cover);
     else { tintFor = ''; island.style.removeProperty('--tint'); island.classList.remove('tinted'); }
     $('title').textContent = has ? media.title : t('islandNothing');

@@ -477,3 +477,9 @@ html.floating .shape > .deco :is(.d-cap, .d-l) { left: calc(var(--r) * .6); righ
 
 :root.lite[data-skin="sunset"] .deco > i, :root.lite[data-skin="sunset"] .deco > i::before, :root.lite[data-skin="sunset"] .deco > i::after { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { [data-skin="sunset"] .deco > i, [data-skin="sunset"] .deco > i::before, [data-skin="sunset"] .deco > i::after { animation: none !important; } }
+
+/* Mose — prévia do tema "capa" (Capa da música) nas configurações; o tema em si fica em skins/capa.css */
+.skin-prev[data-skin="capa"] { background: linear-gradient(180deg, rgba(10, 10, 14, .45), rgba(10, 10, 14, .62)), radial-gradient(circle at 22% 28%, #ff7a59, transparent 55%), radial-gradient(circle at 80% 70%, #6b5cff, transparent 55%), radial-gradient(circle at 60% 15%, #ffd166, transparent 45%), #241c2c;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.skin-prev[data-skin="capa"] .sp-bar { background: rgba(255, 255, 255, .16); }
+.skin-prev[data-skin="capa"] .sp-bar i { background: #ffb38a; }

@@ -307,6 +307,7 @@
   const SKINS = [
     { id: 'default', name: 'skinDefault', group: 'classic' },
     { id: 'glass', name: 'skinGlass', group: 'classic' },
+    { id: 'capa', name: 'skinCover', group: 'classic' },
     { id: 'miami', name: 'skinMiami', group: 'summer' },
     { id: 'sunset', name: 'skinSunset', group: 'summer' },
     { id: 'christmas', name: 'skinChristmas', group: 'winter' },
