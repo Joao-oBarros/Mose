@@ -1611,3 +1611,6 @@ html:not(.side) .ai-rs-word { display: none; }
    A forma da ilha já anima a mudança de altura com a mola. */
 .page.off { display: none; }
 html.side .pages { padding-bottom: 8px; }
+
+/* Ilha deitada: uma faixa própria no topo para os botões de tema e configurações (nada de conteúdo embaixo deles) */
+html:not(.side) .full { padding-top: 30px; }
