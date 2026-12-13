@@ -309,6 +309,34 @@ static class AiLimits
         catch { return false; }
     }
 
+    /// <summary>Botão "Entrar": abre o login oficial da ferramenta numa janela própria (o navegador abre e a
+    /// pessoa entra lá; o Mose nunca vê a senha). Quando a janela fecha, lê de novo.
+    /// Precisa porque o login do Claude Code de terminal vence com o tempo ("loginEnded: time_limit") e
+    /// aí nem a renovação automática resolve; o app do Claude guarda o login dele à parte.</summary>
+    public static bool Login(string id)
+    {
+        string? exe = id == "claude" ? FindClaudeExe() : FindExe("codex.cmd") ?? FindExe("codex.exe");
+        if (exe == null) return false;
+        try
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo(exe, id == "claude" ? "auth login" : "login") { UseShellExecute = true, WorkingDirectory = Home };
+            var p = System.Diagnostics.Process.Start(psi);
+            if (p == null) return false;
+            _ = Task.Run(async () => { try { await p.WaitForExitAsync(); _lastRenew = 0; Refresh(); } catch { } });
+            return true;
+        }
+        catch { return false; }
+    }
+
+    static string? FindExe(string file)
+    {
+        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
+        {
+            try { var f = Path.Combine(dir.Trim(), file); if (File.Exists(f)) return f; } catch { }
+        }
+        return null;
+    }
+
     static string? FindClaudeExe()
     {
         var local = Path.Combine(Home, ".local", "bin", "claude.exe");

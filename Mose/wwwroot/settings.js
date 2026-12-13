@@ -689,6 +689,19 @@
     $('aiStateCodex').textContent = aiStateText(aiStatus.codex, ai.limits && ai.codex);
     ['claude', 'codex'].forEach((id) => {
       const st = aiStatus[id] && aiStatus[id].status;
+      // Sem login ou login vencido: botão "Entrar" abre o login oficial da ferramenta
+      const row = document.querySelector('.ai-provider[data-ai="' + id + '"]');
+      let btn = row.querySelector('.ai-login');
+      const need = ai.limits && ai[id] && (st === 'off' || st === 'login');
+      if (need && !btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn ai-login';
+        btn.textContent = t('aiSignIn');
+        btn.addEventListener('click', () => post({ type: 'aiLogin', id }));
+        row.querySelector('.switch').before(btn);
+      }
+      if (btn) btn.hidden = !need;
       document.querySelector('.ai-provider[data-ai="' + id + '"] .ai-state').classList.toggle('bad', ai.limits && ai[id] && (st === 'login' || st === 'error'));
     });
   }
@@ -777,6 +790,8 @@
       case 'systemTheme': systemDark = m.dark; applyScheme(); break;   // trocou o tema do Windows
       case 'hotkey':      hotkey = m; showHotkey(m.ok ? '' : t('hotkeyBusy')); break;   // resposta do setHotkey
       case 'water':       water = m.water; showWater(); break;          // contador mudou (mixer ou aviso)
+      case 'aiApps':      ai.apps = m.apps || []; showAiApps(); break;
+      case 'aiLoginFail': $('aiStateClaude').textContent = t('aiSignInFail'); break;
       case 'aiStatus':    aiStatus = m.status || {}; showAi(); break;   // nova leitura do Claude / Codex
       case 'appNotes':    // resposta do setAppNotes (o Windows pode ter negado a permissão)
         $('appNotesOn').checked = !!m.on;

@@ -489,6 +489,10 @@ sealed class SettingsForm : Form
                     AiUsage.SetApp(root.GetProperty("id").GetString() ?? "", root.GetProperty("on").GetBoolean());
                     break;
 
+                case "aiLogin":   // botão "Entrar" ao lado do Claude ou do Codex sem login
+                    if (!AiLimits.Login(root.GetProperty("id").GetString() ?? "")) Post(new { type = "aiLoginFail" });
+                    break;
+
                 case "aiRefresh":   // "Atualizar agora"
                     AiLimits.Refresh();
                     break;
