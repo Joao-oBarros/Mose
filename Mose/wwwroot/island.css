@@ -1505,32 +1505,104 @@ html.side .page-arrow.left { left: 18px; }
 html.side .page-arrow.right { right: 18px; }
 html.side .page-arrow[hidden] { display: none; }
 
-/* Uso das IAs (local): períodos e uma linha por IA com tempo e tokens */
+/* Gasto de tokens: uma linha no pé da página das IAs */
 .ai-head-ico svg, .ai-ring-ico svg, .ai-mark svg { width: 100%; height: 100%; display: block; }
 .ai-head-ico { width: 15px; height: 15px; }
 .ai-ring-ico { width: 11px; height: 11px; }
-.ai-local { display: flex; flex-direction: column; gap: 6px; }
-.ai-periods { display: flex; gap: 4px; margin-bottom: 2px; }
-.ai-period { border: 0; background: var(--soft); color: var(--subtext); font: inherit; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; cursor: pointer; }
-.ai-period.on { background: var(--text); color: var(--bg, #000); font-weight: 600; }
-.ai-empty { font-size: 12px; color: var(--subtext); padding: 6px 2px; }
-.ai-use { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 8px; font-size: 12px; color: var(--subtext); font-variant-numeric: tabular-nums; }
-.ai-use b { font-size: 12.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ai-use.now b::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: var(--ai-warn); vertical-align: middle; }
-.ai-tok { font-size: 11px; white-space: nowrap; }
+.ai-local { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--soft); }
+.ai-toks { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.ai-tok { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text); font-variant-numeric: tabular-nums; }
+.ai-tok .ai-head-ico { width: 13px; height: 13px; }
+.ai-tok b { font-weight: 600; }
+.ai-empty { font-size: 11.5px; color: var(--subtext); }
+.ai-period { flex: none; border: 0; background: var(--soft); color: var(--subtext); font: inherit; font-size: 11px; padding: 3px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.ai-period:hover { background: var(--soft-hover, var(--soft)); color: var(--text); }
 
 /* ---------- Ilha em pé: página das IAs ----------
-   Na lateral a largura é pouca: cada janela (sessão/semana) vira nome + % na primeira linha, a barra inteira na
-   segunda e o "volta ..." embaixo; os períodos de tokens quebram em duas linhas centralizadas. */
-html.side .ai { gap: 14px; padding: 2px 2px; }
-html.side .ai-head { justify-content: center; margin-bottom: 8px; }
-html.side .ai-row { grid-template-columns: 1fr auto; grid-template-areas: "lb val" "bar bar" "rs rs"; row-gap: 4px; }
-html.side .ai-row + .ai-row { margin-top: 10px; }
-html.side .ai-label { grid-area: lb; white-space: nowrap; font-size: 12.5px; }
-html.side .ai-val { grid-area: val; font-size: 13px; }
-html.side .ai-bar { grid-area: bar; }
-html.side .ai-reset { grid-area: rs; font-size: 11px; white-space: normal; }
-html.side .ai-reset:empty { display: none; }
-html.side .ai-periods { flex-wrap: wrap; justify-content: center; gap: 4px; }
-html.side .ai-period { padding: 3px 8px; font-size: 11px; }
-html.side .ai-use { font-size: 12px; }
+   Pouca largura: cada janela (sessão/semana) vira uma linha de texto (nome, quando volta, %) com a barra fina
+   embaixo. Cabeçalho alinhado à esquerda como as linhas, sem centralizar. */
+html.side .ai { gap: 12px; padding: 0; }
+html.side .ai-head { margin-bottom: 6px; }
+html.side .ai-row { grid-template-columns: auto 1fr auto; grid-template-areas: 'lb rs val' 'bar bar bar'; column-gap: 6px; row-gap: 4px; }
+html.side .ai-row + .ai-row { margin-top: 8px; }
+html.side .ai-label { grid-area: lb; white-space: nowrap; color: var(--text); }
+html.side .ai-reset { grid-area: rs; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+html.side .ai-val { grid-area: val; }
+html.side .ai-bar { grid-area: bar; height: 4px; }
+html.side .ai-local { flex-direction: column; align-items: stretch; gap: 6px; }
+html.side .ai-period { align-self: flex-start; }
+
+/* ---------- Ilha em pé, v2: um só padrão para as abas ----------
+   Cabeçalho compacto em uma linha (ícone pequeno, título e contagem, ação à direita), alinhado à esquerda
+   como as listas embaixo; o Pomodoro e o player continuam centralizados, porque são uma peça só.
+   Menos borda lateral para o texto caber, e a capa do player menor (a aba mais alta decide a altura da ilha). */
+html.side .full { padding-left: 12px; padding-right: 12px; }
+html.side .cover { width: 112px; height: 112px; border-radius: 16px; }
+html.side .cover svg { width: 34px; height: 34px; }
+
+html.side .todo-head, html.side .devs-head, html.side .agenda-head {
+  flex-wrap: nowrap; justify-content: flex-start; text-align: left; gap: 8px; min-height: 30px; }
+html.side .todo-title, html.side .devs-title { flex: 1 1 auto; justify-items: start; }
+html.side .todo-title b, html.side .devs-title b, html.side .agenda-head b { font-size: 15px; }
+html.side .todo-title span, html.side .devs-title span { font-size: 11px; }
+html.side .todo-icon, html.side .agenda-icon { width: 20px; height: 20px; }
+html.side .devs-icon { width: 20px; height: 20px; }
+html.side .devs-icon svg { width: 20px; height: 20px; }
+
+/* Tarefas: "Limpar feitas" desce para uma linha própria, pequena, embaixo do título; texto da tarefa em até 2 linhas */
+html.side .todo-head { flex-wrap: wrap; row-gap: 4px; }
+html.side .todo-plus { order: 1; }
+html.side .todo-clear { order: 2; padding: 2px 9px; font-size: 11px; }
+html.side .todo-plus { width: 28px; height: 28px; }
+html.side .todo-new { inset: 0 34px 0 0; }
+html.side .todo-list li { align-items: flex-start; gap: 8px; }
+html.side .todo-txt { font-size: 13px; white-space: normal; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; padding-top: 1px; }
+
+/* Aparelhos: nome inteiro numa linha, barra e % na linha de baixo */
+html.side .devs-list li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; grid-template-areas: 'ic nm pc' '. bar bar';
+  column-gap: 8px; row-gap: 3px; min-height: 0; }
+html.side .dev-ico { grid-area: ic; width: 18px; }
+html.side .dev-ico svg { width: 16px; height: 16px; }
+html.side .dev-name { grid-area: nm; font-size: 12.5px; }
+html.side .dev-pct { grid-area: pc; width: auto; font-size: 12px; }
+html.side .dev-bar { grid-area: bar; width: 100%; height: 4px; }
+html.side .devs-list { max-height: 120px; gap: 8px; }
+
+/* Agenda: hora em cima, pequena; título embaixo em até 2 linhas */
+html.side .agenda-list li { display: grid; gap: 1px; }
+html.side .agenda-when { width: auto; font-size: 11px; }
+html.side .agenda-title { font-size: 13px; white-space: normal; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* Água: garrafa e texto juntos no centro; os botões dividem a largura toda */
+html.side .water { justify-content: center; gap: 10px; }
+html.side .water-text { flex: none; }
+html.side .water-bar { margin-top: 10px; }
+html.side .water-buttons { justify-content: stretch; }
+html.side .water-add { flex: 1; }
+
+/* Clima: ícone e temperatura lado a lado, cidade e condição embaixo; as horas numa linha só */
+html.side .wx-top { display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'ic side' 'main main'; align-items: center; column-gap: 8px; row-gap: 4px; }
+html.side .wx-icon { grid-area: ic; width: 40px; height: 40px; }
+html.side .wx-icon .wx-svg, html.side .wx-icon .wx-svg.wx-fill { width: 34px; height: 34px; }
+html.side .wx-side { grid-area: side; justify-items: end; }
+html.side .wx-main { grid-area: main; }
+html.side .wx-place { font-size: 14px; }
+html.side .wx-cond { font-size: 12px; }
+html.side .wx-hours { grid-template-columns: repeat(4, 1fr); }
+html.side .wx-hours li:nth-child(n+5) { display: none; }
+html.side .wx-hicon .wx-svg, html.side .wx-hicon .wx-svg.wx-fill { width: 18px; height: 18px; }
+html.side .wx-htemp { font-size: 12.5px; }
+
+/* ---------- Ilha deitada: página das IAs em duas colunas ----------
+   Uma coluna por IA (Claude | Codex), cada janela numa linha de texto com a barra fina embaixo; o gasto de
+   tokens ocupa a largura toda no pé. Assim a página fica da altura do player e a ilha não cresce à toa. */
+html:not(.side) .ai { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); column-gap: 18px; row-gap: 10px; padding: 2px 0; }
+html:not(.side) .ai-local { grid-column: 1 / -1; padding-top: 7px; }
+html:not(.side) .ai-head { margin-bottom: 5px; }
+html:not(.side) .ai-row { grid-template-columns: auto 1fr auto; grid-template-areas: 'lb rs val' 'bar bar bar'; column-gap: 6px; row-gap: 3px; }
+html:not(.side) .ai-row + .ai-row { margin-top: 6px; }
+html:not(.side) .ai-label { grid-area: lb; white-space: nowrap; color: var(--text); }
+html:not(.side) .ai-reset { grid-area: rs; font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+html:not(.side) .ai-val { grid-area: val; }
+html:not(.side) .ai-bar { grid-area: bar; height: 4px; }
+html:not(.side) .ai-rs-word { display: none; }

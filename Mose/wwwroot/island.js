@@ -448,43 +448,39 @@
     if (n >= 1e3) return Math.round(n / 1e3) + 'k';
     return String(n);
   }
+  // Gasto de tokens (opcional): uma linha só, no pé da página. Cada IA com o ícone e o total; à direita um botão
+  // com o período (Hoje → Semana → Mês → Ano) que troca a cada toque. Sem barra: tokens não têm teto para comparar.
   function aiLocalSection() {
     const box = document.createElement('div');
     box.className = 'ai-local';
-    const tabs = document.createElement('div');
-    tabs.className = 'ai-periods';
-    AI_PERIODS.forEach(([id, key]) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'ai-period' + (id === aiPeriod ? ' on' : '');
-      b.textContent = t(key);
-      b.addEventListener('click', () => { aiPeriod = id; showAi(); });
-      tabs.append(b);
-    });
-    box.append(tabs);
-    // Só tokens (o tempo com a IA na frente não aparece): uma linha por IA que gastou tokens no período
-    const rows = ((aiData && aiData[aiPeriod]) || []).filter((r) => r.t > 0).sort((a, b) => b.t - a.t);
+    const list = document.createElement('div');
+    list.className = 'ai-toks';
+    const rows = ((aiData && aiData[aiPeriod]) || []).filter((r) => r.t > 0).sort((x, y) => y.t - x.t);
     if (!rows.length) {
-      const e = document.createElement('div');
+      const e = document.createElement('span');
       e.className = 'ai-empty';
-      e.textContent = t('aiEmpty');
-      box.append(e);
-      return box;
+      e.textContent = t('aiNoTokens');
+      list.append(e);
     }
     rows.forEach((r) => {
-      const row = document.createElement('div');
-      row.className = 'ai-use';
+      const it = document.createElement('span');
+      it.className = 'ai-tok';
+      it.title = V.aiName(r.id) + ': ' + r.t.toLocaleString(V.langTag(lang)) + ' ' + t('aiTokens');
       const ic = document.createElement('span');
       ic.className = 'ai-head-ico';
       ic.innerHTML = V.aiIcon(r.id);
-      const nm = document.createElement('b');
-      nm.textContent = V.aiName(r.id);
-      const tm = document.createElement('span');
-      tm.className = 'ai-val';
-      tm.textContent = aiTok(r.t) + ' ' + t('aiTokens');
-      row.append(ic, nm, tm);
-      box.append(row);
+      const v = document.createElement('b');
+      v.textContent = aiTok(r.t);
+      it.append(ic, v);
+      list.append(it);
     });
+    const per = document.createElement('button');
+    per.type = 'button';
+    per.className = 'ai-period';
+    const i = AI_PERIODS.findIndex(([id]) => id === aiPeriod);
+    per.textContent = t('aiTokens') + ' · ' + t(AI_PERIODS[i][1]);
+    per.addEventListener('click', () => { aiPeriod = AI_PERIODS[(i + 1) % AI_PERIODS.length][0]; showAi(); });
+    box.append(list, per);
     return box;
   }
 
@@ -511,7 +507,8 @@
         row.className = 'ai-row ' + aiLevel(w.used);
         const lb = document.createElement('span');
         lb.className = 'ai-label';
-        lb.textContent = aiLabel(w);
+        lb.textContent = aiLabel(w).replace(/ \d+h$/, '');   // 'Sessão' basta na linha; '5h' fica no texto de ajuda
+        row.title = aiLabel(w) + ' · ' + pct(w.used) + (w.resetsAt ? ' · ' + t('aiResets') + ' ' + aiWhen(w.resetsAt) : '');
         const bar = document.createElement('span');
         bar.className = 'ai-bar';
         const fill = document.createElement('i');
@@ -522,7 +519,12 @@
         val.textContent = pct(w.used);
         const rs = document.createElement('span');
         rs.className = 'ai-reset';
-        rs.textContent = w.resetsAt ? t('aiResets') + ' ' + aiWhen(w.resetsAt) : '';
+        if (w.resetsAt) {   // a palavra 'volta' some na ilha deitada (coluna estreita); a hora fica sempre
+          const wd = document.createElement('span');
+          wd.className = 'ai-rs-word';
+          wd.textContent = t('aiResets') + ' ';
+          rs.append(wd, aiWhen(w.resetsAt));
+        }
         row.append(lb, bar, val, rs);
         card.append(row);
       });
