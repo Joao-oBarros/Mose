@@ -1,362 +1,589 @@
+// Trecho adaptado do AiUsage.cs do Volum (https://github.com/esdrasstm/Volum), MIT, © 2026 Esdras.
+// Ícones das IAs: Lobe Icons (MIT, © LobeHub). Tempo e tokens 100% locais; os limites online ficam em AiLimits.cs.
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
-using System.Net;
-using System.Net.Http;
+using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
+using System.Text.RegularExpressions;
 using Timer = System.Windows.Forms.Timer;
 
 namespace Mose;
 
-/// <summary>Uma janela de limite (ex.: sessão de 5 h, semana). Used vai de 0 a 1; ResetsAt em ms desde 1970 (0 = sem data).</summary>
-sealed record AiWindow(string Id, double Used, long ResetsAt, long DurationMin);
-
-/// <summary>Leitura de uma IA. Status: "ok", "login" (precisa entrar de novo), "off" (sem login no PC), "wait" (limitado pelo servidor), "error".
-/// NextAt: com "wait", quando o servidor deixa ler de novo (ms desde 1970); os números são da última leitura boa.</summary>
-sealed record AiProvider(string Id, string Name, string Status, string? Plan, List<AiWindow> Windows, long FetchedAt, long NextAt = 0);
-
-/// <summary>O que fica salvo entre uma abertura e outra (sem token nenhum): última leitura e esperas pedidas pelo servidor.</summary>
-sealed class AiUsageState
-{
-    public AiProvider? Claude { get; set; }
-    public AiProvider? Codex { get; set; }
-    public long ClaudeWaitUntil { get; set; }
-    public long CodexWaitUntil { get; set; }
-    public long LastFetch { get; set; }
-}
-
 /// <summary>
-/// Uso dos limites do Claude Code e do Codex, mostrado na ilha.
-/// Ideia e endereços tirados do Codenotch (github.com/vinzdg/codenotch, licença MIT).
-/// Lê o login que cada ferramenta já guarda no PC (~/.claude/.credentials.json e ~/.codex/auth.json),
-/// só para perguntar o uso ao servidor da própria empresa. Nada é salvo, copiado ou enviado para outro lugar,
-/// e o token nunca vai para log nem para a tela. Não renova token direto: vencido o do Claude, pede ao Claude Code (RenewClaudeAsync).
-/// Os endereços não são API pública documentada e podem mudar sem aviso.
+/// Uso das IAs (página "IA" da ilha). Duas medidas, tudo local (ai.json na pasta de dados; nada vai para a rede):
+/// <list type="bullet">
+/// <item><b>Tempo</b>: quanto tempo cada IA ficou na frente. App instalado = pelo nome do programa; no navegador = pelo
+/// título da aba (a janela do navegador leva o título da aba). Por aviso do Windows (janela da frente mudou / título mudou),
+/// sem ficar conferindo; um timer de 30 s roda só enquanto uma IA está na frente (para parar de contar com o PC parado).
+/// Mose fechado ou IA minimizada = não conta (o Windows não guarda esse histórico).</item>
+/// <item><b>Tokens</b>: lidos dos registros que as ferramentas de programação gravam no PC (Claude Code em
+/// ~/.claude/projects, Codex em ~/.codex/sessions). Leitura só do pedaço novo de cada arquivo (posição guardada em
+/// ai-scan.json), quando os arquivos mudam (FileSystemWatcher + espera de 20 s). Uso fora do Mose também conta, no dia certo.</item>
+/// </list>
+/// Só funciona com a ilha ligada e a opção ligada (IslandForm.Apply → AiUsage.Apply). O Mose nunca lê o conteúdo das
+/// conversas: do título da aba só sai "é a IA X ou não"; dos registros, só data, número de tokens e o id da mensagem.
 /// </summary>
 static class AiUsage
 {
+    /// <summary>IAs reconhecidas, na ordem da lista das configurações (igual ao ai-brands.js, que tem nomes e ícones).</summary>
+    public static readonly string[] Ids = { "claude", "chatgpt", "gemini", "copilot", "perplexity", "grok", "deepseek", "lechat", "metaai" };
+
+    // Programa (nome do processo, minúsculo) → IA. O Claude Code roda dentro do terminal (sem janela própria): conta pelos tokens.
+    static readonly Dictionary<string, string> Apps = new()
+    {
+        ["claude"] = "claude", ["chatgpt"] = "chatgpt", ["perplexity"] = "perplexity", ["grok"] = "grok",
+        ["deepseek"] = "deepseek", ["copilot"] = "copilot", ["microsoft.copilot"] = "copilot",
+        ["orca"] = "claude",   // Orca: app que conversa com o Claude (Claude Code) numa janela própria (pedido do Esdras, 10/12)
+    };
+    // Navegadores: só neles o título vale (um arquivo "claude.md" aberto no editor não é uso de IA)
+    static readonly HashSet<string> Browsers = new()
+    {
+        "chrome", "msedge", "firefox", "brave", "opera", "opera_gx", "vivaldi", "arc", "zen", "floorp", "librewolf",
+        "waterfox", "thorium", "yandex", "chromium", "comet", "dia",
+    };
+    // Título da aba → IA (palavra inteira; a ordem importa: "Le Chat" antes de qualquer "chat" genérico)
+    static readonly (string Id, Regex Re)[] Titles =
+    {
+        ("chatgpt", new Regex(@"\bChatGPT\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        ("claude", new Regex(@"\bClaude\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        ("gemini", new Regex(@"\bGemini\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        ("copilot", new Regex(@"\bCopilot\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        ("perplexity", new Regex(@"\bPerplexity\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        ("grok", new Regex(@"\bGrok\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        ("deepseek", new Regex(@"\bDeepSeek\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        ("lechat", new Regex(@"\bLe Chat\b|\bMistral AI\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+        ("metaai", new Regex(@"\bMeta AI\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)),
+    };
+
+    const int IdleLimitSec = 120;   // sem mexer no PC há 2 min: para de contar (volta a contar quando mexer)
+
+    /// <summary>Mudou algo que a ilha mostra (tempo andou, IA da frente trocou, tokens novos, virou o dia).</summary>
     public static event Action? Changed;
-    public static AiProvider? Claude { get; private set; }
-    public static AiProvider? Codex { get; private set; }
 
-    const string ClaudeUrl = "https://api.anthropic.com/api/oauth/usage";
-    const string CodexUrl = "https://chatgpt.com/backend-api/wham/usage";
+    static readonly object s_lock = new();
+    // dia (aaaa-mm-dd) → IA → [segundos, tokens]
+    static Dictionary<string, Dictionary<string, long[]>> s_days = new();
+    static bool s_loaded, s_on, s_tokensOn, s_dirty;
 
-    static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
-    // 5 minutos: o mesmo piso do Codenotch, para não levar bloqueio (HTTP 429)
-    static readonly Timer FetchTimer = new() { Interval = 5 * 60 * 1000 };
-    static bool _on, _busy;
-    static long _claudeWaitUntil, _codexWaitUntil;
+    // ---------- ligar / desligar ----------
 
-    const long MinGapMs = 5 * 60 * 1000;
-
-    static AiUsage()
+    /// <summary>Liga/desliga tudo (chamado na thread da interface). tokens = ler os registros das ferramentas de programação.</summary>
+    public static void Apply(bool on, bool tokens)
     {
-        FetchTimer.Tick += async (_, _) => await FetchAsync();
-        LoadState();
+        Load();
+        if (on && !s_on) { StartTime(); Detect(); }
+        if (!on && s_on) StopTime();
+        s_on = on;
+        bool wantTokens = on && tokens;
+        if (wantTokens && !s_tokensOn) StartTokens();
+        if (!wantTokens && s_tokensOn) StopTokens();
+        s_tokensOn = wantTokens;
+        Changed?.Invoke();
     }
 
-    static long Now => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    /// <summary>Mose fechando: grava o tempo que estava correndo.</summary>
+    public static void Shutdown()
+    {
+        if (s_on) { Credit(DateTime.Now); }
+        Save(force: true);
+    }
+
+    // ---------- tempo (janela da frente) ----------
+
+    static IntPtr s_fgHook, s_nameHook;
+    static WinEventProc? s_proc;   // guardado: o Windows chama enquanto o gancho existir
+    static Timer? s_tick;
+    static string? s_cur;          // IA na frente agora (null = nenhuma)
+    static DateTime s_since;       // desde quando está contando (hora local)
+    static bool s_paused;          // PC parado: a IA continua na frente, mas não conta
+    static readonly Dictionary<uint, string> s_procNames = new();
+
+    static void StartTime()
+    {
+        s_proc = OnWinEvent;
+        s_fgHook = SetWinEventHook(3 /* EVENT_SYSTEM_FOREGROUND */, 3, IntPtr.Zero, s_proc, 0, 0, 0);
+        WatchTitles(GetForegroundWindow());
+        s_tick = new Timer { Interval = 30_000 };
+        s_tick.Tick += (_, _) => OnTick();
+        Microsoft.Win32.SystemEvents.SessionSwitch += OnSessionSwitch;
+        Microsoft.Win32.SystemEvents.PowerModeChanged += OnPower;
+        Microsoft.Win32.SystemEvents.TimeChanged += OnTimeChanged;
+        Check();
+    }
+
+    static void StopTime()
+    {
+        Credit(DateTime.Now);
+        s_cur = null;
+        if (s_fgHook != IntPtr.Zero) { UnhookWinEvent(s_fgHook); s_fgHook = IntPtr.Zero; }
+        if (s_nameHook != IntPtr.Zero) { UnhookWinEvent(s_nameHook); s_nameHook = IntPtr.Zero; }
+        s_namePid = 0;
+        s_tick?.Stop(); s_tick?.Dispose(); s_tick = null;
+        Microsoft.Win32.SystemEvents.SessionSwitch -= OnSessionSwitch;
+        Microsoft.Win32.SystemEvents.PowerModeChanged -= OnPower;
+        Microsoft.Win32.SystemEvents.TimeChanged -= OnTimeChanged;
+        Save(force: true);
+    }
+
+    // Título mudou (trocou de aba no navegador): escuta só o programa da frente. Antes escutava o Windows inteiro, e
+    // qualquer título mudando (terminal, player, abas no fundo) acordava o Volum.
+    static uint s_namePid;
+    static void WatchTitles(IntPtr fg)
+    {
+        GetWindowThreadProcessId(fg, out uint pid);
+        if (pid == s_namePid && s_nameHook != IntPtr.Zero) return;
+        if (s_nameHook != IntPtr.Zero) { UnhookWinEvent(s_nameHook); s_nameHook = IntPtr.Zero; }
+        s_namePid = pid;
+        if (pid != 0 && s_proc != null)
+            s_nameHook = SetWinEventHook(0x800C /* EVENT_OBJECT_NAMECHANGE */, 0x800C, IntPtr.Zero, s_proc, pid, 0, 2 /* WINEVENT_SKIPOWNPROCESS */);
+    }
+
+    static void OnWinEvent(IntPtr hook, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
+    {
+        if (ev == 3) WatchTitles(hwnd);
+        // Mudança de título de qualquer coisa do Windows chega aqui: só interessa a janela da frente (o objeto da janela, não um botão dela)
+        if (ev == 0x800C && (idObject != 0 || hwnd != GetForegroundWindow())) return;
+        Check();
+    }
+
+    static void OnSessionSwitch(object? s, Microsoft.Win32.SessionSwitchEventArgs e)
+    {
+        if (e.Reason is Microsoft.Win32.SessionSwitchReason.SessionLock or Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect)
+        { Credit(DateTime.Now); s_cur = null; s_tick?.Stop(); Save(force: true); Changed?.Invoke(); }
+        else if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) Check();
+    }
+
+    static void OnPower(object? s, Microsoft.Win32.PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == Microsoft.Win32.PowerModes.Suspend) { Credit(DateTime.Now); s_cur = null; s_tick?.Stop(); Save(force: true); }
+        else if (e.Mode == Microsoft.Win32.PowerModes.Resume) { Check(); Changed?.Invoke(); }
+    }
+
+    // Relógio do Windows mudou (fuso, horário de verão, acerto): recomeça a contagem daqui, sem creditar o salto
+    static void OnTimeChanged(object? s, EventArgs e) { s_since = DateTime.Now; Changed?.Invoke(); }
+
+    /// <summary>Confere qual IA está na frente agora e fecha a conta da anterior.</summary>
+    static void Check()
+    {
+        string? id = null;
+        try { id = Identify(GetForegroundWindow()); } catch { }
+        if (id == s_cur && !s_paused) return;
+        var now = DateTime.Now;
+        Credit(now);
+        s_cur = id;
+        s_since = now;
+        s_paused = false;
+        if (id != null) { if (s_tick != null && !s_tick.Enabled) s_tick.Start(); }
+        else s_tick?.Stop();
+        Changed?.Invoke();
+    }
+
+    static void OnTick()
+    {
+        var now = DateTime.Now;
+        long idle = IdleMs() / 1000;
+        if (s_cur == null) { s_tick?.Stop(); return; }
+        if (!s_paused && idle >= IdleLimitSec)
+        {
+            // parado: conta só até a última vez que mexeu
+            Credit(now.AddSeconds(-idle));
+            s_paused = true;
+        }
+        else if (s_paused && idle < 30)
+        {
+            s_paused = false;
+            s_since = now.AddSeconds(-idle);
+        }
+        else if (!s_paused) { Credit(now); s_since = now; }
+        Save(force: false);
+        Changed?.Invoke();
+    }
+
+    /// <summary>Soma o tempo de s_since até "until" na IA da frente (dividindo na meia-noite, se passou dela).</summary>
+    static void Credit(DateTime until)
+    {
+        if (s_cur == null || s_paused) return;
+        var from = s_since;
+        if (until <= from) return;
+        if ((until - from).TotalHours > 12) from = until.AddHours(-12);   // proteção (PC dormiu sem avisar)
+        lock (s_lock)
+        {
+            while (from < until)
+            {
+                var end = from.Date.AddDays(1);
+                if (end > until) end = until;
+                Add(from.Date, s_cur, (long)Math.Round((end - from).TotalSeconds), 0);
+                from = end;
+            }
+            s_dirty = true;
+        }
+        s_since = until;
+    }
+
+    /// <summary>A IA desta janela (ou null). App = pelo programa; navegador = pelo título da aba.</summary>
+    static string? Identify(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return null;
+        GetWindowThreadProcessId(hwnd, out uint pid);
+        if (pid == 0 || pid == (uint)Environment.ProcessId) return null;
+        var proc = ProcName(pid);
+        if (proc.Length == 0) return null;
+        if (Apps.TryGetValue(proc, out var app)) return Counts(app) ? app : null;
+        // Apps da Store por trás do ApplicationFrameHost: o título é o nome do app
+        if (!Browsers.Contains(proc) && proc != "applicationframehost") return null;
+        var title = WindowTitle(hwnd);
+        if (title.Length == 0) return null;
+        foreach (var (id, re) in Titles) if (re.IsMatch(title)) return Counts(id) ? id : null;
+        return null;
+    }
+
+    static string ProcName(uint pid)
+    {
+        if (s_procNames.TryGetValue(pid, out var n)) return n;
+        try { using var p = Process.GetProcessById((int)pid); n = p.ProcessName.ToLowerInvariant(); }
+        catch { n = ""; }
+        if (s_procNames.Count > 300) s_procNames.Clear();   // ids de processo são reaproveitados: lista curta e renovada
+        s_procNames[pid] = n;
+        return n;
+    }
+
+    static string WindowTitle(IntPtr hwnd)
+    {
+        int len = GetWindowTextLength(hwnd);
+        if (len <= 0) return "";
+        var sb = new StringBuilder(Math.Min(len, 512) + 1);
+        GetWindowText(hwnd, sb, sb.Capacity);
+        return sb.ToString();
+    }
+
+    // ---------- tokens (registros das ferramentas de programação) ----------
+
+    static FileSystemWatcher? s_claudeWatch, s_codexWatch;
+    static System.Threading.Timer? s_scanLater;
+    static int s_scanning;
+    // arquivo → [tamanho lido, último id de mensagem] (posição para ler só o pedaço novo)
+    static Dictionary<string, ScanPos> s_scan = new();
+    sealed class ScanPos { public long Pos { get; set; } public string Last { get; set; } = ""; }
+
     static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-    static string StatePath => Path.Combine(AppSettings.DataFolder, "ai-usage.json");
+    static string ClaudeDir => Path.Combine(Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") is { Length: > 0 } c ? c : Path.Combine(Home, ".claude"), "projects");
+    static string CodexDir => Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME") is { Length: > 0 } c ? c : Path.Combine(Home, ".codex"), "sessions");
 
-    static long _lastFetch;
-    public static bool IsOn => _on;
-
-    /// <summary>Liga/desliga conforme a ilha e a opção nas configurações.
-    /// Abrir o app de novo não lê na hora se a última leitura tem menos de 5 min: mostra a salva
-    /// (abrir e fechar várias vezes fazia a Anthropic bloquear por um tempo, HTTP 429).</summary>
-    public static void Apply(bool islandOn)
+    static void StartTokens()
     {
-        bool on = islandOn && AppSettings.Current.AiUsageEnabled;
-        if (on == _on) return;
-        _on = on;
-        FetchTimer.Stop();
-        if (!on) { Changed?.Invoke(); return; }
-        FetchTimer.Start();
-        if (Now - _lastFetch >= MinGapMs) _ = FetchAsync();
-        else Changed?.Invoke();
+        s_claudeWatch = Watch(ClaudeDir);
+        s_codexWatch = Watch(CodexDir);
+        ScanSoon(15_000);   // primeira leitura um pouco depois de abrir (não pesa a abertura)
     }
 
-    /// <summary>Leituras para mostrar: só as IAs ligadas nas configurações e só com o medidor ligado.</summary>
-    public static AiProvider? ShownClaude => _on && AppSettings.Current.AiClaude ? Claude : null;
-    public static AiProvider? ShownCodex => _on && AppSettings.Current.AiCodex ? Codex : null;
+    static void StopTokens()
+    {
+        s_claudeWatch?.Dispose(); s_claudeWatch = null;
+        s_codexWatch?.Dispose(); s_codexWatch = null;
+        s_scanLater?.Dispose(); s_scanLater = null;
+    }
 
-    static void LoadState()
+    static FileSystemWatcher? Watch(string dir)
     {
         try
         {
-            if (!File.Exists(StatePath)) return;
-            var s = JsonSerializer.Deserialize<AiUsageState>(File.ReadAllText(StatePath));
-            if (s == null) return;
-            Claude = s.Claude; Codex = s.Codex;
-            _claudeWaitUntil = s.ClaudeWaitUntil; _codexWaitUntil = s.CodexWaitUntil;
-            _lastFetch = s.LastFetch;
-        }
-        catch { }
-    }
-
-    static void SaveState()
-    {
-        try
-        {
-            Directory.CreateDirectory(AppSettings.DataFolder);
-            File.WriteAllText(StatePath, JsonSerializer.Serialize(new AiUsageState
-            {
-                Claude = Claude, Codex = Codex,
-                ClaudeWaitUntil = _claudeWaitUntil, CodexWaitUntil = _codexWaitUntil,
-                LastFetch = _lastFetch,
-            }));
-        }
-        catch { }
-    }
-
-    /// <summary>Mudou a chave geral ou a de uma IA (Configurações → IAs): liga/desliga e lê de novo na hora.</summary>
-    public static void Reconfigure(bool islandOn)
-    {
-        bool was = _on;
-        Apply(islandOn);
-        if (was && _on) _ = FetchAsync();   // continuou ligado: só mudou qual IA aparece
-    }
-
-    /// <summary>"Atualizar agora": lê de novo, no máximo uma vez por minuto (e respeitando a espera depois de um 429).</summary>
-    public static void Refresh() { if (_on && Now - _lastFetch > 60_000) _ = FetchAsync(); }
-
-    static async Task FetchAsync()
-    {
-        if (_busy) return;
-        _busy = true;
-        try
-        {
-            var now = Now;
-            var s = AppSettings.Current;
-            _lastFetch = now;
-            // IA desligada nas configurações: não lê nada dela (nem o arquivo de login); a última leitura fica guardada
-            var claude = !s.AiClaude ? Task.FromResult(Claude) : now >= _claudeWaitUntil ? FetchClaudeAsync() : Task.FromResult(Claude);
-            var codex = !s.AiCodex ? Task.FromResult(Codex) : now >= _codexWaitUntil ? FetchCodexAsync() : Task.FromResult(Codex);
-            Claude = await claude;
-            Codex = await codex;
-            SaveState();
-            if (_on) Changed?.Invoke();
-        }
-        catch { }
-        finally { _busy = false; }
-    }
-
-    // ---------------- Claude Code ----------------
-
-    static async Task<AiProvider?> FetchClaudeAsync()
-    {
-        const string id = "claude", name = "Claude";
-        var (ok, token, plan, expiresAt) = ReadClaudeLogin();
-        if (!ok) return new(id, name, "error", null, new(), Now);
-        if (string.IsNullOrWhiteSpace(token)) return new(id, name, "off", null, new(), Now);
-        // Token vencido: o Mose nunca renova direto no servidor. Pede ao próprio Claude Code (mensagem mínima),
-        // que renova e grava o login novo no mesmo arquivo; aí lê de novo.
-        if (expiresAt > 0 && expiresAt <= Now)
-        {
-            if (!await RenewClaudeAsync()) return Keep(Claude, id, name, "login", plan);
-            (ok, token, plan, expiresAt) = ReadClaudeLogin();
-            if (!ok || string.IsNullOrWhiteSpace(token) || (expiresAt > 0 && expiresAt <= Now)) return Keep(Claude, id, name, "login", plan);
-        }
-
-        try
-        {
-            using var req = new HttpRequestMessage(HttpMethod.Get, ClaudeUrl);
-            req.Headers.TryAddWithoutValidation("Authorization", "Bearer " + token);
-            req.Headers.TryAddWithoutValidation("anthropic-beta", "oauth-2025-04-20");
-            using var resp = await Http.SendAsync(req);
-            if (resp.StatusCode == HttpStatusCode.Unauthorized) return await RenewClaudeAsync() ? await FetchClaudeAsync() : Keep(Claude, id, name, "login", plan);
-            if (resp.StatusCode == HttpStatusCode.TooManyRequests)
-            {
-                _claudeWaitUntil = Now + RetryAfterMs(resp);
-                return Keep(Claude, id, name, "wait", plan, _claudeWaitUntil);
-            }
-            if (!resp.IsSuccessStatusCode) return Keep(Claude, id, name, "error", plan);
-
-            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-            var r = doc.RootElement;
-            var windows = new List<AiWindow>();
-            // five_hour e seven_day: { utilization: 0-100, resets_at: "2026-11-18T20:00:00Z" }
-            foreach (var (field, wid, min) in new[] { ("five_hour", "session", 300L), ("seven_day", "week", 7 * 24 * 60L) })
-            {
-                if (!r.TryGetProperty(field, out var w) || w.ValueKind != JsonValueKind.Object) continue;
-                if (!w.TryGetProperty("utilization", out var u) || u.ValueKind != JsonValueKind.Number) continue;
-                long reset = 0;
-                if (Str(w, "resets_at") is string rs && DateTimeOffset.TryParse(rs, out var dt)) reset = dt.ToUnixTimeMilliseconds();
-                windows.Add(new(wid, Math.Clamp(u.GetDouble() / 100.0, 0, 1), reset, min));
-            }
-            return new(id, name, "ok", plan, windows, Now);
-        }
-        catch { return Keep(Claude, id, name, "error", plan); }
-    }
-
-    // ---------------- Codex ----------------
-
-    static async Task<AiProvider?> FetchCodexAsync()
-    {
-        const string id = "codex", name = "Codex";
-        string? token = null, account = null, plan = null;
-        try
-        {
-            var home = Environment.GetEnvironmentVariable("CODEX_HOME");
-            if (string.IsNullOrWhiteSpace(home)) home = Path.Combine(Home, ".codex");
-            var path = Path.Combine(home, "auth.json");
-            if (!File.Exists(path)) return new(id, name, "off", null, new(), Now);
-            using var doc = JsonDocument.Parse(File.ReadAllText(path));
-            if (doc.RootElement.TryGetProperty("tokens", out var t))
-            {
-                token = Str(t, "access_token")?.Trim();
-                account = Str(t, "account_id")?.Trim();
-                // Plano (plus, pro...) vem dentro do id_token, só como rótulo
-                if (Str(t, "id_token") is string idt && JwtClaims(idt) is JsonElement c
-                    && c.TryGetProperty("https://api.openai.com/auth", out var a)) plan = Str(a, "chatgpt_plan_type");
-            }
-        }
-        catch { return new(id, name, "error", null, new(), Now); }
-
-        if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(account)) return new(id, name, "off", null, new(), Now);
-
-        try
-        {
-            using var req = new HttpRequestMessage(HttpMethod.Get, CodexUrl);
-            req.Headers.TryAddWithoutValidation("Authorization", "Bearer " + token);
-            req.Headers.TryAddWithoutValidation("ChatGPT-Account-Id", account);
-            req.Headers.TryAddWithoutValidation("Accept", "application/json");
-            req.Headers.TryAddWithoutValidation("Cache-Control", "no-cache, no-store");
-            req.Headers.TryAddWithoutValidation("User-Agent", "Mose (Windows)");
-            using var resp = await Http.SendAsync(req);
-            if (resp.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) return Keep(Codex, id, name, "login", plan);
-            if (resp.StatusCode == HttpStatusCode.TooManyRequests)
-            {
-                _codexWaitUntil = Now + RetryAfterMs(resp);
-                return Keep(Codex, id, name, "wait", plan, _codexWaitUntil);
-            }
-            if (!resp.IsSuccessStatusCode) return Keep(Codex, id, name, "error", plan);
-
-            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-            var windows = new List<AiWindow>();
-            // rate_limit.primary_window / secondary_window: { used_percent, limit_window_seconds, reset_at (s) | reset_after_seconds }
-            if (doc.RootElement.TryGetProperty("rate_limit", out var rl) && rl.ValueKind == JsonValueKind.Object)
-            {
-                foreach (var (field, wid) in new[] { ("primary_window", "session"), ("secondary_window", "week") })
-                {
-                    if (!rl.TryGetProperty(field, out var w) || w.ValueKind != JsonValueKind.Object) continue;
-                    if (Num(w, "used_percent") is not double pct) continue;
-                    long reset = 0;
-                    if (Num(w, "reset_at") is double ra) reset = (long)(ra * 1000);
-                    else if (Num(w, "reset_after_seconds") is double rs) reset = Now + (long)(rs * 1000);
-                    long min = Num(w, "limit_window_seconds") is double sec ? (long)(sec / 60) : 0;
-                    windows.Add(new(wid, Math.Clamp(pct / 100.0, 0, 1), reset, min));
-                }
-            }
-            return new(id, name, "ok", plan, windows, Now);
-        }
-        catch { return Keep(Codex, id, name, "error", plan); }
-    }
-
-    /// <summary>Lê o login que o Claude Code guarda (~/.claude/.credentials.json). ok = false: arquivo ilegível.</summary>
-    static (bool ok, string? token, string? plan, long expiresAt) ReadClaudeLogin()
-    {
-        try
-        {
-            var path = Path.Combine(Home, ".claude", ".credentials.json");
-            if (!File.Exists(path)) return (true, null, null, 0);
-            using var doc = JsonDocument.Parse(File.ReadAllText(path));
-            var root = doc.RootElement;
-            var oauth = root.TryGetProperty("claudeAiOauth", out var o) ? o : root;
-            long exp = oauth.TryGetProperty("expiresAt", out var e) && e.ValueKind == JsonValueKind.Number ? (long)e.GetDouble() : 0;
-            return (true, Str(oauth, "accessToken"), Str(oauth, "subscriptionType"), exp);
-        }
-        catch { return (false, null, null, 0); }
-    }
-
-    // Mose: renovação do login do Claude. O app do Claude (desktop) guarda o login em outro lugar e não atualiza o
-    // arquivo; quem atualiza é o Claude Code de terminal ao ser usado. Então, vencido, o Mose roda o próprio Claude Code
-    // com uma mensagem mínima no modelo mais leve (gasta um tiquinho do limite) e ele renova sozinho, do jeito oficial.
-    // No máximo uma tentativa por hora; sem o Claude Code instalado, fica o aviso de antes.
-    static long _lastRenew;
-    const long RenewGapMs = 60 * 60 * 1000;
-
-    static async Task<bool> RenewClaudeAsync()
-    {
-        if (Now - _lastRenew < RenewGapMs) return false;
-        _lastRenew = Now;
-        var exe = FindClaudeExe();
-        if (exe == null) return false;
-        try
-        {
-            var psi = new System.Diagnostics.ProcessStartInfo(exe)
-            {
-                UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true,
-                WorkingDirectory = AppSettings.DataFolder,
-            };
-            foreach (var a in new[] { "-p", "ok", "--model", "haiku" }) psi.ArgumentList.Add(a);
-            // Sem herdar variáveis de uma sessão do Claude (senão ele usaria o login do app e não renovaria o arquivo)
-            foreach (var k in new List<string>(psi.Environment.Keys))
-                if (k.StartsWith("CLAUDE", StringComparison.OrdinalIgnoreCase) || k.StartsWith("ANTHROPIC", StringComparison.OrdinalIgnoreCase))
-                    psi.Environment.Remove(k);
-            using var p = System.Diagnostics.Process.Start(psi);
-            if (p == null) return false;
-            _ = p.StandardOutput.ReadToEndAsync(); _ = p.StandardError.ReadToEndAsync();   // não deixa o processo travar
-            var done = p.WaitForExitAsync();
-            if (await Task.WhenAny(done, Task.Delay(90_000)) != done) { try { p.Kill(true); } catch { } return false; }
-            return p.ExitCode == 0;
-        }
-        catch { return false; }
-    }
-
-    static string? FindClaudeExe()
-    {
-        var local = Path.Combine(Home, ".local", "bin", "claude.exe");
-        if (File.Exists(local)) return local;
-        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
-        {
-            try { var f = Path.Combine(dir.Trim(), "claude.exe"); if (File.Exists(f)) return f; } catch { }
-        }
-        return null;
-    }
-
-    // ---------------- ajudantes ----------------
-
-    /// <summary>Falhou: guarda a última leitura boa (os números continuam na tela, marcados com o status novo).</summary>
-    static AiProvider Keep(AiProvider? last, string id, string name, string status, string? plan, long nextAt = 0) =>
-        new(id, name, status, plan ?? last?.Plan, last?.Windows ?? new(), last?.FetchedAt ?? 0, nextAt);
-
-    /// <summary>Quanto esperar depois de um 429: o Retry-After do servidor, no mínimo 5 min.</summary>
-    static long RetryAfterMs(HttpResponseMessage resp)
-    {
-        long ms = 0;
-        var ra = resp.Headers.RetryAfter;
-        if (ra?.Delta is TimeSpan d) ms = (long)d.TotalMilliseconds;
-        else if (ra?.Date is DateTimeOffset at) ms = at.ToUnixTimeMilliseconds() - Now;
-        return Math.Max(ms, 5 * 60 * 1000);
-    }
-
-    static string? Str(JsonElement e, string key) =>
-        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
-
-    static double? Num(JsonElement e, string key)
-    {
-        if (e.ValueKind != JsonValueKind.Object || !e.TryGetProperty(key, out var v)) return null;
-        if (v.ValueKind == JsonValueKind.Number) return v.GetDouble();
-        if (v.ValueKind == JsonValueKind.String && double.TryParse(v.GetString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d)) return d;
-        return null;
-    }
-
-    /// <summary>Parte do meio de um JWT (base64url) → JSON. Só para ler o rótulo do plano; nada é verificado aqui.</summary>
-    static JsonElement? JwtClaims(string jwt)
-    {
-        try
-        {
-            var part = jwt.Split('.')[1].Replace('-', '+').Replace('_', '/');
-            part = part.PadRight(part.Length + (4 - part.Length % 4) % 4, '=');
-            using var doc = JsonDocument.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(part)));
-            return doc.RootElement.Clone();
+            if (!Directory.Exists(dir)) return null;
+            var w = new FileSystemWatcher(dir, "*.jsonl") { IncludeSubdirectories = true, NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName };
+            w.Changed += (_, _) => ScanSoon(20_000);
+            w.Created += (_, _) => ScanSoon(20_000);
+            w.EnableRaisingEvents = true;
+            return w;
         }
         catch { return null; }
     }
+
+    // Várias gravações seguidas (a ferramenta escreve a cada resposta) viram uma leitura só, 20 s depois da última
+    static void ScanSoon(int ms)
+    {
+        s_scanLater ??= new System.Threading.Timer(_ => ScanNow());
+        try { s_scanLater.Change(ms, System.Threading.Timeout.Infinite); } catch { }
+    }
+
+    static void ScanNow()
+    {
+        if (System.Threading.Interlocked.Exchange(ref s_scanning, 1) == 1) return;
+        try
+        {
+            bool any = false;
+            any |= ScanDir(ClaudeDir, ReadClaudeLine, "claude");
+            any |= ScanDir(CodexDir, ReadCodexLine, "chatgpt");
+            SaveScan();   // posições: só esta thread mexe nelas
+            if (any) { Save(force: true); Changed?.Invoke(); }
+        }
+        catch { }
+        finally { System.Threading.Interlocked.Exchange(ref s_scanning, 0); }
+    }
+
+    delegate (DateTime When, long Tokens, string Key)? LineReader(JsonElement root);
+
+    static bool ScanDir(string dir, LineReader read, string ai)
+    {
+        if (!Directory.Exists(dir)) return false;
+        bool any = false;
+        IEnumerable<string> files;
+        try { files = Directory.EnumerateFiles(dir, "*.jsonl", SearchOption.AllDirectories).ToList(); } catch { return false; }
+        foreach (var f in files)
+        {
+            try
+            {
+                var info = new FileInfo(f);
+                if (!s_scan.TryGetValue(f, out var pos)) s_scan[f] = pos = new ScanPos();
+                if (info.Length < pos.Pos) pos.Pos = 0;          // arquivo refeito: lê de novo (o id evita contar a mesma resposta seguida)
+                if (info.Length == pos.Pos) continue;
+                using var fs = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                fs.Seek(pos.Pos, SeekOrigin.Begin);
+                var buf = new byte[info.Length - pos.Pos];
+                int got = 0, n;
+                while (got < buf.Length && (n = fs.Read(buf, got, buf.Length - got)) > 0) got += n;
+                // Só linhas completas (a ferramenta pode estar no meio de uma gravação)
+                int end = Array.LastIndexOf(buf, (byte)'\n', got - 1 < 0 ? 0 : got - 1);
+                if (end < 0) continue;
+                int start = 0;
+                for (int i = 0; i <= end; i++)
+                {
+                    if (buf[i] != (byte)'\n') continue;
+                    var line = new ReadOnlySpan<byte>(buf, start, i - start);
+                    start = i + 1;
+                    if (line.Length < 20 || line.IndexOf("usage"u8) < 0 && line.IndexOf("token_count"u8) < 0) continue;   // filtro rápido antes do JSON
+                    try
+                    {
+                        var reader = new Utf8JsonReader(line);
+                        using var doc = JsonDocument.ParseValue(ref reader);
+                        if (read(doc.RootElement) is not { } r || r.Tokens <= 0) continue;
+                        // A mesma resposta aparece em várias linhas seguidas (uma por pedaço): conta uma vez
+                        if (r.Key.Length > 0 && r.Key == pos.Last) continue;
+                        pos.Last = r.Key;
+                        if (!Counts(ai)) continue;   // IA desligada nas configurações: lê (anda a posição), não conta
+                        lock (s_lock) { Add(r.When.Date, ai, 0, r.Tokens); s_dirty = true; }
+                        any = true;
+                    }
+                    catch { }
+                }
+                pos.Pos += end + 1;
+            }
+            catch { }
+        }
+        // Arquivos que não existem mais saem da lista de posições
+        foreach (var gone in s_scan.Keys.Where(k => k.StartsWith(dir, StringComparison.OrdinalIgnoreCase) && !File.Exists(k)).ToList()) s_scan.Remove(gone);
+        return any;
+    }
+
+    /// <summary>Claude Code: linhas "assistant" com message.usage. Total = entrada + saída + cache (o que a ferramenta processou).</summary>
+    static (DateTime, long, string)? ReadClaudeLine(JsonElement r)
+    {
+        if (!r.TryGetProperty("message", out var m) || m.ValueKind != JsonValueKind.Object) return null;
+        if (!m.TryGetProperty("usage", out var u) || u.ValueKind != JsonValueKind.Object) return null;
+        if (!r.TryGetProperty("timestamp", out var ts) || !ts.TryGetDateTime(out var when)) return null;
+        long T(string k) => u.TryGetProperty(k, out var v) && v.TryGetInt64(out var x) ? x : 0;
+        long total = T("input_tokens") + T("output_tokens") + T("cache_creation_input_tokens") + T("cache_read_input_tokens");
+        string mid = m.TryGetProperty("id", out var id) ? id.GetString() ?? "" : "", rid = r.TryGetProperty("requestId", out var rq) ? rq.GetString() ?? "" : "";
+        string key = mid.Length + rid.Length == 0 ? "" : mid + ":" + rid;
+        return (when.ToLocalTime(), total, key);
+    }
+
+    /// <summary>Codex: eventos "token_count" com info.last_token_usage.total_tokens (o gasto daquela resposta).
+    /// Sem teste com o Codex de verdade (não instalado no PC do desenvolvimento).</summary>
+    static (DateTime, long, string)? ReadCodexLine(JsonElement r)
+    {
+        if (!r.TryGetProperty("payload", out var p) || p.ValueKind != JsonValueKind.Object) return null;
+        if (!p.TryGetProperty("type", out var t) || t.GetString() != "token_count") return null;
+        if (!p.TryGetProperty("info", out var info) || info.ValueKind != JsonValueKind.Object) return null;
+        if (!info.TryGetProperty("last_token_usage", out var last) || last.ValueKind != JsonValueKind.Object) return null;
+        if (!last.TryGetProperty("total_tokens", out var tt) || !tt.TryGetInt64(out var total)) return null;
+        if (!r.TryGetProperty("timestamp", out var ts) || !ts.TryGetDateTime(out var when)) return null;
+        // o mesmo evento repetido seguido tem o mesmo total acumulado
+        string key = info.TryGetProperty("total_token_usage", out var tu) && tu.TryGetProperty("total_tokens", out var cum) ? cum.GetRawText() : "";
+        return (when.ToLocalTime(), total, key);
+    }
+
+    // ---------- dados (ai.json) ----------
+
+    static string FilePath => Path.Combine(AppSettings.DataFolder, "ai.json");
+    static string ScanPath => Path.Combine(AppSettings.DataFolder, "ai-scan.json");
+    static DateTime s_lastSave;
+
+    static void Add(DateTime day, string ai, long sec, long tokens)
+    {
+        var k = day.ToString("yyyy-MM-dd");
+        if (!s_days.TryGetValue(k, out var d)) s_days[k] = d = new();
+        if (!d.TryGetValue(ai, out var v)) d[ai] = v = new long[2];
+        v[0] += sec; v[1] += tokens;
+    }
+
+    static void Load()
+    {
+        if (s_loaded) return;
+        s_loaded = true;
+        System.Windows.Forms.Application.ApplicationExit += (_, _) => Shutdown();   // grava o tempo que estava correndo
+        try { if (File.Exists(FilePath)) s_days = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, long[]>>>(File.ReadAllText(FilePath)) ?? new(); } catch { }
+        try { if (File.Exists(ScanPath)) s_scan = JsonSerializer.Deserialize<Dictionary<string, ScanPos>>(File.ReadAllText(ScanPath)) ?? new(); } catch { }
+    }
+
+    static void Save(bool force)
+    {
+        if (!s_dirty) return;
+        if (!force && (DateTime.UtcNow - s_lastSave).TotalSeconds < 60) return;   // no máximo 1×/min enquanto conta
+        string json;
+        lock (s_lock)
+        {
+            // guarda ~13 meses (o "ano" é o ano do calendário; o resto não aparece em lugar nenhum)
+            var cut = DateTime.Today.AddDays(-400).ToString("yyyy-MM-dd");
+            foreach (var old in s_days.Keys.Where(k => string.CompareOrdinal(k, cut) < 0).ToList()) s_days.Remove(old);
+            json = JsonSerializer.Serialize(s_days);
+            s_dirty = false;
+        }
+        try { Directory.CreateDirectory(AppSettings.DataFolder); File.WriteAllText(FilePath, json); s_lastSave = DateTime.UtcNow; } catch { }
+    }
+
+    static void SaveScan()
+    {
+        try { Directory.CreateDirectory(AppSettings.DataFolder); File.WriteAllText(ScanPath, JsonSerializer.Serialize(s_scan)); } catch { }
+    }
+
+    // ---------- quais IAs contam (lista nas configurações) ----------
+
+    static Dictionary<string, bool> Map => AppSettings.Current.AiApps;
+    static readonly HashSet<string> s_installed = new();   // achadas instaladas (Detect)
+
+    /// <summary>A pessoa ligou/desligou esta IA nas configurações.</summary>
+    public static void SetApp(string id, bool on)
+    {
+        if (Array.IndexOf(Ids, id) < 0) return;
+        lock (Map) Map[id] = on;
+        AppSettings.Current.Save();
+        if (!on && s_cur == id) Check();   // estava contando: para agora
+        Changed?.Invoke();
+    }
+
+    static bool IsOn(string id) { lock (Map) return Map.TryGetValue(id, out var on) && on; }
+
+    /// <summary>Esta IA conta? Achada pela 1ª vez (usando agora) = liga sozinha. Desligada pela pessoa = não.</summary>
+    static bool Counts(string id)
+    {
+        lock (Map)
+        {
+            if (Map.TryGetValue(id, out var on)) return on;
+            Map[id] = true;
+        }
+        AutoOn();
+        return true;
+    }
+
+    static void AutoOn()
+    {
+        try { AppSettings.Current.Save(); } catch { }
+        Changed?.Invoke();
+    }
+
+    /// <summary>Para a lista das configurações: cada IA, se conta e se foi achada (instalada ou já usada).</summary>
+    public static object AppList()
+    {
+        Load();
+        var used = new HashSet<string>();
+        lock (s_lock) foreach (var d in s_days.Values) foreach (var k in d.Keys) used.Add(k);
+        lock (Map)
+            return Ids.Select(id => new { id, on = Map.TryGetValue(id, out var on) && on, found = s_installed.Contains(id) || used.Contains(id) }).ToArray();
+    }
+
+    /// <summary>Procura as IAs instaladas (apps da Store, atalhos do menu Iniciar, inclusive sites instalados como app,
+    /// e as ferramentas de programação). Só nomes de pastas e atalhos. As achadas sem chave ligam sozinhas.</summary>
+    static void Detect()
+    {
+        System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+        {
+            var found = new HashSet<string>();
+            void Name(string n)
+            {
+                foreach (var (id, re) in Titles) if (re.IsMatch(n)) found.Add(id);
+                if (Regex.IsMatch(n, @"^(Claude|AnthropicClaude)(_|$)", RegexOptions.IgnoreCase)) found.Add("claude");
+                if (Regex.IsMatch(n, @"^OpenAI\.ChatGPT", RegexOptions.IgnoreCase)) found.Add("chatgpt");
+                if (Regex.IsMatch(n, @"^Microsoft\.Copilot", RegexOptions.IgnoreCase)) found.Add("copilot");
+                if (Regex.IsMatch(n, @"^PerplexityAI\.", RegexOptions.IgnoreCase)) found.Add("perplexity");
+            }
+            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            try { foreach (var d in Directory.EnumerateDirectories(Path.Combine(local, "Packages"))) Name(Path.GetFileName(d)); } catch { }
+            try { if (Directory.Exists(Path.Combine(local, "AnthropicClaude"))) found.Add("claude"); } catch { }
+            foreach (var menu in new[] { Environment.GetFolderPath(Environment.SpecialFolder.Programs), Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms) })
+                try { foreach (var f in Directory.EnumerateFiles(menu, "*.lnk", SearchOption.AllDirectories)) Name(Path.GetFileNameWithoutExtension(f)); } catch { }
+            try { if (Directory.Exists(ClaudeDir)) found.Add("claude"); if (Directory.Exists(CodexDir)) found.Add("chatgpt"); } catch { }
+            lock (s_lock) foreach (var d in s_days.Values) foreach (var k in d.Keys) found.Add(k);   // já usadas antes (dados de versões sem a lista)
+            bool added = false;
+            lock (Map)
+            {
+                s_installed.Clear(); s_installed.UnionWith(found);
+                foreach (var id in found) if (!Map.ContainsKey(id)) { Map[id] = true; added = true; }
+            }
+            if (added) AutoOn(); else Changed?.Invoke();
+        });
+    }
+
+    // ---------- o que a ilha mostra ----------
+
+    /// <summary>IA na frente agora (para o tempo de hoje andar na tela entre um aviso e outro).</summary>
+    public static string? Current => s_paused ? null : s_cur;
+
+    /// <summary>Totais por período (hoje, semana, mês e ano do calendário), maiores primeiro. Inclui o tempo correndo agora.</summary>
+    public static object Snapshot()
+    {
+        var today = DateTime.Today;
+        int back = ((int)today.DayOfWeek - (int)System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek + 7) % 7;
+        var weekStart = today.AddDays(-back);
+        var monthStart = new DateTime(today.Year, today.Month, 1);
+        var yearStart = new DateTime(today.Year, 1, 1);
+        long running = s_cur != null && !s_paused ? (long)Math.Max(0, (DateTime.Now - (s_since > today ? s_since : today)).TotalSeconds) : 0;
+
+        object Period(DateTime from)
+        {
+            var sum = new Dictionary<string, long[]>();
+            lock (s_lock)
+            {
+                foreach (var (k, d) in s_days)
+                {
+                    if (!DateTime.TryParse(k, out var day) || day < from || day > today) continue;
+                    foreach (var (ai, v) in d)
+                    {
+                        if (!sum.TryGetValue(ai, out var acc)) sum[ai] = acc = new long[2];
+                        acc[0] += v[0]; acc[1] += v[1];
+                    }
+                }
+            }
+            if (running > 0 && s_cur != null)
+            {
+                if (!sum.TryGetValue(s_cur, out var acc)) sum[s_cur] = acc = new long[2];
+                acc[0] += running;
+            }
+            return sum.Where(x => (x.Value[0] >= 60 || x.Value[1] > 0) && IsOn(x.Key))
+                .OrderByDescending(x => x.Value[0]).ThenByDescending(x => x.Value[1])
+                .Select(x => new { id = x.Key, s = x.Value[0], t = x.Value[1] }).ToArray();
+        }
+        return new { day = Period(today), week = Period(weekStart), month = Period(monthStart), year = Period(yearStart), now = Current };
+    }
+
+    // ---------- Windows ----------
+
+    delegate void WinEventProc(IntPtr hook, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
+    [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr mod, WinEventProc proc, uint pid, uint tid, uint flags);
+    [DllImport("user32.dll")] static extern bool UnhookWinEvent(IntPtr hook);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder sb, int max);
+    [DllImport("user32.dll")] static extern int GetWindowTextLength(IntPtr hwnd);
+
+    static long IdleMs()
+    {
+        var info = new LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf<LASTINPUTINFO>() };
+        if (!GetLastInputInfo(ref info)) return 0;
+        return (uint)Environment.TickCount - info.dwTime;
+    }
+    [StructLayout(LayoutKind.Sequential)] struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
+    [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LASTINPUTINFO info);
 }

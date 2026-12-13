@@ -96,7 +96,7 @@ sealed class SettingsForm : Form
         Controls.Add(_web);
 
         Water.Changed += OnWaterChanged;
-        AiUsage.Changed += OnAiUsageChanged;
+        AiLimits.Changed += OnAiUsageChanged;
         Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         _ = InitAsync();
     }
@@ -247,7 +247,7 @@ sealed class SettingsForm : Form
     }
 
     // Situação de cada IA para a página IAs (plano, % usado, sem login...). Nunca leva o token.
-    static object AiStatus() => new { claude = AiUsage.Claude, codex = AiUsage.Codex };
+    static object AiStatus() => new { claude = AiLimits.Claude, codex = AiLimits.Codex };
 
     void OnAiUsageChanged()
     {
@@ -473,12 +473,12 @@ sealed class SettingsForm : Form
                     _settings.AiClaude = root.GetProperty("claude").GetBoolean();
                     _settings.AiCodex = root.GetProperty("codex").GetBoolean();
                     _settings.Save();
-                    AiUsage.Reconfigure(IslandForm.IsOn);
-                    if (!AiUsage.IsOn) Post(new { type = "aiStatus", status = AiStatus() });
+                    AiLimits.Reconfigure(IslandForm.IsOn);
+                    if (!AiLimits.IsOn) Post(new { type = "aiStatus", status = AiStatus() });
                     break;
 
                 case "aiRefresh":   // "Atualizar agora"
-                    AiUsage.Refresh();
+                    AiLimits.Refresh();
                     break;
 
                 case "openSite":   // "Sobre": créditos (Volum e Codenotch no GitHub)
@@ -493,7 +493,7 @@ sealed class SettingsForm : Form
     {
         GlobalHotkey.Resume();   // fechou no meio da gravação de um atalho novo: volta o antigo
         Water.Changed -= OnWaterChanged;
-        AiUsage.Changed -= OnAiUsageChanged;
+        AiLimits.Changed -= OnAiUsageChanged;
         Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         if (s_open == this) s_open = null;
         base.OnFormClosed(e);   // janela aberta com Show(): o WinForms descarta ela (e o WebView2) sozinho

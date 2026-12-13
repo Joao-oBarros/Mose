@@ -94,7 +94,7 @@ sealed class IslandForm : Form
         StandUp.Apply();
         Agenda.Apply(enabled);   // a agenda só avisa com a ilha ligada
         Weather.Apply(enabled);  // o clima só é baixado com a ilha ligada
-        AiUsage.Apply(enabled);  // uso das IAs: só lido com a ilha ligada
+        AiLimits.Apply(enabled);  // uso das IAs: só lido com a ilha ligada
         Devices.Apply(enabled && AppSettings.Current.DevicesEnabled);   // bateria dos aparelhos sem fio
     }
 
@@ -836,17 +836,17 @@ sealed class IslandForm : Form
         Agenda.Changed += OnAgendaChanged;
         Agenda.Alert += OnAgendaAlert;
         Weather.Changed += OnWeatherChanged;
-        AiUsage.Changed += OnAiUsageChanged;
+        AiLimits.Changed += OnAiUsageChanged;
     }
 
-    // ---------- uso das IAs (AiUsage.cs): anéis na ilha fechada e página na aberta ----------
+    // ---------- uso das IAs (AiLimits.cs): anéis na ilha fechada e página na aberta ----------
 
     void OnAiUsageChanged() { if (!IsDisposed) BeginInvoke(new Action(PostAiUsage)); }
 
     void PostAiUsage()
     {
         if (!_ready) return;
-        var list = new[] { AiUsage.ShownClaude, AiUsage.ShownCodex }.Where(p => p != null && p.Status != "off").ToList();
+        var list = new[] { AiLimits.ShownClaude, AiLimits.ShownCodex }.Where(p => p != null && p.Status != "off").ToList();
         Post(new { type = "ai", on = list.Count > 0, providers = list });
         Devices.Changed += OnDevicesChanged;
         Devices.Connected += OnDeviceConnected;
@@ -1981,7 +1981,7 @@ sealed class IslandForm : Form
             Agenda.Changed -= OnAgendaChanged;
             Agenda.Alert -= OnAgendaAlert;
             Weather.Changed -= OnWeatherChanged;
-            AiUsage.Changed -= OnAiUsageChanged;
+            AiLimits.Changed -= OnAiUsageChanged;
             Devices.Changed -= OnDevicesChanged;
             Devices.Connected -= OnDeviceConnected;
             Devices.Low -= OnDeviceLow;
