@@ -1102,21 +1102,22 @@ html .island .dots { height: var(--dots-h); margin-top: var(--dots-gap); }
   width: var(--sr); height: var(--sr);
   cursor: nwse-resize; touch-action: none; color: var(--subtext, #888);
   opacity: 0; transition: opacity .25s ease;
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .45));   /* um respiro escuro, para ler sobre qualquer tema */
 }
 .sizer i {
   position: absolute; left: 0; top: 0;
   width: calc(var(--sr) - 6px); height: calc(var(--sr) - 6px);
-  background: currentColor;
-  /* arco de 4px de espessura, só o trecho do meio, com bolinhas nas pontas (pontas arredondadas) */
-  mask-image: radial-gradient(circle 2.25px at calc((var(--sr) - 8px) * cos(16deg)) calc((var(--sr) - 8px) * sin(16deg)), #000 1.75px, transparent 2.25px), radial-gradient(circle 2.25px at calc((var(--sr) - 8px) * cos(74deg)) calc((var(--sr) - 8px) * sin(74deg)), #000 1.75px, transparent 2.25px), conic-gradient(from 90deg at 0 0, transparent 0 16deg, #000 16deg 74deg, transparent 74deg), radial-gradient(circle at 0 0, transparent calc(var(--sr) - 10.25px), #000 calc(var(--sr) - 9.75px), #000 calc(var(--sr) - 6.25px), transparent calc(var(--sr) - 5.75px));
+  background: currentColor; opacity: .62;
+  /* arco fino (3,5px) e curto, flutuando junto ao canto, com as pontas redondas; o branco fica translúcido até pegar */
+  mask-image: radial-gradient(circle 2px at calc((var(--sr) - 8px) * cos(24deg)) calc((var(--sr) - 8px) * sin(24deg)), #000 1.5px, transparent 2px), radial-gradient(circle 2px at calc((var(--sr) - 8px) * cos(66deg)) calc((var(--sr) - 8px) * sin(66deg)), #000 1.5px, transparent 2px), conic-gradient(from 90deg at 0 0, transparent 0 24deg, #000 24deg 66deg, transparent 66deg), radial-gradient(circle at 0 0, transparent calc(var(--sr) - 10px), #000 calc(var(--sr) - 9.5px), #000 calc(var(--sr) - 6.5px), transparent calc(var(--sr) - 6px));
   mask-repeat: no-repeat;
   mask-composite: add, add, intersect, add;
-  transition: transform .3s var(--soft-spring, ease);
+  transition: transform .35s var(--soft-spring, ease), opacity .2s ease;
   transform-origin: 0 0;
 }
 .island.open:hover .sizer { opacity: .75; }
 .sizer:hover, .sizer.on { opacity: 1 !important; color: var(--text, #fff); }
-.sizer:hover i, .sizer.on i { transform: scale(1.04); }
+.sizer:hover i, .sizer.on i { transform: scale(1.08); opacity: 1; }
 html.at-bottom .sizer { bottom: auto; top: 0; cursor: nesw-resize; transform: scaleY(-1); }
 html.at-right .sizer { right: auto; left: 0; cursor: nesw-resize; transform: scaleX(-1); }
 html.at-bottom.at-right .sizer { cursor: nwse-resize; transform: scale(-1, -1); }
