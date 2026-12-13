@@ -1043,10 +1043,63 @@
   todoInput.addEventListener('blur', () => post({ type: 'todoFocus', on: false }));
   todo.addEventListener('pointerdown', (e) => e.stopPropagation());   // dentro da lista não vira arrastar página nem segurar a ilha
 
+  /* ---------------- Sistema (SystemStats.cs) ----------------
+     CPU, GPU, RAM, disco, temperatura e rede. O C# só mede enquanto esta página está à vista na ilha aberta
+     (mensagem sysPage); -1 = ainda sem número ou sem sensor (a linha some ou mostra —). */
+  let sysOn = true, sysS = null, sysArmed = false;
+  function fmtRate(b) {
+    if (b < 0) return '—';
+    const u = b >= 1048576 ? [b / 1048576, 'MB/s'] : [b / 1024, 'KB/s'];
+    return (u[0] >= 100 ? Math.round(u[0]) : u[0].toFixed(1)).toString().replace('.', lang === 'en' ? '.' : ',') + ' ' + u[1];
+  }
+  const fmtGb = (g) => (g >= 100 ? Math.round(g).toString() : g.toFixed(1)).replace('.', lang === 'en' ? '.' : ',');
+  function sysRow(label, sub, pct, tip) {
+    const r = document.createElement('div');
+    r.className = 'sys-row' + (pct >= 90 ? ' full' : pct >= 80 ? ' warn' : '');
+    if (tip) r.title = tip;
+    const lb = document.createElement('span'); lb.className = 'sys-label'; lb.textContent = label;
+    const sb = document.createElement('span'); sb.className = 'sys-sub'; sb.textContent = sub || '';
+    const v = document.createElement('span'); v.className = 'sys-val'; v.textContent = pct < 0 ? '—' : pct + '%';
+    const bar = document.createElement('span'); bar.className = 'sys-bar';
+    const fill = document.createElement('i'); fill.style.width = Math.max(0, pct) + '%'; bar.append(fill);
+    r.append(lb, sb, v, bar);
+    return r;
+  }
+  function sysLine(label, text) {
+    const r = document.createElement('div');
+    r.className = 'sys-line';
+    const lb = document.createElement('span'); lb.className = 'sys-label'; lb.textContent = label;
+    const v = document.createElement('span'); v.className = 'sys-val'; v.textContent = text;
+    r.append(lb, v);
+    return r;
+  }
+  function showSys() {
+    const el = $('sysList');
+    if (!sysS) { el.replaceChildren(sysLine(t('sysReading'), '')); return; }
+    const s = sysS, rows = [];
+    rows.push(sysRow(t('sysCpu'), '', s.cpu));
+    if (s.gpu >= 0) rows.push(sysRow(t('sysGpu'), '', s.gpu));
+    rows.push(sysRow(t('sysRam'), fmtGb(s.ramUsed) + ' / ' + fmtGb(s.ramTotal) + ' GB', s.ram));
+    rows.push(sysRow(t('sysDisk'), fmtGb(s.diskUsed) + ' / ' + fmtGb(s.diskTotal) + ' GB', s.disk, s.drive));
+    const lines = document.createElement('div');
+    lines.className = 'sys-lines';
+    if (s.temp >= 0) lines.append(sysLine(t('sysTemp'), s.temp + ' °C'));
+    lines.append(sysLine(t('sysDown'), fmtRate(s.down)), sysLine(t('sysUp'), fmtRate(s.up)));
+    el.replaceChildren(...rows, lines);
+  }
+  function sysArm() {
+    const list = pages();
+    const on = mode === 'open' && sysOn && list[Math.min(page, list.length - 1)]?.dataset.page === 'sys';
+    if (on === sysArmed) return;
+    sysArmed = on;
+    if (!on) sysS = null;   // ao voltar, não mostra número velho
+    post({ type: 'sysPage', on });
+  }
+
   /* ---------------- Páginas (setas ‹ › e bolinhas) ---------------- */
   let page = 0;
   const pages = () => [...document.querySelectorAll('.page')].filter((p) =>
-    (p.dataset.page !== 'water' || water.enabled) && (p.dataset.page !== 'focus' || pomoOn) && (p.dataset.page !== 'agenda' || agendaOn) && (p.dataset.page !== 'weather' || weatherOn) && (p.dataset.page !== 'ai' || aiOn) && (p.dataset.page !== 'todo' || todoOn) && (p.dataset.page !== 'devices' || (devicesOn && devices.length > 0)));
+    (p.dataset.page !== 'water' || water.enabled) && (p.dataset.page !== 'focus' || pomoOn) && (p.dataset.page !== 'agenda' || agendaOn) && (p.dataset.page !== 'weather' || weatherOn) && (p.dataset.page !== 'ai' || aiOn) && (p.dataset.page !== 'sys' || sysOn) && (p.dataset.page !== 'todo' || todoOn) && (p.dataset.page !== 'devices' || (devicesOn && devices.length > 0)));
   function goToPage(name) {
     const i = pages().findIndex((p) => p.dataset.page === name);
     if (i >= 0) { page = i; showPages(); }
@@ -1075,6 +1128,7 @@
     showQuick();
     dotsTo(many ? list.length : 0, page);
     todoArm();
+    sysArm();
   }
 
   // Página Tarefas na tela com a ilha aberta: o C# deixa a ilha aceitar foco ao ser clicada (para digitar)
@@ -1170,8 +1224,9 @@
     devices: '<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="13" width="5" height="8" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="8" rx="2" fill="currentColor"/></svg>',
   };
   TAB_ICONS.ai = '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 7.5a4.5 4.5 0 1 0 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  TAB_ICONS.sys = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/><path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   TAB_ICONS.todo = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="tdTa"><rect width="24" height="24" fill="#fff"/><path d="M5.4 12l3.3 3.3L19.8 4.2" fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><rect x="2.5" y="6.5" width="15" height="15" rx="4.5" fill="currentColor" mask="url(#tdTa)"/></svg>';
-  const TAB_LABELS = { media: 'tabMedia', focus: 'tabFocus', water: 'tabWater', agenda: 'tabAgenda', weather: 'tabWeather', todo: 'tabTodo', devices: 'tabDevices', ai: 'tabAi' };
+  const TAB_LABELS = { media: 'tabMedia', focus: 'tabFocus', water: 'tabWater', agenda: 'tabAgenda', weather: 'tabWeather', todo: 'tabTodo', devices: 'tabDevices', ai: 'tabAi', sys: 'tabSys' };
   let tabKey = '', tabPos = null, tabGoal = null, tabVel = { l: 0, r: 0 }, tabRaf = 0, tabT = 0, tabLead = 1;
   function showTabs(list) {
     const bar = $('tabbar');
@@ -1885,7 +1940,7 @@
         break;
       case 'pomodoro': onPomodoro(m); break;
       case 'pet': if (m.on) rest(m.ms || 0); else wake(); break;   // mascote: PC parado ou passadinha
-      case 'mode':    modeSeq = m.seq || 0; setMode(m.mode); if (m.mode !== 'open') closeVol(); break;
+      case 'mode':    modeSeq = m.seq || 0; setMode(m.mode); sysArm(); if (m.mode !== 'open') closeVol(); break;
       case 'media': {
         const changed = media && m.media && media.title !== m.media.title;
         media = m.media; showMedia();
@@ -1912,6 +1967,8 @@
       case 'sound':   soundOn = m.on; showWave(); break;
       case 'notice':  showNotice(m); break;
       case 'todo':    todoOn = m.on !== false; todos = m.items || []; showTodo(); showPages(); break;
+      case 'sysOn': sysOn = m.on !== false; showPages(); break;
+      case 'sys': sysS = m; showSys(); break;
       case 'devices': devicesOn = m.on !== false; devices = m.items || []; showDevices(); showPages(); break;
       case 'monitors': showMonitors(m); break;
       case 'hz':      monitorHz = m.hz || 60; lastFpsSent = 0; break;   // taxa do monitor onde a ilha está

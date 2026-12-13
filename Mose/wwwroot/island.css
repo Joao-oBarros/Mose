@@ -1623,3 +1623,23 @@ html:not(.side) .full { padding-top: 30px; }
 .ai-other.now::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: none; }
 html:not(.side) .ai-others { grid-column: 1 / -1; padding-top: 7px; }
 .ai-others:first-child { border-top: 0; padding-top: 0; }
+
+/* Página Sistema: barras de CPU, GPU, RAM e disco; temperatura e rede em linhas */
+.sys { display: flex; flex-direction: column; gap: 10px; padding: 4px 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.sys-row { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'lb sb val' 'bar bar bar'; align-items: center; column-gap: 6px; row-gap: 4px; }
+.sys-label { grid-area: lb; white-space: nowrap; color: var(--text); font-weight: 600; }
+.sys-sub { grid-area: sb; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--subtext); }
+.sys-val { grid-area: val; color: var(--subtext); white-space: nowrap; }
+.sys-bar { grid-area: bar; height: 4px; border-radius: 4px; background: var(--soft); overflow: hidden; }
+.sys-bar i { display: block; height: 100%; border-radius: inherit; background: var(--text); transition: width .6s ease; }
+.sys-row.warn .sys-bar i { background: var(--ai-warn); }
+.sys-row.full .sys-bar i { background: var(--ai-full); }
+.sys-lines { display: flex; flex-direction: column; gap: 5px; padding-top: 8px; border-top: 1px solid var(--soft); }
+.sys-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.sys-line .sys-label { font-weight: 500; color: var(--subtext); }
+.sys-line .sys-val { color: var(--text); }
+html.side .sys { padding: 0; gap: 12px; }
+html:not(.side) .sys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 10px; padding: 2px 0; }
+html:not(.side) .sys-lines { grid-column: 1 / -1; flex-direction: row; gap: 18px; padding-top: 7px; }
+html:not(.side) .sys-line { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: flex-start; gap: 1px; }
+html:not(.side) .sys-line .sys-label, html:not(.side) .sys-line .sys-val { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

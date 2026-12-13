@@ -230,6 +230,7 @@ sealed class SettingsForm : Form
                 tuck = _settings.IslandTuck,
                 todo = _settings.TodoEnabled,
                 devices = _settings.DevicesEnabled,
+                system = _settings.SystemEnabled,
                 tuckLine = _settings.IslandTuckLine,
                 autoHide = _settings.IslandAutoHide,
                 autoHideSec = _settings.IslandAutoHideSec,
@@ -438,6 +439,8 @@ sealed class SettingsForm : Form
                     if (root.TryGetProperty("todo", out var td)) _settings.TodoEnabled = td.GetBoolean();
                     bool devBefore = _settings.DevicesEnabled;
                     if (root.TryGetProperty("devices", out var dv)) _settings.DevicesEnabled = dv.GetBoolean();
+                    bool sysBefore = _settings.SystemEnabled;
+                    if (root.TryGetProperty("system", out var sy)) _settings.SystemEnabled = sy.GetBoolean();
                     bool lineBefore = _settings.IslandTuckLine;
                     if (root.TryGetProperty("tuckLine", out var tl)) _settings.IslandTuckLine = tl.GetBoolean();
                     if (root.TryGetProperty("autoHide", out var ah)) _settings.IslandAutoHide = ah.GetBoolean();
@@ -459,6 +462,7 @@ sealed class SettingsForm : Form
                     StandUp.Apply();
                     IslandForm.ApplyOsd();
                     if (devBefore != _settings.DevicesEnabled) IslandForm.ApplyDevices();
+                    if (sysBefore != _settings.SystemEnabled) IslandForm.ApplySystem();
                     if (lineBefore != _settings.IslandTuckLine) IslandForm.ApplyTuckLine();
                     IslandForm.ApplyHideAndScreen();
                     IslandForm.ApplyTodo();

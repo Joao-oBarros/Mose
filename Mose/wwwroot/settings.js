@@ -562,6 +562,7 @@
     $('tuckLineRow').hidden = focus.tuck === false;   // só faz sentido com a ilha saindo da frente
     $('todoOn').checked = focus.todo !== false;
     $('devicesOn').checked = focus.devices !== false;
+    $('systemOn').checked = focus.system !== false;
     $('autoHideOn').checked = !!focus.autoHide;
     $('autoHideOptions').hidden = !focus.autoHide;
     showMonitors();
@@ -594,6 +595,7 @@
   $('tuckOn').addEventListener('change', (e) => { focus.tuck = e.target.checked; showFocus(); saveFocus(); });
   $('tuckLineOn').addEventListener('change', (e) => { focus.tuckLine = e.target.checked; saveFocus(); });
   $('todoOn').addEventListener('change', (e) => { focus.todo = e.target.checked; saveFocus(); });
+  $('systemOn').addEventListener('change', (e) => { focus.system = e.target.checked; saveFocus(); });
   $('devicesOn').addEventListener('change', (e) => { focus.devices = e.target.checked; saveFocus(); });
   $('autoHideOn').addEventListener('change', (e) => { focus.autoHide = e.target.checked; showFocus(); saveFocus(); });
   // Monitores: um botão para cada, da esquerda para a direita ("Principal", "Monitor 2", ...); o nome completo na dica

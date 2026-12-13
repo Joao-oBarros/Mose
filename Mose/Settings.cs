@@ -62,6 +62,8 @@ sealed class AppSettings
     public bool TodoEnabled { get; set; } = true;
     /// <summary>Bateria dos aparelhos sem fio (fone, mouse, teclado...) na ilha.</summary>
     public bool DevicesEnabled { get; set; } = true;
+    /// <summary>Página Sistema na ilha (CPU, GPU, RAM, disco, temperatura e rede). Só mede com a página à vista.</summary>
+    public bool SystemEnabled { get; set; } = true;
     /// <summary>Em cima das abas, deixar um tracinho no topo que abre a ilha com clique (em vez de sumir de vez).</summary>
     public bool IslandTuckLine { get; set; }
 

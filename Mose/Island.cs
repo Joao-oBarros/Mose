@@ -99,6 +99,13 @@ sealed class IslandForm : Form
         Devices.Apply(enabled && AppSettings.Current.DevicesEnabled);   // bateria dos aparelhos sem fio
     }
 
+    /// <summary>Ligou/desligou a página Sistema nas configurações.</summary>
+    public static void ApplySystem()
+    {
+        if (!AppSettings.Current.SystemEnabled) SystemStats.SetPageVisible(false);
+        if (IsOn) s_island!.PostSystemOn();
+    }
+
     /// <summary>Ligou/desligou a bateria dos aparelhos nas configurações.</summary>
     public static void ApplyDevices()
     {
@@ -842,6 +849,7 @@ sealed class IslandForm : Form
         Devices.Changed += OnDevicesChanged;
         Devices.Connected += OnDeviceConnected;
         Devices.Low += OnDeviceLow;
+        SystemStats.Updated += OnSystemSample;
     }
 
     // ---------- uso das IAs (AiLimits.cs): anéis na ilha fechada e página na aberta ----------
@@ -861,6 +869,16 @@ sealed class IslandForm : Form
     // ---------- aparelhos sem fio (Devices.cs): página na ilha + aviso ao conectar e com bateria fraca ----------
 
     void OnDevicesChanged() { try { if (!IsDisposed) BeginInvoke(new Action(PostDevices)); } catch { } }
+
+    // ---------- página Sistema (SystemStats.cs): só mede com a página aberta na ilha ----------
+
+    void PostSystemOn() { if (_ready && !IsDisposed) Post(new { type = "sysOn", on = AppSettings.Current.SystemEnabled }); }
+
+    void OnSystemSample(SystemStats.Sample s)
+    {
+        if (!_ready || IsDisposed) return;
+        Post(new { type = "sys", cpu = s.Cpu, gpu = s.Gpu, ram = s.Ram, ramUsed = s.RamUsedGb, ramTotal = s.RamTotalGb, disk = s.Disk, diskUsed = s.DiskUsedGb, diskTotal = s.DiskTotalGb, drive = s.Drive, temp = s.Temp, down = s.Down, up = s.Up });
+    }
 
     void PostDevices()
     {
@@ -1820,6 +1838,7 @@ sealed class IslandForm : Form
                     PostAgenda();
                     PostWeather();
                     PostAiUsage();
+                    PostSystemOn();
                     PostTodo();
                     PostDevices();
                     PostTodo();
@@ -1917,6 +1936,9 @@ sealed class IslandForm : Form
                 case "todoToggle": Todo.Toggle(root.GetProperty("id").GetString()); break;
                 case "todoRemove": Todo.Remove(root.GetProperty("id").GetString()); break;
                 case "todoClear": Todo.ClearDone(); break;
+                case "sysPage":    // ilha aberta na página Sistema (ou saiu dela): liga/desliga a medição
+                    SystemStats.SetPageVisible(root.GetProperty("on").GetBoolean() && AppSettings.Current.SystemEnabled);
+                    break;
                 case "todoArm":     // ilha aberta na página Tarefas (ou saiu dela): aceita foco ao ser clicada
                     SetKeyboardArmed(root.GetProperty("on").GetBoolean());
                     break;
@@ -1991,6 +2013,8 @@ sealed class IslandForm : Form
             Devices.Changed -= OnDevicesChanged;
             Devices.Connected -= OnDeviceConnected;
             Devices.Low -= OnDeviceLow;
+            SystemStats.Updated -= OnSystemSample;
+            SystemStats.SetPageVisible(false);
             _osdEnum?.Dispose();
             _out?.Dispose();
             _enum?.Dispose();
