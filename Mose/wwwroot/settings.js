@@ -654,7 +654,7 @@
   /* ---------------- IAs (Claude e Codex) ----------------
      Chave geral + uma chave por IA. A situação de cada uma vem do C# (mensagem "aiStatus"): plano e % usado,
      sem login neste PC, login vencido, servidor pedindo para esperar. */
-  let ai = { local: true, tokens: true, limits: false, claude: true, codex: true, apps: [] };
+  let ai = { tokens: false, limits: true, claude: true, codex: true };
   let aiStatus = {};
   document.querySelectorAll('[data-ai-icon]').forEach((el) => { el.innerHTML = V.aiIcon(el.dataset.aiIcon); });
 
@@ -674,11 +674,7 @@
   }
 
   function showAi() {
-    $('aiLocalOn').checked = ai.local;
     $('aiTokensOn').checked = ai.tokens;
-    $('aiTokensOn').disabled = !ai.local;
-    $('aiApps').classList.toggle('disabled', !ai.local);
-    showAiApps();
     $('aiOn').checked = ai.limits;
     $('aiProviders').hidden = !ai.limits;
     $('aiProviders').classList.toggle('disabled', !ai.limits);
@@ -705,35 +701,7 @@
       document.querySelector('.ai-provider[data-ai="' + id + '"] .ai-state').classList.toggle('bad', ai.limits && ai[id] && (st === 'login' || st === 'error'));
     });
   }
-  // Uma linha por IA do tempo e tokens (id, nome e ícone do ai-brands.js). "Achada" = instalada ou já usada.
-  function showAiApps() {
-    const box = $('aiApps');
-    const apps = ai.apps || [];
-    box.replaceChildren(...apps.map((a) => {
-      const row = document.createElement('div');
-      row.className = 'setting-row ai-provider';
-      const mark = document.createElement('span');
-      mark.className = 'ai-mark';
-      mark.innerHTML = V.aiIcon(a.id);
-      const tx = document.createElement('span');
-      tx.className = 'setting-text';
-      const nm = document.createElement('span');
-      nm.textContent = V.aiName(a.id);
-      tx.append(nm);
-      const lb = document.createElement('label');
-      lb.className = 'switch';
-      const inp = document.createElement('input');
-      inp.type = 'checkbox';
-      inp.checked = !!a.on;
-      inp.addEventListener('change', () => { a.on = inp.checked; post({ type: 'setAiApp', id: a.id, on: inp.checked }); });
-      lb.append(inp, document.createElement('span'));
-      row.append(mark, tx, lb);
-      if (!a.found && !a.on) row.style.opacity = '.7';
-      return row;
-    }));
-  }
-  const saveAi = () => post({ type: 'setAi', local: ai.local, tokens: ai.tokens, limits: ai.limits, claude: ai.claude, codex: ai.codex });
-  $('aiLocalOn').addEventListener('change', (e) => { ai.local = e.target.checked; showAi(); saveAi(); });
+  const saveAi = () => post({ type: 'setAi', tokens: ai.tokens, limits: ai.limits, claude: ai.claude, codex: ai.codex });
   $('aiTokensOn').addEventListener('change', (e) => { ai.tokens = e.target.checked; showAi(); saveAi(); });
   $('aiOn').addEventListener('change', (e) => { ai.limits = e.target.checked; showAi(); saveAi(); });
   $('aiClaude').addEventListener('change', (e) => { ai.claude = e.target.checked; showAi(); saveAi(); });
@@ -790,7 +758,6 @@
       case 'systemTheme': systemDark = m.dark; applyScheme(); break;   // trocou o tema do Windows
       case 'hotkey':      hotkey = m; showHotkey(m.ok ? '' : t('hotkeyBusy')); break;   // resposta do setHotkey
       case 'water':       water = m.water; showWater(); break;          // contador mudou (mixer ou aviso)
-      case 'aiApps':      ai.apps = m.apps || []; showAiApps(); break;
       case 'aiLoginFail': $('aiStateClaude').textContent = t('aiSignInFail'); break;
       case 'aiStatus':    aiStatus = m.status || {}; showAi(); break;   // nova leitura do Claude / Codex
       case 'appNotes':    // resposta do setAppNotes (o Windows pode ter negado a permissão)

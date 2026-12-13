@@ -471,7 +471,6 @@
       box.append(e);
       return box;
     }
-    const max = Math.max(...rows.map((r) => r.t), 1);
     rows.forEach((r) => {
       const row = document.createElement('div');
       row.className = 'ai-use';
@@ -480,15 +479,10 @@
       ic.innerHTML = V.aiIcon(r.id);
       const nm = document.createElement('b');
       nm.textContent = V.aiName(r.id);
-      const bar = document.createElement('span');
-      bar.className = 'ai-bar';
-      const fill = document.createElement('i');
-      fill.style.width = (r.t / max * 100).toFixed(1) + '%';
-      bar.append(fill);
       const tm = document.createElement('span');
       tm.className = 'ai-val';
       tm.textContent = aiTok(r.t) + ' ' + t('aiTokens');
-      row.append(ic, nm, bar, tm);
+      row.append(ic, nm, tm);
       box.append(row);
     });
     return box;
@@ -496,7 +490,6 @@
 
   function showAi() {
     const parts = [];
-    if (aiLocal) parts.push(aiLocalSection());
     parts.push(...ai.map((p) => {
       const card = document.createElement('div');
       card.className = 'ai-card' + (aiStale(p) ? ' stale' : '');
@@ -535,6 +528,7 @@
       });
       return card;
     }));
+    if (aiLocal) parts.push(aiLocalSection());   // gasto de tokens (opcional): depois da sessão
     $('aiList').replaceChildren(...parts);
   }
 

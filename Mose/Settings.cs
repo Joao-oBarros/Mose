@@ -111,8 +111,8 @@ sealed class AppSettings
     public bool AiClaude { get; set; } = true;
     public bool AiCodex { get; set; } = true;
     // Limites online (AiLimits.cs): usam o login do PC e a internet. Desligados por padrão; o tempo e os tokens (AiUsage.cs) são locais
-    public bool AiLimitsOn { get; set; } = false;
-    public bool AiTokens { get; set; } = true;
+    public bool AiLimitsOn { get; set; } = true;
+    public bool AiTokens { get; set; } = false;
     /// <summary>Quais IAs contam (id → ligada). Sem a chave = ainda não achada: liga sozinha quando o Mose acha a IA instalada ou em uso.</summary>
     public System.Collections.Generic.Dictionary<string, bool> AiApps { get; set; } = new();
 

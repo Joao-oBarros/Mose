@@ -206,7 +206,7 @@ sealed class SettingsForm : Form
             water = new { enabled = w.Enabled, goalMl = w.GoalMl, intervalMin = w.IntervalMin, cupMl = w.CupMl, todayMl = w.TodayMl, sound = w.Sound },
             version = AppInfo.Version,
             store = AppInfo.IsStore,
-            ai = new { local = _settings.AiUsageEnabled, tokens = _settings.AiTokens, limits = _settings.AiLimitsOn, claude = _settings.AiClaude, codex = _settings.AiCodex, apps = AiUsage.AppList() },
+            ai = new { tokens = _settings.AiTokens, limits = _settings.AiLimitsOn, claude = _settings.AiClaude, codex = _settings.AiCodex },
             aiStatus = AiStatus(),
             island = _settings.IslandEnabled,
             islandStyle = _settings.IslandStyle == "float" ? "float" : "notch",
@@ -255,7 +255,6 @@ sealed class SettingsForm : Form
         if (!IsDisposed && IsHandleCreated) BeginInvoke(new Action(() =>
         {
             Post(new { type = "aiStatus", status = AiStatus() });
-            Post(new { type = "aiApps", apps = AiUsage.AppList() });   // IA achada ou ligada/desligada
         }));
     }
 
@@ -474,13 +473,12 @@ sealed class SettingsForm : Form
                     break;
 
                 case "setAi":   // IAs: chave geral e uma por IA
-                    _settings.AiUsageEnabled = root.GetProperty("local").GetBoolean();
-                    _settings.AiTokens = root.GetProperty("tokens").GetBoolean();
+                                        _settings.AiTokens = root.GetProperty("tokens").GetBoolean();
                     _settings.AiLimitsOn = root.GetProperty("limits").GetBoolean();
                     _settings.AiClaude = root.GetProperty("claude").GetBoolean();
                     _settings.AiCodex = root.GetProperty("codex").GetBoolean();
                     _settings.Save();
-                    AiUsage.Apply(IslandForm.IsOn && _settings.AiUsageEnabled, _settings.AiTokens);
+                    AiUsage.Apply(IslandForm.IsOn && _settings.AiTokens, true);
                     AiLimits.Reconfigure(IslandForm.IsOn);
                     if (!AiLimits.IsOn) Post(new { type = "aiStatus", status = AiStatus() });
                     break;

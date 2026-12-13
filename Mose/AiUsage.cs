@@ -75,8 +75,8 @@ static class AiUsage
     public static void Apply(bool on, bool tokens)
     {
         Load();
-        if (on && !s_on) { StartTime(); Detect(); }
-        if (!on && s_on) StopTime();
+        // Mose: o tempo com a IA na frente não é mais medido (só os tokens); ganchos de janela não são ligados.
+        
         s_on = on;
         bool wantTokens = on && tokens;
         if (wantTokens && !s_tokensOn) StartTokens();
