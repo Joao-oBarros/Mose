@@ -17,3 +17,5 @@
 ## Próximo passo
 - João decidir: tornar o repositório público e criar a Release com o zip, e/ou fazer um instalador (Inno Setup).
 - Teste real dos números das IAs (`PLANO-USO-IAS.md`, passo 6).
+
+- Publicado em 13/12/2026: repositório público https://github.com/Joao-oBarros/Mose, Release v0.6.0 (instalador + zip). E-mail dos commits trocado pelo noreply do GitHub; backup do histórico antigo em %TEMP%\mose-backup.bundle.
