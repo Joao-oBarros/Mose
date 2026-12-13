@@ -1765,12 +1765,21 @@
     const { w, h, r } = cur;
     const e = Math.max(0, cur.e);
     const floating = document.documentElement.classList.contains('floating');
-    shapeSvg.setAttribute('width', Math.max(1, w + 2 * e));
-    shapeSvg.setAttribute('height', Math.max(1, h));
-    shapeSvg.style.left = (-e) + 'px';
+    // Grudada na borda da tela: o desenho é feito como se a borda fosse a de cima (orelhas nas pontas) e depois
+    // girado/espelhado para a borda de verdade (embaixo, esquerda ou direita)
+    const hc = document.documentElement.classList;
+    const side = !floating && hc.contains('side'), atR = hc.contains('at-right'), flipB = !floating && !side && hc.contains('at-bottom');
+    const al = side ? h : w, dp = side ? w : h;   // comprimento ao longo da borda e profundidade para dentro da tela
+    if (side) {
+      shapeSvg.setAttribute('width', Math.max(1, dp)); shapeSvg.setAttribute('height', Math.max(1, al + 2 * e));
+      shapeSvg.style.left = '0px'; shapeSvg.style.top = (-e) + 'px';
+    } else {
+      shapeSvg.setAttribute('width', Math.max(1, w + 2 * e)); shapeSvg.setAttribute('height', Math.max(1, h));
+      shapeSvg.style.left = (-e) + 'px'; shapeSvg.style.top = '';
+    }
     shapeBox.style.width = w + 'px';    // a caixa acompanha a mola (centralizada pelo CSS), o desenho vai junto
     shapeBox.style.height = h + 'px';
-    const L = e, R = e + w;
+    const L = e, R = e + al;
     // Líquido: enquanto a forma muda de tamanho, as bordas que andam embarrigam como uma gota (para fora crescendo,
     // para dentro encolhendo) e voltam retas quando ela para. Para fora, nunca passa do tamanho final (a janela não corta).
     const bottom = document.documentElement.classList.contains('at-bottom');
@@ -1781,7 +1790,9 @@
     let by = tinyEnd ? 0 : Math.max(-6, Math.min(6, vel.h * 0.008));   // borda que cresce na altura (embaixo da tela: a de cima)
     if (goal && bx > 0) bx = Math.min(bx, Math.max(0, (goal.w - w) / 2));
     if (goal && by > 0) by = Math.min(by, Math.max(0, goal.h - h) + 8);
-    const bb = bottom ? 0 : by, tb = bottom ? -by : 0;
+    const glued = !floating;
+    const bb = glued ? (side ? bx : by) : bottom ? 0 : by, tb = bottom && !glued ? -by : 0;
+    if (glued && side) { const t = bx; bx = by; by = t; }   // na lateral: a velocidade ao longo da borda é a da altura
     const f = (v) => +v.toFixed(2);
     // reta de (x1,y1) a (x2,y2) que embarriga (ox, oy) no meio
     const edge = (x1, y1, x2, y2, ox, oy) => (Math.abs(ox) < 0.05 && Math.abs(oy) < 0.05) ? ` L${f(x2)},${f(y2)}`
@@ -1794,12 +1805,15 @@
           edge(R - p, h, L + p, h, 0, bb) + ` C${f(L + c)},${f(h)} ${f(L)},${f(h - c)} ${f(L)},${f(h - p)}` +
           edge(L, h - p, L, p, -bx, 0) + ` C${f(L)},${f(c)} ${f(L + c)},0 ${f(L + p)},0 Z`;
     } else {          // grudada no topo: borda de cima reta, orelhas côncavas ligando à borda, cantos de baixo contínuos
-      const [p, c] = corner(r, Math.min(w / 2, h));
-      d = `M0,0 H${f(R + e)} Q${f(R)},0 ${f(R)},${f(e)}` + edge(R, e, R, h - p, bx, 0) +
-          ` C${f(R)},${f(h - c)} ${f(R - c)},${f(h)} ${f(R - p)},${f(h)}` + edge(R - p, h, L + p, h, 0, bb) +
-          ` C${f(L + c)},${f(h)} ${f(L)},${f(h - c)} ${f(L)},${f(h - p)}` + edge(L, h - p, L, e, -bx, 0) + ` Q${f(L)},0 0,0 Z`;
+      const H = dp, [p, c] = corner(r, Math.min(al / 2, H));
+      d = `M0,0 H${f(R + e)} Q${f(R)},0 ${f(R)},${f(e)}` + edge(R, e, R, H - p, bx, 0) +
+          ` C${f(R)},${f(H - c)} ${f(R - c)},${f(H)} ${f(R - p)},${f(H)}` + edge(R - p, H, L + p, H, 0, bb) +
+          ` C${f(L + c)},${f(H)} ${f(L)},${f(H - c)} ${f(L)},${f(H - p)}` + edge(L, H - p, L, e, -bx, 0) + ` Q${f(L)},0 0,0 Z`;
     }
     shapePath.setAttribute('d', d);
+    if (side) shapePath.setAttribute('transform', atR ? `matrix(0 1 -1 0 ${f(dp)} 0)` : 'matrix(0 1 1 0 0 0)');
+    else if (flipB) shapePath.setAttribute('transform', `matrix(1 0 0 -1 0 ${f(h)})`);
+    else shapePath.removeAttribute('transform');
     drawBlob();   // o pescoço da gota acompanha a borda da ilha
     clipFull();
     clipDeco(d, floating, r);
@@ -1816,7 +1830,12 @@
     const deco = shapeBox.querySelector(':scope > .deco');
     if (!deco) return;
     if (floating) { deco.style.clipPath = "path('" + d + "')"; deco.style.borderRadius = '0'; }
-    else { deco.style.clipPath = ''; deco.style.borderRadius = '0 0 ' + (r * 1.15).toFixed(1) + 'px ' + (r * 1.15).toFixed(1) + 'px'; }
+    else {
+      const q = (r * 1.15).toFixed(1) + 'px', hc = document.documentElement.classList;
+      deco.style.clipPath = '';
+      deco.style.borderRadius = hc.contains('side') ? (hc.contains('at-right') ? `${q} 0 0 ${q}` : `0 ${q} ${q} 0`)
+        : hc.contains('at-bottom') ? `${q} ${q} 0 0` : `0 0 ${q} ${q}`;
+    }
     const fr = deco.querySelector(':scope > iframe');
     if (!fr) return;
     if (island.classList.contains('sizing')) {
@@ -1832,9 +1851,11 @@
     const dx = Math.max(0, (lw * s - cur.w) / s), dy = Math.max(0, (lh * s - cur.h) / 2 / s);
     if (dx < 0.5 && dy < 0.5) { if (full.style.clipPath) full.style.clipPath = ''; return; }
     const rr = Math.max(0, cur.r / s).toFixed(1);
+    const fl = html.contains('floating');   // grudada: o lado da borda da tela fica reto
+    const rad = fl ? `${rr}px` : html.contains('at-right') ? `${rr}px 0 0 ${rr}px` : `0 ${rr}px ${rr}px 0`;
     full.style.clipPath = html.contains('at-right')
-      ? `inset(${dy.toFixed(1)}px 0 ${dy.toFixed(1)}px ${dx.toFixed(1)}px round ${rr}px)`
-      : `inset(${dy.toFixed(1)}px ${dx.toFixed(1)}px ${dy.toFixed(1)}px 0 round ${rr}px)`;
+      ? `inset(${dy.toFixed(1)}px 0 ${dy.toFixed(1)}px ${dx.toFixed(1)}px round ${rad})`
+      : `inset(${dy.toFixed(1)}px ${dx.toFixed(1)}px ${dy.toFixed(1)}px 0 round ${rad})`;
   }
 
   // O C# só deixa a janela do tamanho exato quando a forma E a gota do Pomodoro pararam. Antes ia só pela forma:

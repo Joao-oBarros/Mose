@@ -340,7 +340,7 @@ sealed class IslandForm : Form
     static bool AtLeft => AppSettings.Current.IslandPosV == "left";
     static bool AtRight => AppSettings.Current.IslandPosV == "right";
     static bool AtSide => AtLeft || AtRight;
-    static bool Floating => AppSettings.Current.IslandStyle == "float" || AtBottom || AtSide;   // embaixo e nos lados não tem como "grudar": sempre flutuante
+    static bool Floating => AppSettings.Current.IslandStyle == "float";   // grudada (com orelhas) ou flutuante: vale em cima, embaixo e nas laterais
     static int TopGap(float k) => Floating ? (int)Math.Round(FloatGap * k) : 0;
 
     // Onde a ilha fica na tela (pixels de verdade) para um tamanho w×h: centro da tela ou perto do canto escolhido,
@@ -355,8 +355,8 @@ sealed class IslandForm : Form
             // Laterais: colada na borda (com a folga do flutuante) e centrada no ponto salvo na vertical, sempre com
             // espaço para a ilha aberta mais alta (400) crescer para cima e para baixo sem sair da tela
             var wa = scr.WorkingArea;
-            int gap = (int)Math.Round(FloatGap * k), ear = (int)Math.Round(Ear * k);
-            int halfH = (int)Math.Round(OpenMaxH / 2f * k) + gap;
+            int gap = Floating ? (int)Math.Round(FloatGap * k) : 0, ear = (int)Math.Round(Ear * k);
+            int halfH = (int)Math.Round(OpenMaxH / 2f * k) + Math.Max(gap, ear);
             int minCy = wa.Top + halfH, maxCy = wa.Bottom - halfH;
             int cy = _dragging ? _dragCy
                 : s.IslandPosY >= 0 ? wa.Top + (int)Math.Round(s.IslandPosY * wa.Height)
@@ -379,7 +379,7 @@ sealed class IslandForm : Form
             "right" => maxCx,
             _ => area.Left + area.Width / 2,
         };
-        int y = AtBottom ? area.Bottom - (int)Math.Round(FloatGap * k) - h : area.Top + TopGap(k);
+        int y = AtBottom ? area.Bottom - (Floating ? (int)Math.Round(FloatGap * k) : 0) - h : area.Top + TopGap(k);
         return new Rectangle(cx - w / 2, y, w, h);
     }
 
@@ -440,7 +440,7 @@ sealed class IslandForm : Form
         if (AtSide)
         {
             var wa = scr.WorkingArea;
-            int halfH = (int)Math.Round((OpenMaxH / 2f + FloatGap) * k);
+            int halfH = (int)Math.Round((OpenMaxH / 2f + (Floating ? FloatGap : Ear)) * k);
             int cy = Math.Clamp(_dragCy, wa.Top + halfH, Math.Max(wa.Top + halfH, wa.Bottom - halfH));
             s.IslandPosY = Math.Round((cy - wa.Top) / (double)wa.Height, 4);
         }
