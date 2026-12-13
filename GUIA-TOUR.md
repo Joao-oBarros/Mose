@@ -60,3 +60,11 @@ Em app novo, o primeiro ambiente que a pessoa vê são as **configurações**; p
 - `Settings.SettingsTourSeen` + `settingsTour` na mensagem de configurações: o JS inicia o passeio na primeira abertura.
 - Passos em `TOUR.settings` (shared.js): `{ page, sel?, nav?, text }` — `sel` destaca um controle, `nav` destaca o botão do menu. Um anel destaca o item e um cartão (canto inferior direito, sobe para o topo se cobrir o item) traz o texto, n/N, Pular e Próximo.
 - Ao terminar: `settingsTourDone` grava a marca. O botão "Rever o tour" roda este passeio e depois o tour da ilha.
+
+### Atualização: passeio interativo (32 passos)
+Cada passo de `TOUR.settings` tem `{ id, page, sel?, mode }` e o texto vem de `st_<id>` = "Título|Texto" (pt/en/es).
+- `mode: 'nav'` destaca o botão do menu; clicar nele leva ao próximo passo.
+- `mode: 'ctl'` destaca um controle; **usar o controle** (clicar, ligar a chave, escolher) leva ao próximo passo. Chave usa o evento `change`, o resto `click`.
+- `mode: 'manual'` é campo de digitação: só o botão Próximo avança.
+- `mode: 'none'` é só leitura (boas-vindas e fim).
+O anel não bloqueia o clique (`pointer-events: none`). Ao trocar de página o scroll volta ao topo e o item destacado é centralizado. Teste feito em janela 860x560: nenhum anel fora da tela nem sob o cartão.

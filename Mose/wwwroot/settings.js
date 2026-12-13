@@ -82,32 +82,55 @@
   $('autostart').addEventListener('change', (e) => post({ type: 'setAutostart', enabled: e.target.checked }));
   $('lite').addEventListener('change', (e) => post({ type: 'setLightMode', enabled: e.target.checked }));
   /* Passeio guiado: roda sozinho na primeira vez que a janela abre (C# manda settingsTour) e no botão "Rever o tour".
-     Os passos vêm de V.TOUR.settings: { page, sel?, nav?, text }. sel = controle a destacar; nav = botão do menu da seção. */
-  let stI = -1, stIsland = false, stAt = 0;
+     Passos em V.TOUR.settings: { id, page, sel?, mode }. Textos: st_<id> = "Título|Texto".
+     mode: nav = botão do menu (clicar leva ao próximo passo) · ctl = controle (usar leva ao próximo) ·
+           manual = campo de digitação (só Próximo) · none = só leitura. */
+  let stI = -1, stIsland = false, stAt = 0, stOff = null;
+  function stTarget(s) {
+    if (s.mode === 'nav') return { el: document.querySelector('.nav-item[data-page="' + s.page + '"]') };
+    if (!s.sel) return { el: null };
+    const c = document.querySelector(s.sel);
+    if (!c) return { el: null };
+    return { el: c.closest('.setting-row, .segmented') || c, ctl: c };
+  }
+  function stPlace(s) {
+    const ring = $('stRing'), card = $('stCard'), { el } = stTarget(s);
+    card.classList.remove('top');
+    if (!el) { ring.hidden = true; return; }
+    const r = el.getBoundingClientRect();
+    Object.assign(ring.style, { left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: r.height + 8 + 'px' });
+    ring.hidden = false;
+    const c = card.getBoundingClientRect();
+    if (r.bottom + 4 > c.top && r.top - 4 < c.bottom && r.right + 4 > c.left && r.left - 4 < c.right) card.classList.add('top');   // não cobre o item destacado
+  }
   function stShow(i) {
     const steps = V.TOUR.settings;
+    if (stOff) { stOff(); stOff = null; }
     if (i >= steps.length) { stEnd(); return; }
     stI = i;
     const s = steps[i];
-    showPage(s.page);
-    let el = null;
-    if (s.sel) el = document.querySelector(s.sel)?.closest('.setting-row, .segmented, .setting-block') || document.querySelector(s.sel);
-    else if (s.nav) el = document.querySelector('.nav-item[data-page="' + s.page + '"]');
-    const ring = $('stRing'), card = $('stCard');
-    $('stText').textContent = t(s.text);
+    if (s.mode !== 'nav') { showPage(s.page); document.querySelector('.pages').scrollTo({ top: 0, behavior: 'instant' }); }
+    const [title, body] = t('st_' + s.id).split('|');
+    $('stTitle').textContent = title;
+    $('stText').textContent = body;
     $('stN').textContent = (i + 1) + '/' + steps.length;
+    $('stBar').style.width = ((i + 1) / steps.length * 100) + '%';
     $('stNext').textContent = t(i === steps.length - 1 ? 'tourDone' : 'tourNext');
-    card.hidden = false;
-    card.classList.remove('top');
-    if (el) {
-      const r = el.getBoundingClientRect();
-      Object.assign(ring.style, { left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: r.height + 8 + 'px' });
-      ring.hidden = false;
-      const c = card.getBoundingClientRect();
-      if (r.bottom + 4 > c.top && r.top - 4 < c.bottom && r.right + 4 > c.left && r.left - 4 < c.right) card.classList.add('top');   // não cobre o item destacado
-    } else ring.hidden = true;
+    $('stCard').hidden = false;
+    const tg = stTarget(s);
+    if (tg.el) tg.el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    stPlace(s);
+    // usar o item destacado já leva ao próximo passo
+    if (tg.el && s.mode !== 'manual' && s.mode !== 'none') {
+      const isCheck = tg.ctl && tg.ctl.type === 'checkbox';
+      const node = isCheck ? tg.ctl : tg.el, ev = isCheck ? 'change' : 'click';
+      const go = () => setTimeout(() => { if (stI === i) stShow(i + 1); }, 420);
+      node.addEventListener(ev, go, true);
+      stOff = () => node.removeEventListener(ev, go, true);
+    }
   }
   function stEnd() {
+    if (stOff) { stOff(); stOff = null; }
     if (stI < 0) return;
     stI = -1;
     $('stRing').hidden = true; $('stCard').hidden = true;
@@ -118,7 +141,9 @@
   function stStart(withIsland) { stIsland = !!withIsland; stShow(0); }
   $('stNext').addEventListener('click', () => { if (performance.now() - stAt < 400) return; stAt = performance.now(); stShow(stI + 1); });   // um clique = um passo
   $('stSkip').addEventListener('click', stEnd);
-  window.addEventListener('resize', () => { if (stI >= 0) stShow(stI); });
+  const stRelayout = () => { if (stI >= 0) stPlace(V.TOUR.settings[stI]); };
+  window.addEventListener('resize', stRelayout);
+  window.addEventListener('scroll', stRelayout, true);
   $('tourReplay').addEventListener('click', () => stStart(true));
   $('taskbarPanel').addEventListener('change', (e) => post({ type: 'setTaskbarPanel', enabled: e.target.checked }));
 
