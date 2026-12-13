@@ -313,7 +313,8 @@ sealed class IslandForm : Form
         if (_resizing) { s = new Size((int)Math.Ceiling(Math.Max(OpenBaseW * ScaleMax, NoticeW)), (int)Math.Ceiling(400 * ScaleMax)); slack = MoveSlack; }
         float k = DeviceDpi / 96f * _webScale;
         int w = (int)Math.Round((s.Width + 2 * Ear) * k);
-        int h = (int)Math.Round((s.Height + slack) * k);
+        int earV = AtSide && !Floating ? 2 * Ear : 0;   // grudada na lateral: as orelhas saem em cima e embaixo da ilha
+        int h = (int)Math.Round((s.Height + slack + earV) * k);
         var box = IslandBox(w, h, k);
         // Bolha do Pomodoro: fica à direita da ilha fechada; a janela cresce só para a direita (a ilha não sai do lugar)
         if (_bubble && !AtSide)
@@ -328,7 +329,7 @@ sealed class IslandForm : Form
         // WebView do tamanho da maior ilha possível, sempre no mesmo lugar da tela: só a posição dele dentro da janela muda.
         // Embaixo, ele fica preso pela borda de baixo (a ilha cresce para cima).
         // Mose: do tamanho da maior ilha que a alça permite, para nada ser cortado enquanto ela cresce
-        int webW = (int)Math.Round((Math.Max(OpenBaseW * ScaleMax, NoticeW) + 2 * Ear) * k), webH = (int)Math.Round((400 * ScaleMax + MoveSlack) * k);
+        int webW = (int)Math.Round((Math.Max(OpenBaseW * ScaleMax, NoticeW) + 2 * Ear) * k), webH = (int)Math.Round((400 * ScaleMax + MoveSlack + earV) * k);
         var web = IslandBox(webW, webH, k);
         if (AtBottom) web.Y = box.Bottom - webH;
         var wb = new Rectangle(web.X - box.X, web.Y - box.Y, webW, webH);
