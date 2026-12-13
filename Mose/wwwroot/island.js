@@ -442,11 +442,6 @@
 
   // Tempo e tokens (AiUsage.cs, tudo local): períodos hoje / semana / mês / ano, uma linha por IA
   const AI_PERIODS = [['day', 'aiToday'], ['week', 'aiWeek'], ['month', 'aiMonth'], ['year', 'aiYear']];
-  function aiDur(sec) {
-    const m = Math.floor(sec / 60);
-    if (m < 1) return '<1 min';
-    return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
-  }
   function aiTok(n) {
     if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
     if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
@@ -467,7 +462,8 @@
       tabs.append(b);
     });
     box.append(tabs);
-    const rows = (aiData && aiData[aiPeriod]) || [];
+    // Só tokens (o tempo com a IA na frente não aparece): uma linha por IA que gastou tokens no período
+    const rows = ((aiData && aiData[aiPeriod]) || []).filter((r) => r.t > 0).sort((a, b) => b.t - a.t);
     if (!rows.length) {
       const e = document.createElement('div');
       e.className = 'ai-empty';
@@ -475,10 +471,10 @@
       box.append(e);
       return box;
     }
-    const max = Math.max(...rows.map((r) => r.s), 1);
+    const max = Math.max(...rows.map((r) => r.t), 1);
     rows.forEach((r) => {
       const row = document.createElement('div');
-      row.className = 'ai-use' + (aiData.now === r.id ? ' now' : '');
+      row.className = 'ai-use';
       const ic = document.createElement('span');
       ic.className = 'ai-head-ico';
       ic.innerHTML = V.aiIcon(r.id);
@@ -487,18 +483,12 @@
       const bar = document.createElement('span');
       bar.className = 'ai-bar';
       const fill = document.createElement('i');
-      fill.style.width = (r.s / max * 100).toFixed(1) + '%';
+      fill.style.width = (r.t / max * 100).toFixed(1) + '%';
       bar.append(fill);
       const tm = document.createElement('span');
       tm.className = 'ai-val';
-      tm.textContent = aiDur(r.s);
+      tm.textContent = aiTok(r.t) + ' ' + t('aiTokens');
       row.append(ic, nm, bar, tm);
-      if (aiTokensOn && r.t > 0) {
-        const tk = document.createElement('span');
-        tk.className = 'ai-tok';
-        tk.textContent = aiTok(r.t) + ' ' + t('aiTokens');
-        row.append(tk);
-      }
       box.append(row);
     });
     return box;
