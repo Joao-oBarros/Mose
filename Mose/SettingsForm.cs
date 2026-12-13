@@ -197,6 +197,7 @@ sealed class SettingsForm : Form
             autostart = AutoStart.IsEnabled,
             lite = _settings.LightMode,
             taskbarPanel = _settings.TaskbarPanel,
+            settingsTour = !_settings.SettingsTourSeen,
             skin = _settings.Skin,
             customThemes = CustomThemes.List().Select(t => new { id = t.Id, theme = t.Theme }).ToList(),   // Mose: "Meus temas"
             allowCode = _settings.AllowCodeThemes,
@@ -339,8 +340,10 @@ sealed class SettingsForm : Form
                     if (root.TryGetProperty("skin", out var sk) && sk.GetString() is string skinId) SetSkin(skinId);
                     break;
 
-                case "replayTour":   // "Rever o tour das novidades"
-                    IslandForm.ReplayTour();
+                case "settingsTourDone":   // acabou (ou pulou) o passeio pelas configurações
+                    _settings.SettingsTourSeen = true;
+                    _settings.Save();
+                    if (root.TryGetProperty("island", out var isl) && isl.GetBoolean()) IslandForm.ReplayTour();
                     break;
 
                 case "setTaskbarPanel":   // Mose: clique na barra de tarefas abre o Mose no lugar do painel do Windows

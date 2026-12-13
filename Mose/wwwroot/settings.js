@@ -81,7 +81,45 @@
 
   $('autostart').addEventListener('change', (e) => post({ type: 'setAutostart', enabled: e.target.checked }));
   $('lite').addEventListener('change', (e) => post({ type: 'setLightMode', enabled: e.target.checked }));
-  $('tourReplay').addEventListener('click', () => post({ type: 'replayTour' }));
+  /* Passeio guiado: roda sozinho na primeira vez que a janela abre (C# manda settingsTour) e no botão "Rever o tour".
+     Os passos vêm de V.TOUR.settings: { page, sel?, nav?, text }. sel = controle a destacar; nav = botão do menu da seção. */
+  let stI = -1, stIsland = false, stAt = 0;
+  function stShow(i) {
+    const steps = V.TOUR.settings;
+    if (i >= steps.length) { stEnd(); return; }
+    stI = i;
+    const s = steps[i];
+    showPage(s.page);
+    let el = null;
+    if (s.sel) el = document.querySelector(s.sel)?.closest('.setting-row, .segmented, .setting-block') || document.querySelector(s.sel);
+    else if (s.nav) el = document.querySelector('.nav-item[data-page="' + s.page + '"]');
+    const ring = $('stRing'), card = $('stCard');
+    $('stText').textContent = t(s.text);
+    $('stN').textContent = (i + 1) + '/' + steps.length;
+    $('stNext').textContent = t(i === steps.length - 1 ? 'tourDone' : 'tourNext');
+    card.hidden = false;
+    card.classList.remove('top');
+    if (el) {
+      const r = el.getBoundingClientRect();
+      Object.assign(ring.style, { left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: r.height + 8 + 'px' });
+      ring.hidden = false;
+      const c = card.getBoundingClientRect();
+      if (r.bottom + 4 > c.top && r.top - 4 < c.bottom && r.right + 4 > c.left && r.left - 4 < c.right) card.classList.add('top');   // não cobre o item destacado
+    } else ring.hidden = true;
+  }
+  function stEnd() {
+    if (stI < 0) return;
+    stI = -1;
+    $('stRing').hidden = true; $('stCard').hidden = true;
+    showPage('general');
+    post({ type: 'settingsTourDone', island: stIsland });
+    stIsland = false;
+  }
+  function stStart(withIsland) { stIsland = !!withIsland; stShow(0); }
+  $('stNext').addEventListener('click', () => { if (performance.now() - stAt < 400) return; stAt = performance.now(); stShow(stI + 1); });   // um clique = um passo
+  $('stSkip').addEventListener('click', stEnd);
+  window.addEventListener('resize', () => { if (stI >= 0) stShow(stI); });
+  $('tourReplay').addEventListener('click', () => stStart(true));
   $('taskbarPanel').addEventListener('change', (e) => post({ type: 'setTaskbarPanel', enabled: e.target.checked }));
 
   /* ---------------- Atalho para abrir ---------------- */
@@ -723,6 +761,7 @@
   function applySettings(s) {
     if (typeof s.systemDark === 'boolean') systemDark = s.systemDark;
     version = s.version || '';
+    if (s.settingsTour && stI < 0) setTimeout(() => stStart(false), 600);   // primeiro contato
     fromStore = !!s.store;
     skin = s.skin || 'default';
     customThemes = Array.isArray(s.customThemes) ? s.customThemes : [];

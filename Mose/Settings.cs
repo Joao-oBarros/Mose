@@ -116,6 +116,7 @@ sealed class AppSettings
     public bool AiLimitsOn { get; set; } = true;
     public bool AiTokens { get; set; } = false;
     public bool AiBubble { get; set; } = false;
+    public bool SettingsTourSeen { get; set; }   // o passeio pela janela de configurações (primeiro contato) já foi feito
     public string? TourSeen { get; set; }   // versão do tour das novidades que já passou (IslandForm.TourVersion)   // bolha com os tokens de hoje ao lado da ilha fechada
     /// <summary>Reconhecer quais IAs você usa (nome do programa da frente e título da aba do navegador). Nada é guardado além de qual IA foi vista.</summary>
     public bool AiDetectUse { get; set; } = true;

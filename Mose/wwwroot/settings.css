@@ -340,3 +340,14 @@ body.settings-page { font-size: 12.5px; background: var(--bg); }
 @keyframes bm-check { to { stroke-dashoffset: 0; } }
 :root.lite .btn.morph, :root.lite .btn.morph * { transition: none !important; animation: none !important; }
 :root.lite .btn.morph.done .bm-ok svg { stroke-dashoffset: 0; }
+
+/* ---------- Passeio guiado ---------- */
+.stour-ring { position: fixed; z-index: 50; border-radius: 10px; pointer-events: none; outline: 2px solid var(--text); box-shadow: 0 0 0 4px var(--accent-ring, rgba(255,255,255,.25)); animation: stour-pulse 1.6s ease-in-out infinite; transition: left .25s, top .25s, width .25s, height .25s; }
+@keyframes stour-pulse { 50% { box-shadow: 0 0 0 8px transparent; } }
+.stour-card { position: fixed; z-index: 51; right: 16px; bottom: 16px; width: 290px; padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.stour-card.top { bottom: auto; top: 16px; }
+.stour-text { font-size: 13px; line-height: 1.35; margin-bottom: 12px; }
+.stour-foot { display: flex; align-items: center; gap: 8px; }
+.stour-n { flex: 1; font-size: 11px; color: var(--subtext, #888); }
+.stour-card[hidden], .stour-ring[hidden] { display: none; }
+.stour-card .btn.primary { background: var(--text); color: var(--bg); border-color: transparent; font-weight: 600; }

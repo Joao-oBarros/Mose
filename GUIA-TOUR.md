@@ -53,3 +53,10 @@ Modelo: o tour de novidades do Volum, adaptado no Mose 0.6.
 - Com o recurso desligado → prévia + botão Ligar funciona e a página some depois.
 - "Rever o tour" → roda de novo.
 - Fechar no X e esperar 90 s → ambos gravam a versão vista.
+
+## 7. Passeio das configurações (primeiro contato)
+Em app novo, o primeiro ambiente que a pessoa vê são as **configurações**; por isso o Mose tem um segundo passeio, dentro dessa janela:
+- Primeira execução instalada (`Program.cs`): marca `TourSeen` (a pessoa nova não precisa do tour de "novidades") e abre as configurações sozinha.
+- `Settings.SettingsTourSeen` + `settingsTour` na mensagem de configurações: o JS inicia o passeio na primeira abertura.
+- Passos em `TOUR.settings` (shared.js): `{ page, sel?, nav?, text }` — `sel` destaca um controle, `nav` destaca o botão do menu. Um anel destaca o item e um cartão (canto inferior direito, sobe para o topo se cobrir o item) traz o texto, n/N, Pular e Próximo.
+- Ao terminar: `settingsTourDone` grava a marca. O botão "Rever o tour" roda este passeio e depois o tour da ilha.

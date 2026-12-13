@@ -60,6 +60,7 @@ static class Program
 
         // Só a versão instalada mexe sozinha no "iniciar com o Windows": a cópia de desenvolvimento
         // (pasta bin) não pode trocar o caminho para ela mesma.
+        bool firstRun = false;
         if (AppInfo.IsRelease)
         {
             // Primeira execução: já deixa para abrir com o Windows (dá para desligar nas configurações)
@@ -68,6 +69,8 @@ static class Program
             {
                 AutoStart.Set(true);
                 settings.FirstRunDone = true;
+                settings.TourSeen = IslandForm.TourVersion;   // instalação nova: o passeio das configurações já apresenta tudo
+                firstRun = true;
 
                 settings.Save();
             }
@@ -75,6 +78,12 @@ static class Program
         }
 
         using var tray = new TrayController();
+        if (firstRun)   // primeiro contato: abre as configurações, onde o passeio guiado começa
+        {
+            var first = new System.Windows.Forms.Timer { Interval = 1500 };
+            first.Tick += (_, _) => { first.Dispose(); SettingsForm.ShowWindow(); };
+            first.Start();
+        }
         MemoryTrim.Run();
         Application.Run();
     }
