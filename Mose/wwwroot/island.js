@@ -403,7 +403,7 @@
   /* ---------------- Uso das IAs (AiUsage.cs): Claude e Codex ----------------
      Ilha fechada: um anel por IA com o % da sessão (a janela curta, de 5 h). Ilha aberta: página com as barras
      da sessão e da semana e a hora em que cada limite volta. Cor: normal até 80%, âmbar até 100%, vermelho no limite. */
-  let aiOn = false, ai = [];
+  let aiOn = false, ai = [], aiLocal = false, aiTokensOn = true, aiData = null, aiPeriod = 'day';
   const aiLevel = (u) => (u >= 1 ? 'full' : u >= 0.8 ? 'warn' : 'ok');
   const pct = (u) => Math.round(u * 100) + '%';
   function aiWhen(ms) {
@@ -423,8 +423,8 @@
 
   function showMiniAi() {
     const el = $('miniAi');
-    el.hidden = !aiOn;
-    if (!aiOn) return;
+    el.hidden = !aiOn || !ai.length;
+    if (!aiOn || !ai.length) return;
     el.replaceChildren(...ai.map((p) => {
       const s = (p.windows || []).find((w) => w.id === 'session') || (p.windows || [])[0];
       const used = s ? s.used : 0;
@@ -440,8 +440,74 @@
     }));
   }
 
+  // Tempo e tokens (AiUsage.cs, tudo local): períodos hoje / semana / mês / ano, uma linha por IA
+  const AI_PERIODS = [['day', 'aiToday'], ['week', 'aiWeek'], ['month', 'aiMonth'], ['year', 'aiYear']];
+  function aiDur(sec) {
+    const m = Math.floor(sec / 60);
+    if (m < 1) return '<1 min';
+    return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
+  }
+  function aiTok(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1e3) return Math.round(n / 1e3) + 'k';
+    return String(n);
+  }
+  function aiLocalSection() {
+    const box = document.createElement('div');
+    box.className = 'ai-local';
+    const tabs = document.createElement('div');
+    tabs.className = 'ai-periods';
+    AI_PERIODS.forEach(([id, key]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ai-period' + (id === aiPeriod ? ' on' : '');
+      b.textContent = t(key);
+      b.addEventListener('click', () => { aiPeriod = id; showAi(); });
+      tabs.append(b);
+    });
+    box.append(tabs);
+    const rows = (aiData && aiData[aiPeriod]) || [];
+    if (!rows.length) {
+      const e = document.createElement('div');
+      e.className = 'ai-empty';
+      e.textContent = t('aiEmpty');
+      box.append(e);
+      return box;
+    }
+    const max = Math.max(...rows.map((r) => r.s), 1);
+    rows.forEach((r) => {
+      const row = document.createElement('div');
+      row.className = 'ai-use' + (aiData.now === r.id ? ' now' : '');
+      const ic = document.createElement('span');
+      ic.className = 'ai-head-ico';
+      ic.innerHTML = V.aiIcon(r.id);
+      const nm = document.createElement('b');
+      nm.textContent = V.aiName(r.id);
+      const bar = document.createElement('span');
+      bar.className = 'ai-bar';
+      const fill = document.createElement('i');
+      fill.style.width = (r.s / max * 100).toFixed(1) + '%';
+      bar.append(fill);
+      const tm = document.createElement('span');
+      tm.className = 'ai-val';
+      tm.textContent = aiDur(r.s);
+      row.append(ic, nm, bar, tm);
+      if (aiTokensOn && r.t > 0) {
+        const tk = document.createElement('span');
+        tk.className = 'ai-tok';
+        tk.textContent = aiTok(r.t) + ' ' + t('aiTokens');
+        row.append(tk);
+      }
+      box.append(row);
+    });
+    return box;
+  }
+
   function showAi() {
-    $('aiList').replaceChildren(...ai.map((p) => {
+    const parts = [];
+    if (aiLocal) parts.push(aiLocalSection());
+    parts.push(...ai.map((p) => {
       const card = document.createElement('div');
       card.className = 'ai-card' + (aiStale(p) ? ' stale' : '');
       const head = document.createElement('div');
@@ -479,6 +545,7 @@
       });
       return card;
     }));
+    $('aiList').replaceChildren(...parts);
   }
 
   /* ---------------- Microfone e câmera em uso ---------------- */
@@ -1831,7 +1898,7 @@
         showWeather(); showMiniWeather(); showPages();
         break;
       case 'ai':
-        aiOn = !!m.on; ai = m.providers || [];
+        aiOn = !!m.on; ai = m.providers || []; aiLocal = !!m.local; aiTokensOn = m.tokens !== false; aiData = m.data || null;
         showAi(); showMiniAi(); showPages();
         break;
       case 'water':   water = m.water; showWater(); break;
