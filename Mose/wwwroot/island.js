@@ -817,6 +817,66 @@
     b.title = t('islandNextMon').replace('{0}', monitors.index).replace('{1}', monitors.count);
     b.setAttribute('aria-label', b.title);
   }
+  /* ---------------- Tour das novidades ----------------
+     O C# abre a ilha uma vez por versão e manda "tourStart". Os passos vêm de V.TOUR (shared.js). Página desligada
+     aparece só durante o passo (prévia) com o botão Ligar; o passo da barra de tarefas tem Ligar/Desligar sempre.
+     Terminou, pulou ou 90 s parado: "tourDone" (o C# guarda a versão e deixa a ilha fechar). */
+  let tourSteps = [], tourI = -1, tourIdle = 0, taskbarOn = false, tourAt = 0;
+  const tourOnMap = { sys: () => sysOn, ai: () => aiOn, taskbar: () => taskbarOn };
+  function tourStart() {
+    if (!V.TOUR) { post({ type: 'tourDone' }); return; }
+    tourSteps = V.TOUR.island.filter((s) => !s.needs || tourOnMap[s.needs]());
+    if (!tourSteps.length) { post({ type: 'tourDone' }); return; }
+    island.classList.add('touring');
+    tourShow(0);
+  }
+  function tourShow(i) {
+    if (i >= tourSteps.length) { tourEnd(); return; }
+    tourI = i;
+    const s = tourSteps[i];
+    const on = !s.feat || tourOnMap[s.feat]();
+    tourPreview = s.feat && s.feat !== 'taskbar' && !on ? s.page : '';
+    const before = pages()[page];
+    goToPage(s.page);
+    if (pages()[page] !== before) slideIn(1);
+    reportHeight(); springTo();
+    const txt = $('tourText');
+    txt.textContent = t(s.text);
+    txt.classList.remove('swap'); void txt.offsetWidth; txt.classList.add('swap');
+    $('tourN').textContent = (i + 1) + '/' + tourSteps.length;
+    const btn = !!s.feat && (s.toggle || !on);
+    $('tourOn').hidden = !btn;
+    $('tourOn').textContent = t(on ? 'tourTurnOff' : 'tourTurnOn');
+    $('tourN').hidden = btn;   // com o botão falta espaço: o contador sai
+    $('tourNext').textContent = t(i === tourSteps.length - 1 ? 'tourDone' : 'tourNext');
+    $('tourNext').classList.toggle('ghost', btn);
+    clearTimeout(tourIdle);
+    tourIdle = setTimeout(tourEnd, 90000);
+  }
+  function tourEnd() {
+    clearTimeout(tourIdle);
+    if (tourI < 0) return;
+    const at = tourI + 1 + '/' + tourSteps.length;
+    tourI = -1; tourPreview = '';
+    island.classList.remove('touring');
+    page = 0;
+    showPages();
+    reportHeight(); springTo();
+    post({ type: 'tourDone', at });
+  }
+  $('tourNext').addEventListener('click', () => { if (performance.now() - tourAt < 400) return; tourAt = performance.now(); tourShow(tourI + 1); });   // um clique = um passo
+  $('tourSkip').addEventListener('click', tourEnd);
+  $('tourOn').addEventListener('click', () => {
+    const s = tourSteps[tourI];
+    if (!s || !s.feat) return;
+    const now = !tourOnMap[s.feat]();
+    if (s.feat === 'taskbar') taskbarOn = now;
+    post({ type: 'tourEnable', f: s.feat, on: now });
+    if (s.feat === 'taskbar') tourShow(tourI);   // o C# liga e manda os dados das outras; a página deixa de ser prévia
+    else { $('tourOn').hidden = true; $('tourN').hidden = false; $('tourNext').classList.remove('ghost'); tourPreview = ''; showPages(); }
+  });
+  $('tourBar').addEventListener('pointerdown', (e) => e.stopPropagation());
+
   $('gearBtn').addEventListener('click', () => post({ type: 'openSettings' }));
   $('monBtn').addEventListener('click', () => post({ type: 'nextMonitor' }));
 
@@ -1124,8 +1184,9 @@
 
   /* ---------------- Páginas (setas ‹ › e bolinhas) ---------------- */
   let page = 0;
-  const pages = () => [...document.querySelectorAll('.page')].filter((p) =>
-    (p.dataset.page !== 'water' || water.enabled) && (p.dataset.page !== 'focus' || pomoOn) && (p.dataset.page !== 'agenda' || agendaOn) && (p.dataset.page !== 'weather' || weatherOn) && (p.dataset.page !== 'ai' || aiOn) && (p.dataset.page !== 'sys' || sysOn) && (p.dataset.page !== 'todo' || todoOn) && (p.dataset.page !== 'devices' || (devicesOn && devices.length > 0)));
+  let tourPreview = '';   // tour: página desligada mostrada só durante o passo
+  const pages = () => [...document.querySelectorAll('.page')].filter((p) => p.dataset.page === tourPreview || (
+    (p.dataset.page !== 'water' || water.enabled) && (p.dataset.page !== 'focus' || pomoOn) && (p.dataset.page !== 'agenda' || agendaOn) && (p.dataset.page !== 'weather' || weatherOn) && (p.dataset.page !== 'ai' || aiOn) && (p.dataset.page !== 'sys' || sysOn) && (p.dataset.page !== 'todo' || todoOn) && (p.dataset.page !== 'devices' || (devicesOn && devices.length > 0))));
   function goToPage(name) {
     const i = pages().findIndex((p) => p.dataset.page === name);
     if (i >= 0) { page = i; showPages(); }
@@ -1956,7 +2017,9 @@
   window.chrome.webview.addEventListener('message', (e) => {
     const m = e.data;
     switch (m.type) {
+      case 'tourStart': tourStart(); break;
       case 'settings':
+        taskbarOn = !!m.taskbar;
         lang = V.I18N[m.language] ? m.language : 'pt';
         document.documentElement.lang = V.langTag(lang);
         document.documentElement.classList.toggle('lite', !!m.lite);

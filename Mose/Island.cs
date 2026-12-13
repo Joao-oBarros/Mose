@@ -72,6 +72,45 @@ sealed class IslandForm : Form
     int _dwellMs;
     string _noticeKind = "";   // "greet" (bom dia) e "walk" (levantar, com a cena animada) usam a ilha mais alta
     int _openH = 160, _watchTicks;
+    // ---------- Tour das novidades: abre a ilha sozinha uma vez por versão (o JS monta os passos: V.TOUR no shared.js) ----------
+    public const string TourVersion = "0.6";
+    bool _touring;
+    Timer? _tourWait;
+    static bool s_tourDone;   // já rodou (ou foi pulado) nesta execução
+
+    void WantTour(bool force = false)
+    {
+        if (_touring || _tourWait != null) return;
+        if (!force && (s_tourDone || AppSettings.Current.TourSeen == TourVersion)) return;
+        _tourWait = new Timer { Interval = force ? 400 : 6000 };   // deixa o Windows assentar
+        _tourWait.Tick += (_, _) =>
+        {
+            _tourWait!.Interval = 3000;
+            if (IsDisposed || !_ready) return;
+            if (_notice || _hiddenByFullscreen || _typing || (!force && _mode == Mode.Open)) return;   // espera um momento calmo
+            if (Fullscreen.ForegroundFullscreenWindow() != IntPtr.Zero) return;
+            _tourWait.Dispose(); _tourWait = null;
+            _touring = true;
+            Post(new { type = "tourStart" });
+            _hiddenByAuto = false;
+            _collapse.Stop();
+            SetMode(Mode.Open);
+        };
+        _tourWait.Start();
+    }
+
+    void EndTour()
+    {
+        _touring = false;
+        s_tourDone = true;
+        AppSettings.Current.TourSeen = TourVersion;
+        AppSettings.Current.Save();
+        if (_mode == Mode.Open && !_hover) { _collapse.Stop(); _collapse.Start(); }
+    }
+
+    /// <summary>"Rever o tour" nas configurações.</summary>
+    public static void ReplayTour() { if (IsOn) s_island!.WantTour(true); }
+
     int _aiBubbleW;   // bolha da IA à esquerda da ilha fechada (largura em px do CSS; 0 = sem bolha)
     bool _bubble;   // bolha do Pomodoro na tela: a janela alarga para a direita até ela
     IntPtr _winEventHook;
@@ -180,7 +219,7 @@ sealed class IslandForm : Form
         Controls.Add(_web);
         Place(Mode.Closed);
 
-        _collapse.Tick += (_, _) => { _collapse.Stop(); if (!_hover && !_notice && !_typing) SetMode(Resting); };
+        _collapse.Tick += (_, _) => { _collapse.Stop(); if (!_hover && !_notice && !_typing && !_touring) SetMode(Resting); };
         _noticeEnd.Tick += (_, _) => EndNotice();
         _watch.Tick += (_, _) => OnWatch();
         _soundTimer.Tick += (_, _) => CheckSound();
@@ -1776,7 +1815,7 @@ sealed class IslandForm : Form
     void PostSettings()
     {
         var s = AppSettings.Current;
-        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, side = AtLeft ? "left" : AtRight ? "right" : "", skin = s.Skin, customTheme = CustomThemes.ForSkin(s.Skin), codeAllowed = CodeGuard.Allowed, stowOpacity = s.IslandStowOpacity / 100.0, scale = Math.Clamp(s.IslandScale, 75, 130) / 100.0, tuckLine = s.IslandTuckLine });
+        Post(new { type = "settings", language = Strings.Normalize(s.Language), lite = s.LightMode, pomodoro = s.PomodoroEnabled, style = Floating ? "float" : "notch", bottom = AtBottom, side = AtLeft ? "left" : AtRight ? "right" : "", skin = s.Skin, customTheme = CustomThemes.ForSkin(s.Skin), codeAllowed = CodeGuard.Allowed, stowOpacity = s.IslandStowOpacity / 100.0, scale = Math.Clamp(s.IslandScale, 75, 130) / 100.0, tuckLine = s.IslandTuckLine, taskbar = s.TaskbarPanel });
     }
 
     // Estado do Pomodoro: a ilha conta o tempo sozinha a partir de "leftMs" (nada vem do C# a cada segundo)
@@ -1839,8 +1878,27 @@ sealed class IslandForm : Form
                     break;
                 }
 
+                case "tourDone":   // terminou, pulou ou ficou parado
+                    EndTour();
+                    break;
+
+                case "tourEnable":   // botão do tour: liga/desliga a opção do passo
+                {
+                    bool tOn = root.TryGetProperty("on", out var tonEl) && tonEl.GetBoolean();
+                    var cur = AppSettings.Current;
+                    switch (root.TryGetProperty("f", out var tef) ? tef.GetString() : null)
+                    {
+                        case "taskbar": cur.TaskbarPanel = tOn; cur.Save(); TaskbarClick.Apply(tOn); break;
+                        case "sys": cur.SystemEnabled = tOn; cur.Save(); ApplySystem(); break;
+                        case "ai": cur.AiDetectUse = tOn; cur.AiTokens = tOn; cur.Save(); AiUsage.Apply(IsOn, cur.AiTokens, cur.AiDetectUse); PostAiUsage(); break;
+                    }
+
+                    break;
+                }
+
                 case "ready":
                     _ready = true;
+                    WantTour();
                     PostMute();
                     PostSettings();
                     PostPomodoro();

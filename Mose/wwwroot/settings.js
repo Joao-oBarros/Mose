@@ -81,6 +81,7 @@
 
   $('autostart').addEventListener('change', (e) => post({ type: 'setAutostart', enabled: e.target.checked }));
   $('lite').addEventListener('change', (e) => post({ type: 'setLightMode', enabled: e.target.checked }));
+  $('tourReplay').addEventListener('click', () => post({ type: 'replayTour' }));
   $('taskbarPanel').addEventListener('change', (e) => post({ type: 'setTaskbarPanel', enabled: e.target.checked }));
 
   /* ---------------- Atalho para abrir ---------------- */

@@ -339,6 +339,10 @@ sealed class SettingsForm : Form
                     if (root.TryGetProperty("skin", out var sk) && sk.GetString() is string skinId) SetSkin(skinId);
                     break;
 
+                case "replayTour":   // "Rever o tour das novidades"
+                    IslandForm.ReplayTour();
+                    break;
+
                 case "setTaskbarPanel":   // Mose: clique na barra de tarefas abre o Mose no lugar do painel do Windows
                     _settings.TaskbarPanel = root.GetProperty("enabled").GetBoolean();
                     _settings.Save();
