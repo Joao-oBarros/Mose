@@ -43,7 +43,7 @@ sealed class IslandForm : Form
     int OpenMaxH => (int)Math.Round(400 * Math.Max(1, UScale));
     const int PomoH = 76;              // aviso do Pomodoro (fim do foco/da pausa): título grande e texto embaixo
     const int ActW = 330;              // largura da faixa de uma atividade (carregador, fone, microfone/câmera em uso)
-    const int BubbleW = 50, BubbleGap = 8;   // bolha do Pomodoro ao lado da ilha fechada (o JS avisa quando ela aparece)
+    const int BubbleW = 50, BubbleGap = 8, AiBubbleMaxW = 170, AiBubbleRoom = 40;   // bolha do Pomodoro ao lado da ilha fechada (o JS avisa quando ela aparece)
     const int FloatGap = 8;            // ilha flutuante: distância da borda de cima da tela
     const int AnimMs = 1600;          // garantia: se o "animDone" do JS não vier, a janela fica do tamanho exato depois disso
     const int MoveSlack = 10;          // folga embaixo da janela enquanto a forma anima (a mola passa um pouquinho)
@@ -72,6 +72,7 @@ sealed class IslandForm : Form
     int _dwellMs;
     string _noticeKind = "";   // "greet" (bom dia) e "walk" (levantar, com a cena animada) usam a ilha mais alta
     int _openH = 160, _watchTicks;
+    int _aiBubbleW;   // bolha da IA à esquerda da ilha fechada (largura em px do CSS; 0 = sem bolha)
     bool _bubble;   // bolha do Pomodoro na tela: a janela alarga para a direita até ela
     IntPtr _winEventHook;
     WinEventProc? _winEventProc;   // guardado: o Windows chama este delegate enquanto o gancho existir
@@ -324,12 +325,20 @@ sealed class IslandForm : Form
             if (right > half) box.Width += (int)Math.Ceiling((right - half) * k);
             box.Height = Math.Max(box.Height, (int)Math.Round((ClosedH + slack) * k));
         }
+        // Bolha da IA: à esquerda da ilha fechada; a janela cresce só para a esquerda (com folga para a molinha)
+        if (_aiBubbleW > 0 && !AtSide)
+        {
+            float left = ClosedW / 2f + BubbleGap + _aiBubbleW + AiBubbleRoom, half = s.Width / 2f + Ear;
+            if (left > half) { int ex = (int)Math.Ceiling((left - half) * k); box.X -= ex; box.Width += ex; }
+            int bh = (int)Math.Round((ClosedH + 10 + slack) * k);
+            if (box.Height < bh) { if (AtBottom) box.Y -= bh - box.Height; box.Height = bh; }
+        }
         SetBounds(box.X, box.Y, box.Width, box.Height);
         PostHz();
         // WebView do tamanho da maior ilha possível, sempre no mesmo lugar da tela: só a posição dele dentro da janela muda.
         // Embaixo, ele fica preso pela borda de baixo (a ilha cresce para cima).
         // Mose: do tamanho da maior ilha que a alça permite, para nada ser cortado enquanto ela cresce
-        int webW = (int)Math.Round((Math.Max(OpenBaseW * ScaleMax, NoticeW) + 2 * Ear) * k), webH = (int)Math.Round((400 * ScaleMax + MoveSlack + earV) * k);
+        int webW = (int)Math.Round((Math.Max(Math.Max(OpenBaseW * ScaleMax, NoticeW), ClosedW + 2 * (BubbleGap + AiBubbleMaxW + AiBubbleRoom)) + 2 * Ear) * k), webH = (int)Math.Round((400 * ScaleMax + MoveSlack + earV) * k);
         var web = IslandBox(webW, webH, k);
         if (AtBottom) web.Y = box.Bottom - webH;
         var wb = new Rectangle(web.X - box.X, web.Y - box.Y, webW, webH);
@@ -864,7 +873,7 @@ sealed class IslandForm : Form
         var s = AppSettings.Current;
         bool local = s.AiTokens;
         var apps = AiUsage.Present();
-        Post(new { type = "ai", on = list.Count > 0 || local || apps.Length > 0, providers = list, local, tokens = s.AiTokens, data = local ? AiUsage.Snapshot() : null, apps, now = AiUsage.Current });
+        Post(new { type = "ai", on = list.Count > 0 || local || apps.Length > 0, providers = list, local, tokens = s.AiTokens, bubble = s.AiBubble && s.AiTokens, data = local ? AiUsage.Snapshot() : null, apps, now = AiUsage.Current });
     }
 
     // ---------- aparelhos sem fio (Devices.cs): página na ilha + aviso ao conectar e com bateria fraca ----------
@@ -1813,6 +1822,13 @@ sealed class IslandForm : Form
                     double dpr = root.GetProperty("v").GetDouble();
                     float extra = (float)Math.Clamp(dpr / (DeviceDpi / 96.0), 0.5, 4.0);
                     if (Math.Abs(extra - _webScale) > 0.01f) { _webScale = extra; Place(_mode); }
+                    break;
+                }
+
+                case "aiBubble":   // a bolha da IA apareceu/sumiu/mudou de largura ao lado da ilha fechada
+                {
+                    int bw = Math.Clamp((int)Math.Ceiling(root.GetProperty("w").GetDouble()), 0, AiBubbleMaxW);
+                    if (bw != _aiBubbleW) { _aiBubbleW = bw; PlaceSize(_shown, 0); }
                     break;
                 }
 

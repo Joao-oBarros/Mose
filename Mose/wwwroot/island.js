@@ -423,6 +423,7 @@
 
   function showMiniAi() {
     const el = $('miniAi');
+    showAiBubble();
     el.hidden = !aiOn || !ai.length;
     if (!aiOn || !ai.length) return;
     el.replaceChildren(...ai.map((p) => {
@@ -438,6 +439,31 @@
         (p.status !== 'ok' ? ' · ' + aiStatusText(p) : '');
       return span;
     }));
+  }
+
+  /* Bolha da IA (opção das configurações): ao lado esquerdo da ilha fechada, os ícones das IAs usadas hoje e o total de
+     tokens de hoje. O C# alarga a janela para a esquerda só enquanto ela está à vista. */
+  let aiBubbleOn = false, aiBubbleW = 0, aiBubbleOff = 0;
+  function showAiBubble() {
+    const rows = ((aiData && aiData.day) || []).filter((r) => r.t > 0).sort((x, y) => y.t - x.t);
+    const on = aiOn && aiBubbleOn && aiTokensOn && rows.length > 0;
+    island.classList.toggle('ai-bub', on);
+    if (on) {
+      const key = rows.slice(0, 3).map((r) => r.id).join(',');
+      if ($('aiBubbleIco').dataset.k !== key) { $('aiBubbleIco').dataset.k = key; $('aiBubbleIco').innerHTML = rows.slice(0, 3).map((r) => '<span class="ai-head-ico">' + V.aiIcon(r.id) + '</span>').join(''); }
+      const total = rows.reduce((n, r) => n + r.t, 0);
+      $('aiBubbleTok').textContent = aiTok(total);
+      $('aiBubble').title = t('aiToday') + ': ' + total.toLocaleString(V.langTag(lang)) + ' ' + t('aiTokens');
+    }
+    sendAiBubble();
+  }
+  function sendAiBubble() {
+    const w = island.classList.contains('ai-bub') && (mode === 'closed' || mode === 'idle') && !document.documentElement.classList.contains('side') ? Math.ceil($('aiBubble').offsetWidth) : 0;
+    clearTimeout(aiBubbleOff);
+    if (w === aiBubbleW) return;
+    // Sumindo: espera a bolha apagar antes de o C# estreitar a janela (senão um pedaço dela é cortado)
+    if (w === 0) aiBubbleOff = setTimeout(() => { aiBubbleW = 0; post({ type: 'aiBubble', w: 0 }); }, 220);
+    else { aiBubbleW = w; post({ type: 'aiBubble', w }); }
   }
 
   // Tempo e tokens (AiUsage.cs, tudo local): períodos hoje / semana / mês / ano, uma linha por IA
@@ -1583,6 +1609,7 @@
     if (m !== 'closed' && m !== 'idle') wake();   // abriu, recolheu ou chegou aviso: zera o tempo ocioso
     syncProgressTimer();
     syncFocusTimer();
+    requestAnimationFrame(() => { showAiBubble(); });   // bolha da IA: só com a ilha fechada
   }
 
   // Altura da ilha aberta (muda com a página e com a água): o C# usa para o tamanho da janela
@@ -1980,7 +2007,7 @@
         showWeather(); showMiniWeather(); showPages();
         break;
       case 'ai':
-        aiOn = !!m.on; ai = m.providers || []; aiLocal = !!m.local; aiTokensOn = m.tokens !== false; aiData = m.data || null; aiApps = m.apps || []; aiNow = m.now || null;
+        aiOn = !!m.on; ai = m.providers || []; aiLocal = !!m.local; aiTokensOn = m.tokens !== false; aiBubbleOn = !!m.bubble; aiData = m.data || null; aiApps = m.apps || []; aiNow = m.now || null;
         showAi(); showMiniAi(); showPages();
         break;
       case 'water':   water = m.water; showWater(); break;

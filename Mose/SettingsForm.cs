@@ -206,7 +206,7 @@ sealed class SettingsForm : Form
             water = new { enabled = w.Enabled, goalMl = w.GoalMl, intervalMin = w.IntervalMin, cupMl = w.CupMl, todayMl = w.TodayMl, sound = w.Sound },
             version = AppInfo.Version,
             store = AppInfo.IsStore,
-            ai = new { use = _settings.AiDetectUse, tokens = _settings.AiTokens, limits = _settings.AiLimitsOn, claude = _settings.AiClaude, codex = _settings.AiCodex },
+            ai = new { use = _settings.AiDetectUse, tokens = _settings.AiTokens, bubble = _settings.AiBubble, limits = _settings.AiLimitsOn, claude = _settings.AiClaude, codex = _settings.AiCodex },
             aiStatus = AiStatus(),
             aiApps = AiUsage.AppList(),
             island = _settings.IslandEnabled,
@@ -480,6 +480,7 @@ sealed class SettingsForm : Form
                 case "setAi":   // IAs: chave geral e uma por IA
                                         _settings.AiTokens = root.GetProperty("tokens").GetBoolean();
                     if (root.TryGetProperty("use", out var useEl)) _settings.AiDetectUse = useEl.GetBoolean();
+                    if (root.TryGetProperty("bubble", out var bubEl)) _settings.AiBubble = bubEl.GetBoolean();
                     _settings.AiLimitsOn = root.GetProperty("limits").GetBoolean();
                     _settings.AiClaude = root.GetProperty("claude").GetBoolean();
                     _settings.AiCodex = root.GetProperty("codex").GetBoolean();

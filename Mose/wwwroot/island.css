@@ -789,6 +789,24 @@ html.at-bottom .island.open .full { transform: translateX(-50%); }
 /* ---------- Pomodoro: bolha ao lado da ilha fechada ----------
    Aparece à direita (8 px de vão). Quando a ilha abre, ela desliza para dentro, encolhe e some no lugar do chip
    (anel + tempo, embaixo à direita), que aparece logo depois. Fechando, ela sai de novo para o lado. */
+/* Bolha da IA: à esquerda da ilha fechada (8 px de vão), com os tokens de hoje; sai de trás da ilha com uma molinha */
+.ai-bubble {
+  position: absolute; top: 0; right: 50%; margin-right: 143px;
+  height: 50px; max-width: 170px; overflow: hidden; padding: 0 14px; display: flex; align-items: center; gap: 8px;
+  background: var(--black); color: var(--text); border-radius: 0 0 16px 16px; white-space: nowrap;
+  opacity: 0; transform: translateX(24px) scale(.5); transform-origin: right center; pointer-events: none;
+  transition: transform .45s var(--soft-spring), opacity .12s ease;
+}
+.floating .ai-bubble { border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+html.at-bottom:not(.floating) .ai-bubble { border-radius: 16px 16px 0 0; }
+html.at-bottom .ai-bubble { top: auto; bottom: 0; }
+html.side .ai-bubble { display: none; }
+.ai-bubble-ico { display: inline-flex; }
+.ai-bubble-ico .ai-head-ico, .ai-bubble-ico svg { width: 18px; height: 18px; }
+.ai-bubble-ico svg + svg, .ai-bubble-ico .ai-head-ico + .ai-head-ico { margin-left: -6px; }
+.ai-bubble b { font-size: 13px; font-weight: 600; letter-spacing: -.2px; font-variant-numeric: tabular-nums; }
+.island.ai-bub.closed .ai-bubble, .island.ai-bub.idle .ai-bubble { opacity: 1; transform: none; transition: transform .6s var(--bounce) .12s, opacity .25s ease .12s; }
+
 .pomo-bubble {
   position: absolute;
   top: 0;

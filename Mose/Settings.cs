@@ -115,6 +115,7 @@ sealed class AppSettings
     // Limites online (AiLimits.cs): usam o login do PC e a internet. Ligados por padrão; as IAs reconhecidas e os tokens (AiUsage.cs) são locais
     public bool AiLimitsOn { get; set; } = true;
     public bool AiTokens { get; set; } = false;
+    public bool AiBubble { get; set; } = false;   // bolha com os tokens de hoje ao lado da ilha fechada
     /// <summary>Reconhecer quais IAs você usa (nome do programa da frente e título da aba do navegador). Nada é guardado além de qual IA foi vista.</summary>
     public bool AiDetectUse { get; set; } = true;
     /// <summary>Quais IAs contam (id → ligada). Sem a chave = ainda não achada: liga sozinha quando o Mose acha a IA instalada ou em uso.</summary>

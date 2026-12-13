@@ -654,7 +654,7 @@
   /* ---------------- IAs (Claude e Codex) ----------------
      Chave geral + uma chave por IA. A situação de cada uma vem do C# (mensagem "aiStatus"): plano e % usado,
      sem login neste PC, login vencido, servidor pedindo para esperar. */
-  let ai = { use: true, tokens: false, limits: true, claude: true, codex: true };
+  let ai = { use: true, tokens: false, bubble: false, limits: true, claude: true, codex: true };
   let aiStatus = {};
   document.querySelectorAll('[data-ai-icon]').forEach((el) => { el.innerHTML = V.aiIcon(el.dataset.aiIcon); });
 
@@ -675,6 +675,9 @@
 
   function showAi() {
     $('aiTokensOn').checked = ai.tokens;
+    $('aiBubbleOn').checked = ai.bubble && ai.tokens;
+    $('aiBubbleOn').disabled = !ai.tokens;
+    $('aiBubbleRow').classList.toggle('disabled', !ai.tokens);
     $('aiUseOn').checked = ai.use;
     $('aiOn').checked = ai.limits;
     $('aiProviders').hidden = !ai.limits;
@@ -702,8 +705,9 @@
       document.querySelector('.ai-provider[data-ai="' + id + '"] .ai-state').classList.toggle('bad', ai.limits && ai[id] && (st === 'login' || st === 'error'));
     });
   }
-  const saveAi = () => post({ type: 'setAi', use: ai.use, tokens: ai.tokens, limits: ai.limits, claude: ai.claude, codex: ai.codex });
+  const saveAi = () => post({ type: 'setAi', use: ai.use, tokens: ai.tokens, bubble: ai.bubble, limits: ai.limits, claude: ai.claude, codex: ai.codex });
   $('aiUseOn').addEventListener('change', (e) => { ai.use = e.target.checked; showAi(); saveAi(); });
+  $('aiBubbleOn').addEventListener('change', (e) => { ai.bubble = e.target.checked; showAi(); saveAi(); });
   $('aiTokensOn').addEventListener('change', (e) => { ai.tokens = e.target.checked; showAi(); saveAi(); });
   $('aiOn').addEventListener('change', (e) => { ai.limits = e.target.checked; showAi(); saveAi(); });
   $('aiClaude').addEventListener('change', (e) => { ai.claude = e.target.checked; showAi(); saveAi(); });
