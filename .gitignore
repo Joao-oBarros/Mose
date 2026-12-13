@@ -1,1 +1,10 @@
 dist/
+
+# Material interno (não faz parte do projeto publicado)
+video/
+pesquisa/
+poc/
+reports/
+research_notes/
+ESTADO.md
+GUIA-TOUR.md

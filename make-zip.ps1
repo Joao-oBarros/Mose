@@ -1,4 +1,4 @@
-﻿# Gera dist\Mose-para-amigos.zip: o Mose completo, que roda sem instalar nada (já traz o .NET junto).
+﻿# Gera dist\Mose-Portatil.zip: o Mose completo, que roda sem instalar nada (já traz o .NET junto).
 # A pessoa extrai a pasta onde quiser e abre o Mose.exe. Precisa do WebView2, que já vem no Windows 11
 # (no Windows 10 atualizado também).
 # Uso: powershell -ExecutionPolicy Bypass -File make-zip.ps1
@@ -35,7 +35,7 @@ Para remover: ícone perto do relógio > Sair, e apague a pasta. As configuraç�
 Créditos: projeto pessoal do João. Parte do Volum (Esdras Tomé) e se inspira no Codenotch (Vinz), ambos MIT. Detalhes no LICENSE.txt.
 '@ | Set-Content (Join-Path $stage 'LEIA-ME.txt') -Encoding utf8
 
-$zip = Join-Path $dist 'Mose-para-amigos.zip'
+$zip = Join-Path $dist 'Mose-Portatil.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $stage -DestinationPath $zip
 Write-Host ("Pronto: $zip ({0:N1} MB)" -f ((Get-Item $zip).Length / 1MB))

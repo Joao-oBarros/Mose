@@ -16,7 +16,7 @@
 2. Dê dois cliques, siga o instalador (não pede administrador) e deixe marcado "Executar o Mose".
 3. A ilha aparece no topo da tela e um passeio guiado mostra tudo.
 
-Prefere sem instalar? Baixe o `Mose-para-amigos.zip`, extraia onde quiser e abra o `Mose.exe`.
+Prefere sem instalar? Baixe o `Mose-Portatil.zip`, extraia onde quiser e abra o `Mose.exe`.
 
 > **O Windows avisou "protegeu o computador"?** O app não tem assinatura digital paga. Clique em **Mais informações** → **Executar assim mesmo**.
 
@@ -94,9 +94,8 @@ A lógica é em C# (.NET 8, WinForms + WebView2) e a interface é HTML, CSS e Ja
 | `Mose/SettingsForm.cs` | Janela de configurações |
 | `Mose/wwwroot/` | Visual da ilha, do mixer e das configurações; temas em `skins/` |
 | `install-mose.ps1` | Compila e instala neste PC (precisa do .NET 8 SDK) |
-| `make-zip.ps1` | Gera o `Mose-para-amigos.zip` |
+| `make-zip.ps1` | Gera o `Mose-Portatil.zip` |
 | `make-installer.ps1` / `installer.iss` | Geram o instalador `Mose-Setup` (Inno Setup 6) |
-| `GUIA-TOUR.md` | Como o passeio guiado é montado |
 
 Teste sem instalar: `Mose/preview.cmd`.
 
