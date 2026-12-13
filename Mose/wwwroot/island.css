@@ -1606,3 +1606,8 @@ html:not(.side) .ai-reset { grid-area: rs; font-size: 10.5px; overflow: hidden; 
 html:not(.side) .ai-val { grid-area: val; }
 html:not(.side) .ai-bar { grid-area: bar; height: 4px; }
 html:not(.side) .ai-rs-word { display: none; }
+
+/* A ilha aberta tem a altura da página atual (antes: da maior de todas, e sobrava espaço nas curtas).
+   A forma da ilha já anima a mudança de altura com a mola. */
+.page.off { display: none; }
+html.side .pages { padding-bottom: 8px; }
