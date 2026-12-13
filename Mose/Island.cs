@@ -95,7 +95,7 @@ sealed class IslandForm : Form
         Agenda.Apply(enabled);   // a agenda só avisa com a ilha ligada
         Weather.Apply(enabled);  // o clima só é baixado com a ilha ligada
         AiLimits.Apply(enabled);  // limites online das IAs (opcional): só lidos com a ilha ligada
-        AiUsage.Apply(enabled && AppSettings.Current.AiTokens, true);   // tempo e tokens (local)
+        AiUsage.Apply(enabled, AppSettings.Current.AiTokens, AppSettings.Current.AiDetectUse);   // IAs em uso e tokens (local)
         Devices.Apply(enabled && AppSettings.Current.DevicesEnabled);   // bateria dos aparelhos sem fio
     }
 
@@ -854,7 +854,8 @@ sealed class IslandForm : Form
         var list = new[] { AiLimits.ShownClaude, AiLimits.ShownCodex }.Where(p => p != null && p.Status != "off").ToList();
         var s = AppSettings.Current;
         bool local = s.AiTokens;
-        Post(new { type = "ai", on = list.Count > 0 || local, providers = list, local, tokens = s.AiTokens, data = local ? AiUsage.Snapshot() : null });
+        var apps = AiUsage.Present();
+        Post(new { type = "ai", on = list.Count > 0 || local || apps.Length > 0, providers = list, local, tokens = s.AiTokens, data = local ? AiUsage.Snapshot() : null, apps, now = AiUsage.Current });
     }
 
     // ---------- aparelhos sem fio (Devices.cs): página na ilha + aviso ao conectar e com bateria fraca ----------

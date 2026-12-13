@@ -67,17 +67,22 @@ static class AiUsage
     static readonly object s_lock = new();
     // dia (aaaa-mm-dd) → IA → [segundos, tokens]
     static Dictionary<string, Dictionary<string, long[]>> s_days = new();
-    static bool s_loaded, s_on, s_tokensOn, s_dirty;
+    static bool s_loaded, s_on, s_tokensOn, s_timeOn, s_detected, s_dirty;
 
     // ---------- ligar / desligar ----------
 
     /// <summary>Liga/desliga tudo (chamado na thread da interface). tokens = ler os registros das ferramentas de programação.</summary>
-    public static void Apply(bool on, bool tokens)
+    public static void Apply(bool on, bool tokens, bool use)
     {
         Load();
-        // Mose: o tempo com a IA na frente não é mais medido (só os tokens); ganchos de janela não são ligados.
-        
+        // Mose: o tempo com a IA na frente não aparece em lugar nenhum. A janela da frente só serve para reconhecer
+        // quais IAs você usa (cada uma aparece na página das IAs); o tempo guardado fica por dentro, sem ser mostrado.
         s_on = on;
+        bool wantUse = on && use;
+        if (wantUse && !s_timeOn) StartTime();
+        if (!wantUse && s_timeOn) StopTime();
+        s_timeOn = wantUse;
+        if (on && !s_detected) { s_detected = true; Detect(); }
         bool wantTokens = on && tokens;
         if (wantTokens && !s_tokensOn) StartTokens();
         if (!wantTokens && s_tokensOn) StopTokens();
@@ -485,6 +490,15 @@ static class AiUsage
     }
 
     /// <summary>Para a lista das configurações: cada IA, se conta e se foi achada (instalada ou já usada).</summary>
+    /// <summary>Para a ilha: as IAs que a pessoa deixou ligadas e que foram achadas ou usadas (só id).</summary>
+    public static string[] Present()
+    {
+        Load();
+        var used = new HashSet<string>();
+        lock (s_lock) foreach (var d in s_days.Values) foreach (var k in d.Keys) used.Add(k);
+        lock (Map) return Ids.Where(id => Map.TryGetValue(id, out var on) && on && (s_installed.Contains(id) || used.Contains(id))).ToArray();
+    }
+
     public static object AppList()
     {
         Load();

@@ -403,7 +403,7 @@
   /* ---------------- Uso das IAs (AiUsage.cs): Claude e Codex ----------------
      Ilha fechada: um anel por IA com o % da sessão (a janela curta, de 5 h). Ilha aberta: página com as barras
      da sessão e da semana e a hora em que cada limite volta. Cor: normal até 80%, âmbar até 100%, vermelho no limite. */
-  let aiOn = false, ai = [], aiLocal = false, aiTokensOn = true, aiData = null, aiPeriod = 'day';
+  let aiOn = false, ai = [], aiLocal = false, aiTokensOn = true, aiData = null, aiPeriod = 'day', aiApps = [], aiNow = null;
   const aiLevel = (u) => (u >= 1 ? 'full' : u >= 0.8 ? 'warn' : 'ok');
   const pct = (u) => Math.round(u * 100) + '%';
   function aiWhen(ms) {
@@ -530,6 +530,26 @@
       });
       return card;
     }));
+    // As outras IAs que o Mose achou neste PC (ChatGPT, Gemini, Copilot...): ícone e nome; a que está na frente ganha um ponto
+    const shown = new Set(ai.map((p) => (p.id === 'codex' ? 'chatgpt' : p.id)));
+    const others = aiApps.filter((id) => !shown.has(id));
+    if (others.length) {
+      const box = document.createElement('div');
+      box.className = 'ai-others';
+      others.forEach((id) => {
+        const it = document.createElement('span');
+        it.className = 'ai-other' + (id === aiNow ? ' now' : '');
+        it.title = V.aiName(id) + (id === aiNow ? ' · ' + t('aiInFront') : '');
+        const ic = document.createElement('span');
+        ic.className = 'ai-head-ico';
+        ic.innerHTML = V.aiIcon(id);
+        const nm = document.createElement('span');
+        nm.textContent = V.aiName(id);
+        it.append(ic, nm);
+        box.append(it);
+      });
+      parts.push(box);
+    }
     if (aiLocal) parts.push(aiLocalSection());   // gasto de tokens (opcional): depois da sessão
     $('aiList').replaceChildren(...parts);
   }
@@ -1884,7 +1904,7 @@
         showWeather(); showMiniWeather(); showPages();
         break;
       case 'ai':
-        aiOn = !!m.on; ai = m.providers || []; aiLocal = !!m.local; aiTokensOn = m.tokens !== false; aiData = m.data || null;
+        aiOn = !!m.on; ai = m.providers || []; aiLocal = !!m.local; aiTokensOn = m.tokens !== false; aiData = m.data || null; aiApps = m.apps || []; aiNow = m.now || null;
         showAi(); showMiniAi(); showPages();
         break;
       case 'water':   water = m.water; showWater(); break;

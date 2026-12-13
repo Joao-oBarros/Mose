@@ -1614,3 +1614,12 @@ html.side .pages { padding-bottom: 8px; }
 
 /* Ilha deitada: uma faixa própria no topo para os botões de tema e configurações (nada de conteúdo embaixo deles) */
 html:not(.side) .full { padding-top: 30px; }
+
+/* Outras IAs achadas no PC: ícone e nome, em linha que quebra; a da frente tem um ponto */
+.ai-others { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 8px; border-top: 1px solid var(--soft); }
+.ai-other { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--subtext); min-width: 0; }
+.ai-other .ai-head-ico { width: 13px; height: 13px; flex: none; }
+.ai-other.now { color: var(--text); }
+.ai-other.now::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: none; }
+html:not(.side) .ai-others { grid-column: 1 / -1; padding-top: 7px; }
+.ai-others:first-child { border-top: 0; padding-top: 0; }
