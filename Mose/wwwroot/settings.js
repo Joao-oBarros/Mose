@@ -712,8 +712,6 @@
   }
 
   // Créditos: abrem o código dos projetos de origem no navegador
-  $('volumBtn').addEventListener('click', () => post({ type: 'openSite', section: 'volum' }));
-  $('codenotchBtn').addEventListener('click', () => post({ type: 'openSite', section: 'codenotch' }));
 
   /* ---------------- IAs (Claude e Codex) ----------------
      Chave geral + uma chave por IA. A situação de cada uma vem do C# (mensagem "aiStatus"): plano e % usado,

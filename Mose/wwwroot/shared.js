@@ -34,7 +34,7 @@ window.Mose = (() => {
       pageGeneral: 'Geral', pageShortcut: 'Atalho', pageWater: 'Água', pageAbout: 'Sobre',
       shortcutHint: 'Clique no botão e aperte as teclas que quiser usar. Funciona sobre jogos em janela ou em "janela em tela cheia".',
       waterToday: 'Hoje: {0}', aboutVersion: 'Versão {0}',
-      aboutText: 'Projeto pessoal do João: uma ilha no topo da tela que junta o volume de cada app, a música tocando, o foco, a água e quanto ainda resta das minhas IAs.',
+      aboutText: 'Um projeto pessoal do João.',
       aboutWhat: 'O que ele faz',
       aboutF1: 'Volume separado para cada app, com atalho que abre até no meio de um jogo',
       aboutF2: 'Ilha no topo com a música, avisos, agenda e clima',
@@ -110,7 +110,7 @@ window.Mose = (() => {
       pageGeneral: 'General', pageShortcut: 'Shortcut', pageWater: 'Water', pageAbout: 'About',
       shortcutHint: 'Click the button and press the keys you want. Works over games in windowed or borderless fullscreen mode.',
       waterToday: 'Today: {0}', aboutVersion: 'Version {0}',
-      aboutText: 'João\'s personal project: an island at the top of the screen with per-app volume, what is playing, focus, water and how much is left of my AI limits.',
+      aboutText: 'A personal project by João.',
       aboutWhat: 'What it does',
       aboutF1: 'Separate volume for each app, with a shortcut that works even mid-game',
       aboutF2: 'An island at the top with music, alerts, calendar and weather',
@@ -186,7 +186,7 @@ window.Mose = (() => {
       pageGeneral: 'General', pageShortcut: 'Atajo', pageWater: 'Agua', pageAbout: 'Acerca de',
       shortcutHint: 'Haz clic en el botón y pulsa las teclas que quieras. Funciona sobre juegos en ventana o en pantalla completa sin bordes.',
       waterToday: 'Hoy: {0}', aboutVersion: 'Versión {0}',
-      aboutText: 'Proyecto personal de João: una isla arriba de la pantalla con el volumen de cada app, la música, el enfoque, el agua y cuánto queda de mis IA.',
+      aboutText: 'Un proyecto personal de João.',
       
       
       pageIsland: 'Isla', islandToggle: 'Mostrar la isla en la pantalla',

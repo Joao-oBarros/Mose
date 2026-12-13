@@ -31,6 +31,8 @@ para qualquer borda. O ícone de paleta na ilha e no mixer troca o tema. O mixer
 Uso das IAs: aparece sozinho se você usa o Claude Code ou o Codex neste PC (ele lê o login que já está aqui).
 
 Para remover: ícone perto do relógio > Sair, e apague a pasta. As configurações ficam em %APPDATA%\Mose.
+
+Créditos: projeto pessoal do João. Parte do Volum (Esdras Tomé) e se inspira no Codenotch (Vinz), ambos MIT. Detalhes no LICENSE.txt.
 '@ | Set-Content (Join-Path $stage 'LEIA-ME.txt') -Encoding utf8
 
 $zip = Join-Path $dist 'Mose-para-amigos.zip'
