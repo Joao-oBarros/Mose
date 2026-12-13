@@ -12,9 +12,11 @@
 
 ## Baixar e usar
 
-1. Abra a página de [**Releases**](../../releases) e baixe o `Mose-para-amigos.zip`.
-2. Extraia a pasta onde quiser (por exemplo, Documentos). Não rode de dentro do .zip.
-3. Abra o `Mose.exe`. A ilha aparece no topo da tela e um passeio guiado mostra tudo.
+1. Abra a página de [**Releases**](../../releases) e baixe o **`Mose-Setup-0.6.0.exe`**.
+2. Dê dois cliques, siga o instalador (não pede administrador) e deixe marcado "Executar o Mose".
+3. A ilha aparece no topo da tela e um passeio guiado mostra tudo.
+
+Prefere sem instalar? Baixe o `Mose-para-amigos.zip`, extraia onde quiser e abra o `Mose.exe`.
 
 > **O Windows avisou "protegeu o computador"?** O app não tem assinatura digital paga. Clique em **Mais informações** → **Executar assim mesmo**.
 
@@ -78,7 +80,7 @@ O Mose lê o login que o **Claude Code** e o **Codex** já guardam neste PC e pe
 
 ## Desinstalar
 
-Feche o Mose (ícone da bandeja → Sair) e apague a pasta dele. As configurações ficam em `%APPDATA%\Mose`.
+Pelo instalador: **Configurações do Windows → Aplicativos → Mose → Desinstalar**. Pelo zip: feche o Mose (ícone da bandeja → Sair) e apague a pasta. As configurações ficam em `%APPDATA%\Mose`.
 
 ## Para quem quer mexer no código
 
@@ -93,6 +95,7 @@ A lógica é em C# (.NET 8, WinForms + WebView2) e a interface é HTML, CSS e Ja
 | `Mose/wwwroot/` | Visual da ilha, do mixer e das configurações; temas em `skins/` |
 | `install-mose.ps1` | Compila e instala neste PC (precisa do .NET 8 SDK) |
 | `make-zip.ps1` | Gera o `Mose-para-amigos.zip` |
+| `make-installer.ps1` / `installer.iss` | Geram o instalador `Mose-Setup` (Inno Setup 6) |
 | `GUIA-TOUR.md` | Como o passeio guiado é montado |
 
 Teste sem instalar: `Mose/preview.cmd`.

@@ -8,6 +8,7 @@
 - Instalação nova abre as Configurações sozinha com o passeio.
 - Sobre enxuto ("projeto pessoal do João"); créditos ficam no README e no LICENSE.
 - Divulgação: README com prints (`docs/img/`, gerados por `video/ferramentas/prints.mjs`), pacote `Mose-para-amigos.zip` (`make-zip.ps1`).
+- Instalador `Mose-Setup-0.6.0.exe` (`make-installer.ps1` + `installer.iss`, Inno Setup 6 instalado via winget): instala por usuário, sem administrador; instalação e desinstalação silenciosas testadas.
 
 ## Decisões
 - Distribuição: zip portátil (.NET incluso, sem instalar). Sem assinatura digital, por isso o aviso do Windows.
