@@ -1106,11 +1106,11 @@ html .island .dots { height: var(--dots-h); margin-top: var(--dots-gap); }
 .sizer i {
   position: absolute; left: 0; top: 0;
   width: calc(var(--sr) - 6px); height: calc(var(--sr) - 6px);
-  border-right: 4px solid currentColor; border-bottom: 4px solid currentColor;
-  border-bottom-right-radius: calc(var(--sr) - 6px);
-  /* só o meio do arco, com as pontas cortadas retas */
-  -webkit-mask-image: conic-gradient(from 90deg at 0 0, transparent 0 16deg, #000 16deg 74deg, transparent 74deg);   /* pontas retas e sólidas, sem esmaecer */
-  mask-image: conic-gradient(from 90deg at 0 0, transparent 0 16deg, #000 16deg 74deg, transparent 74deg);
+  background: currentColor;
+  /* arco de 4px de espessura, só o trecho do meio, com bolinhas nas pontas (pontas arredondadas) */
+  mask-image: radial-gradient(circle 2.25px at calc((var(--sr) - 8px) * cos(16deg)) calc((var(--sr) - 8px) * sin(16deg)), #000 1.75px, transparent 2.25px), radial-gradient(circle 2.25px at calc((var(--sr) - 8px) * cos(74deg)) calc((var(--sr) - 8px) * sin(74deg)), #000 1.75px, transparent 2.25px), conic-gradient(from 90deg at 0 0, transparent 0 16deg, #000 16deg 74deg, transparent 74deg), radial-gradient(circle at 0 0, transparent calc(var(--sr) - 10.25px), #000 calc(var(--sr) - 9.75px), #000 calc(var(--sr) - 6.25px), transparent calc(var(--sr) - 5.75px));
+  mask-repeat: no-repeat;
+  mask-composite: add, add, intersect, add;
   transition: transform .3s var(--soft-spring, ease);
   transform-origin: 0 0;
 }
