@@ -1106,15 +1106,15 @@ html .island .dots { height: var(--dots-h); margin-top: var(--dots-gap); }
 .sizer i {
   position: absolute; left: 0; top: 0;
   width: calc(var(--sr) - 6px); height: calc(var(--sr) - 6px);
-  border-right: 3px solid currentColor; border-bottom: 3px solid currentColor;
+  border-right: 4px solid currentColor; border-bottom: 4px solid currentColor;
   border-bottom-right-radius: calc(var(--sr) - 6px);
-  /* só o meio do arco, com as pontas sumindo */
-  -webkit-mask-image: conic-gradient(from 90deg at 0 0, transparent 10deg, #000 26deg, #000 64deg, transparent 80deg);
-  mask-image: conic-gradient(from 90deg at 0 0, transparent 10deg, #000 26deg, #000 64deg, transparent 80deg);
+  /* só o meio do arco, com as pontas cortadas retas */
+  -webkit-mask-image: conic-gradient(from 90deg at 0 0, transparent 0 16deg, #000 16deg 74deg, transparent 74deg);   /* pontas retas e sólidas, sem esmaecer */
+  mask-image: conic-gradient(from 90deg at 0 0, transparent 0 16deg, #000 16deg 74deg, transparent 74deg);
   transition: transform .3s var(--soft-spring, ease);
   transform-origin: 0 0;
 }
-.island.open:hover .sizer { opacity: .5; }
+.island.open:hover .sizer { opacity: .75; }
 .sizer:hover, .sizer.on { opacity: 1 !important; color: var(--text, #fff); }
 .sizer:hover i, .sizer.on i { transform: scale(1.04); }
 html.at-bottom .sizer { bottom: auto; top: 0; cursor: nesw-resize; transform: scaleY(-1); }
