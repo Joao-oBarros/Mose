@@ -1518,3 +1518,19 @@ html.side .page-arrow[hidden] { display: none; }
 .ai-use b { font-size: 12.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ai-use.now b::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: var(--ai-warn); vertical-align: middle; }
 .ai-tok { font-size: 11px; white-space: nowrap; }
+
+/* ---------- Ilha em pé: página das IAs ----------
+   Na lateral a largura é pouca: cada janela (sessão/semana) vira nome + % na primeira linha, a barra inteira na
+   segunda e o "volta ..." embaixo; os períodos de tokens quebram em duas linhas centralizadas. */
+html.side .ai { gap: 14px; padding: 2px 2px; }
+html.side .ai-head { justify-content: center; margin-bottom: 8px; }
+html.side .ai-row { grid-template-columns: 1fr auto; grid-template-areas: "lb val" "bar bar" "rs rs"; row-gap: 4px; }
+html.side .ai-row + .ai-row { margin-top: 10px; }
+html.side .ai-label { grid-area: lb; white-space: nowrap; font-size: 12.5px; }
+html.side .ai-val { grid-area: val; font-size: 13px; }
+html.side .ai-bar { grid-area: bar; }
+html.side .ai-reset { grid-area: rs; font-size: 11px; white-space: normal; }
+html.side .ai-reset:empty { display: none; }
+html.side .ai-periods { flex-wrap: wrap; justify-content: center; gap: 4px; }
+html.side .ai-period { padding: 3px 8px; font-size: 11px; }
+html.side .ai-use { font-size: 12px; }
