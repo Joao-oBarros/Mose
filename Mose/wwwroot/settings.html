@@ -503,11 +503,38 @@
          Lê o login que cada ferramenta já guarda no PC; nada sai do computador além da pergunta à própria empresa. -->
     <section class="page" id="page-ai" hidden>
       <h1 data-i18n="pageAi">IAs</h1>
+      <!-- Tempo e tokens (local): uma chave geral, uma para tokens e uma linha por IA (as 9 vêm do ai-brands.js) -->
+      <div class="group" id="aiLocalGroup">
+        <div class="setting-row">
+          <span class="setting-text">
+            <span data-i18n="aiLocalToggle">Tempo e tokens das IAs</span>
+            <small data-i18n="aiLocalHint"></small>
+          </span>
+          <label class="switch">
+            <input id="aiLocalOn" type="checkbox">
+            <span></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span class="setting-text">
+            <span data-i18n="aiTokensToggle">Contar tokens do Claude Code e do Codex</span>
+            <small data-i18n="aiTokensHint"></small>
+          </span>
+          <label class="switch">
+            <input id="aiTokensOn" type="checkbox">
+            <span></span>
+          </label>
+        </div>
+      </div>
+      <div class="group" id="aiApps"></div>
+      <small class="cal-status" data-i18n="aiLocalPrivacy"></small>
+
+      <!-- Limites online (opcional): usam o login do PC e a internet -->
       <div class="group">
         <div class="setting-row">
           <span class="setting-text">
-            <span data-i18n="aiToggle">Uso das IAs na ilha</span>
-            <small data-i18n="aiToggleHint">Um anel por IA ao lado do relógio, enchendo conforme o limite é usado. Passe o mouse na ilha para ver a sessão, a semana e quando cada limite volta</small>
+            <span data-i18n="aiLimitsToggle">Limites online do Claude e do Codex</span>
+            <small data-i18n="aiLimitsHint"></small>
           </span>
           <label class="switch">
             <input id="aiOn" type="checkbox">

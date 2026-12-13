@@ -97,6 +97,7 @@ sealed class SettingsForm : Form
 
         Water.Changed += OnWaterChanged;
         AiLimits.Changed += OnAiUsageChanged;
+        AiUsage.Changed += OnAiUsageChanged;
         Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         _ = InitAsync();
     }
@@ -205,7 +206,7 @@ sealed class SettingsForm : Form
             water = new { enabled = w.Enabled, goalMl = w.GoalMl, intervalMin = w.IntervalMin, cupMl = w.CupMl, todayMl = w.TodayMl, sound = w.Sound },
             version = AppInfo.Version,
             store = AppInfo.IsStore,
-            ai = new { on = _settings.AiUsageEnabled, claude = _settings.AiClaude, codex = _settings.AiCodex },
+            ai = new { local = _settings.AiUsageEnabled, tokens = _settings.AiTokens, limits = _settings.AiLimitsOn, claude = _settings.AiClaude, codex = _settings.AiCodex, apps = AiUsage.AppList() },
             aiStatus = AiStatus(),
             island = _settings.IslandEnabled,
             islandStyle = _settings.IslandStyle == "float" ? "float" : "notch",
@@ -251,7 +252,11 @@ sealed class SettingsForm : Form
 
     void OnAiUsageChanged()
     {
-        if (!IsDisposed && IsHandleCreated) BeginInvoke(new Action(() => Post(new { type = "aiStatus", status = AiStatus() })));
+        if (!IsDisposed && IsHandleCreated) BeginInvoke(new Action(() =>
+        {
+            Post(new { type = "aiStatus", status = AiStatus() });
+            Post(new { type = "aiApps", apps = AiUsage.AppList() });   // IA achada ou ligada/desligada
+        }));
     }
 
     void OnWaterChanged()
@@ -469,12 +474,19 @@ sealed class SettingsForm : Form
                     break;
 
                 case "setAi":   // IAs: chave geral e uma por IA
-                    _settings.AiUsageEnabled = root.GetProperty("on").GetBoolean();
+                    _settings.AiUsageEnabled = root.GetProperty("local").GetBoolean();
+                    _settings.AiTokens = root.GetProperty("tokens").GetBoolean();
+                    _settings.AiLimitsOn = root.GetProperty("limits").GetBoolean();
                     _settings.AiClaude = root.GetProperty("claude").GetBoolean();
                     _settings.AiCodex = root.GetProperty("codex").GetBoolean();
                     _settings.Save();
+                    AiUsage.Apply(IslandForm.IsOn && _settings.AiUsageEnabled, _settings.AiTokens);
                     AiLimits.Reconfigure(IslandForm.IsOn);
                     if (!AiLimits.IsOn) Post(new { type = "aiStatus", status = AiStatus() });
+                    break;
+
+                case "setAiApp":   // liga/desliga uma IA do tempo e tokens
+                    AiUsage.SetApp(root.GetProperty("id").GetString() ?? "", root.GetProperty("on").GetBoolean());
                     break;
 
                 case "aiRefresh":   // "Atualizar agora"
@@ -494,6 +506,7 @@ sealed class SettingsForm : Form
         GlobalHotkey.Resume();   // fechou no meio da gravação de um atalho novo: volta o antigo
         Water.Changed -= OnWaterChanged;
         AiLimits.Changed -= OnAiUsageChanged;
+        AiUsage.Changed -= OnAiUsageChanged;
         Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         if (s_open == this) s_open = null;
         base.OnFormClosed(e);   // janela aberta com Show(): o WinForms descarta ela (e o WebView2) sozinho

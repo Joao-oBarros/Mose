@@ -654,7 +654,7 @@
   /* ---------------- IAs (Claude e Codex) ----------------
      Chave geral + uma chave por IA. A situação de cada uma vem do C# (mensagem "aiStatus"): plano e % usado,
      sem login neste PC, login vencido, servidor pedindo para esperar. */
-  let ai = { on: true, claude: true, codex: true };
+  let ai = { local: true, tokens: true, limits: false, claude: true, codex: true, apps: [] };
   let aiStatus = {};
   document.querySelectorAll('[data-ai-icon]').forEach((el) => { el.innerHTML = V.aiIcon(el.dataset.aiIcon); });
 
@@ -674,26 +674,61 @@
   }
 
   function showAi() {
-    $('aiOn').checked = ai.on;
-    $('aiProviders').classList.toggle('disabled', !ai.on);
+    $('aiLocalOn').checked = ai.local;
+    $('aiTokensOn').checked = ai.tokens;
+    $('aiTokensOn').disabled = !ai.local;
+    $('aiApps').classList.toggle('disabled', !ai.local);
+    showAiApps();
+    $('aiOn').checked = ai.limits;
+    $('aiProviders').hidden = !ai.limits;
+    $('aiProviders').classList.toggle('disabled', !ai.limits);
     $('aiClaude').checked = ai.claude;
     $('aiCodex').checked = ai.codex;
-    $('aiClaude').disabled = $('aiCodex').disabled = $('aiRefresh').disabled = !ai.on;
-    $('aiStateClaude').textContent = aiStateText(aiStatus.claude, ai.on && ai.claude);
-    $('aiStateCodex').textContent = aiStateText(aiStatus.codex, ai.on && ai.codex);
+    $('aiClaude').disabled = $('aiCodex').disabled = $('aiRefresh').disabled = !ai.limits;
+    $('aiStateClaude').textContent = aiStateText(aiStatus.claude, ai.limits && ai.claude);
+    $('aiStateCodex').textContent = aiStateText(aiStatus.codex, ai.limits && ai.codex);
     ['claude', 'codex'].forEach((id) => {
       const st = aiStatus[id] && aiStatus[id].status;
-      document.querySelector('.ai-provider[data-ai="' + id + '"] .ai-state').classList.toggle('bad', ai.on && ai[id] && (st === 'login' || st === 'error'));
+      document.querySelector('.ai-provider[data-ai="' + id + '"] .ai-state').classList.toggle('bad', ai.limits && ai[id] && (st === 'login' || st === 'error'));
     });
   }
-  const saveAi = () => post({ type: 'setAi', ...ai });
-  $('aiOn').addEventListener('change', (e) => { ai.on = e.target.checked; showAi(); saveAi(); });
+  // Uma linha por IA do tempo e tokens (id, nome e ícone do ai-brands.js). "Achada" = instalada ou já usada.
+  function showAiApps() {
+    const box = $('aiApps');
+    const apps = ai.apps || [];
+    box.replaceChildren(...apps.map((a) => {
+      const row = document.createElement('div');
+      row.className = 'setting-row ai-provider';
+      const mark = document.createElement('span');
+      mark.className = 'ai-mark';
+      mark.innerHTML = V.aiIcon(a.id);
+      const tx = document.createElement('span');
+      tx.className = 'setting-text';
+      const nm = document.createElement('span');
+      nm.textContent = V.aiName(a.id);
+      tx.append(nm);
+      const lb = document.createElement('label');
+      lb.className = 'switch';
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.checked = !!a.on;
+      inp.addEventListener('change', () => { a.on = inp.checked; post({ type: 'setAiApp', id: a.id, on: inp.checked }); });
+      lb.append(inp, document.createElement('span'));
+      row.append(mark, tx, lb);
+      if (!a.found && !a.on) row.style.opacity = '.7';
+      return row;
+    }));
+  }
+  const saveAi = () => post({ type: 'setAi', local: ai.local, tokens: ai.tokens, limits: ai.limits, claude: ai.claude, codex: ai.codex });
+  $('aiLocalOn').addEventListener('change', (e) => { ai.local = e.target.checked; showAi(); saveAi(); });
+  $('aiTokensOn').addEventListener('change', (e) => { ai.tokens = e.target.checked; showAi(); saveAi(); });
+  $('aiOn').addEventListener('change', (e) => { ai.limits = e.target.checked; showAi(); saveAi(); });
   $('aiClaude').addEventListener('change', (e) => { ai.claude = e.target.checked; showAi(); saveAi(); });
   $('aiCodex').addEventListener('change', (e) => { ai.codex = e.target.checked; showAi(); saveAi(); });
   $('aiRefresh').addEventListener('click', () => {
     post({ type: 'aiRefresh' });
     $('aiRefresh').disabled = true;
-    setTimeout(() => { $('aiRefresh').disabled = !ai.on; }, 4000);
+    setTimeout(() => { $('aiRefresh').disabled = !ai.limits; }, 4000);
   });
 
   /* ---------------- Mensagens do C# ---------------- */
